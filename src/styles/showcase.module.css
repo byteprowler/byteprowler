@@ -1,0 +1,11 @@
+.showcase { background: var(--control-bg); color: var(--control-text); padding: clamp(1rem,5vw,5rem); min-height: 100vh; font-family: var(--control-font); }
+.header { display: grid; grid-template-columns: minmax(0,1fr) minmax(8rem,.22fr); align-items: end; gap: 1rem; padding-block: 1.5rem 2rem; }
+.header p { grid-column: 1/-1; font: 700 .76rem var(--control-mono); }
+.header h1 { font-size: clamp(2.5rem,8vw,8rem); line-height: .87; letter-spacing: -.08em; font-weight: 900; }
+.showcase section { border-block-start: 1px solid var(--control-border); padding-block: 1.25rem 2.5rem; }
+.showcase section h2 { font-weight: 800; font-size: clamp(1.5rem,4vw,2.5rem); letter-spacing: -.04em; margin-block-end: .65rem; }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-bottom: .9rem; }
+.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: clamp(.85rem,3vw,2rem); }
+.stack { display: grid; gap: .85rem; min-width: 0; }
+.toast { display: flex; align-items: center; gap: .7rem; max-width: 32rem; }
+@media (max-width: 700px) { .grid,.header { grid-template-columns: minmax(0,1fr); } }

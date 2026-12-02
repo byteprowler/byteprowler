@@ -123,8 +123,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 {/* Core Case Study Router Action */}
                 <Link
                     href={`/projects/${project.slug}`}
+                    prefetch={false}
+                    data-route-focus={`project-${project.slug}`}
                     aria-label={`View ${project.title} case study`}
-                    className="text-xs font-mono font-bold text-neon-lime hover:text-white flex items-center gap-1 group/btn transition-colors duration-200 cursor-pointer"
+                    className="scroll-mt-28 text-xs font-mono font-bold text-neon-lime hover:text-white flex items-center gap-1 group/btn transition-colors duration-200 cursor-pointer"
                 >
                     <span>VIEW CASE STUDY</span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-neon-lime group-hover/btn:text-white transition-colors duration-200" />

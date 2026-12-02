@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/.v3-review/
 
 # next.js
 /.next/

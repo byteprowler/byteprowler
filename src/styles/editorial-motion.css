@@ -1,0 +1,17 @@
+:root {
+  --bp-response: 150ms;
+  --bp-fold: 460ms;
+  --bp-route: 360ms;
+  --bp-image: 420ms;
+  --bp-stagger: 40ms;
+  --bp-settle: cubic-bezier(.2,.75,.22,1);
+  --bp-release: cubic-bezier(.55,.08,.86,.45);
+  --bp-spring: cubic-bezier(.23,1.18,.42,1);
+}
+::view-transition-group(*) { animation-duration: var(--bp-image); animation-timing-function: var(--bp-settle); }
+::view-transition-group(privacy-notice),
+::view-transition-old(privacy-notice),
+::view-transition-new(privacy-notice) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --bp-response: 0ms; --bp-fold: 0ms; --bp-route: 0ms; --bp-image: 0ms; --bp-stagger: 0ms; }
+}

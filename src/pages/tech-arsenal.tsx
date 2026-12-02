@@ -1,388 +1,107 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Combobox, Select } from "@/components/v3/Selection";
+import { Button, Feedback } from "@/components/v3/Controls";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  ArrowLeft,
-  Cpu,
-  Filter,
-  RefreshCw,
-  Search,
-  Sparkles,
-  Terminal,
-  X,
-} from "lucide-react";
-import Layout from "../components/layout/Layout";
-import SEO from "../components/seo/SEO";
-import TechCard from "../components/ui/TechCard";
-import TechDetailModal from "../components/ui/TechDetailModal";
-import {
-  techCategories,
-  techStack,
-  isCategoryMatch,
-  normalizeCategory,
-  type TechCategoryId,
-  type TechItem,
-  type TechStatus,
-} from "../lib/content/techStack";
+import { useRouter } from "next/router";
+import IdentityFrame from "@/components/layout/IdentityFrame";
+import SEO from "@/components/seo/SEO";
+import { isCategoryMatch, normalizeCategory, techCategories, techStack, type TechCategoryId, type TechStatus } from "@/lib/content/techStack";
+import { projects } from "@/lib/projects";
+import styles from "@/styles/identity.module.css";
+
+const categoryLabels: Record<ReturnType<typeof normalizeCategory> | "ALL_SYSTEMS", string> = {
+  ALL_SYSTEMS: "All tools", FRONTEND_CORE: "Foundations", FRAMEWORKS: "Frameworks",
+  STYLING_AND_MOTION: "Styling and motion", BACKEND_AND_DATA: "Backend and data",
+  SCRIPTING: "Scripting", DEVELOPMENT_TOOLS: "Development tools",
+};
+const statuses = ["ALL", "CORE", "ACTIVE", "LEARNING"] as const;
+const normalizeTool = (name: string) => name.toLowerCase().replace(/\s+/g, "");
 
 export default function TechArsenalPage() {
+  const router = useRouter();
   const [query, setQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState<TechCategoryId>("ALL_SYSTEMS");
-  const [selectedStatus, setSelectedStatus] = useState<"ALL" | TechStatus>("ALL");
-  const [selectedTech, setSelectedTech] = useState<TechItem | null>(null);
-  const [selectedNodeId, setSelectedNodeId] = useState<string>("NODE_001");
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const [category, setCategory] = useState<TechCategoryId>("ALL_SYSTEMS");
+  const [status, setStatus] = useState<TechStatus | "ALL">("ALL");
+  const selection = typeof router.query.tool === "string" ? router.query.tool : techStack[0].name;
+  const searchRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLElement>(null);
 
-  // Global keyboard shortcut to focus search with '/'
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key === "/" &&
-        document.activeElement?.tagName !== "INPUT" &&
-        document.activeElement?.tagName !== "TEXTAREA"
-      ) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  // Filtered tech stack calculation
-  const filteredTech = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-
-    return techStack.filter((tech) => {
-      // Category match
-      const matchesCategory = isCategoryMatch(tech.category, activeCategory);
-
-      // Status match
-      const matchesStatus = selectedStatus === "ALL" || tech.status === selectedStatus;
-
-      // Text search match across name, description, category, status, and highlights
-      const searchBlob = [
-        tech.name,
-        tech.description ?? "",
-        normalizeCategory(tech.category),
-        tech.status,
-        tech.nodeId ?? "",
-        ...(tech.highlights ?? []),
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      const matchesSearch = !normalizedQuery || searchBlob.includes(normalizedQuery);
-
-      return matchesCategory && matchesStatus && matchesSearch;
-    });
-  }, [activeCategory, query, selectedStatus]);
-
-  // Compute item counts for each category
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      ALL_SYSTEMS: techStack.length,
-    };
-
-    for (const cat of techCategories) {
-      if (cat.id === "ALL_SYSTEMS") continue;
-      counts[cat.id] = techStack.filter((tech) => isCategoryMatch(tech.category, cat.id)).length;
+    function focusSearch(event: KeyboardEvent) {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof HTMLElement && event.target.closest("input, select, textarea, [contenteditable]"))) return;
+      event.preventDefault();
+      searchRef.current?.focus();
     }
-
-    return counts;
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
   }, []);
 
-  const handleCardClick = useCallback((tech: TechItem, nodeId: string) => {
-    setSelectedTech(tech);
-    setSelectedNodeId(nodeId);
-  }, []);
-
-  const handleResetFilters = useCallback(() => {
+  const filtered = techStack.filter(tool => {
+    const group = normalizeCategory(tool.category);
+    const searchable = [tool.name, tool.description, group, categoryLabels[group], tool.status, tool.nodeId, ...(tool.highlights ?? [])].join(" ").toLowerCase();
+    return isCategoryMatch(tool.category, category) && (status === "ALL" || status === tool.status) && searchable.includes(query.toLowerCase().trim());
+  });
+  const chooseTool = (name: string, focusDetails = true) => {
+    void router.replace({ pathname: "/tech-arsenal", query: { tool: name } }, undefined, { shallow: true, scroll: false })
+      .then(changed => { if (changed && focusDetails) resultRef.current?.focus(); });
+  };
+  const tool = filtered.find(item => item.name === selection) ?? filtered[0];
+  const usage = tool ? projects.filter(project => project.stack.some(name => normalizeTool(name) === normalizeTool(tool.name))) : [];
+  const companions = tool ? [...new Set(usage.flatMap(project => project.stack).filter(name => normalizeTool(name) !== normalizeTool(tool.name)))] : [];
+  const reset = () => {
     setQuery("");
-    setActiveCategory("ALL_SYSTEMS");
-    setSelectedStatus("ALL");
-  }, []);
+    setCategory("ALL_SYSTEMS");
+    setStatus("ALL");
+    void router.replace("/tech-arsenal", undefined, { shallow: true, scroll: false });
+  };
 
-  return (
-    <>
-      <SEO
-        title="Tech Arsenal | Byteprowler Database"
-        description="Search the complete Byteprowler technology database, including frontend core, frameworks, styling, backend systems, and development workflow."
-        url="/tech-arsenal"
-        image="/og-byteprowler.jpg"
-      />
-
-      <Layout>
-        <div className="py-8 md:py-14 min-h-screen">
-          {/* Top Breadcrumb & Terminal HUD */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/5 pb-4 font-mono text-xs uppercase tracking-wider text-gray-400">
-            <Link
-              href="/#tech"
-              className="inline-flex min-h-10 items-center gap-2 rounded-xs border border-white/10 bg-black/50 px-3 py-2 text-neon-lime transition hover:border-neon-lime hover:bg-neon-lime/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-lime"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>RETURN_TO_HOMEPAGE_PREVIEW</span>
-            </Link>
-
-            <div className="flex items-center gap-4">
-              <span className="hidden sm:inline text-gray-400">HOST: BYTEPROWLER_KERNEL</span>
-              <span className="flex items-center gap-1.5 text-neon-lime font-bold">
-                <span className="h-2 w-2 rounded-full bg-neon-lime animate-pulse" aria-hidden="true" />
-                SYSTEM STATUS: ONLINE
-              </span>
-            </div>
-          </div>
-
-          {/* Terminal-Inspired Page Header */}
-          <header className="mb-8 rounded-xs border border-neon-lime/20 bg-black/60 p-6 sm:p-8 backdrop-blur-sm relative overflow-hidden">
-            <div className="absolute top-0 right-0 h-full w-1/3 bg-radial from-neon-lime/5 via-transparent to-transparent pointer-events-none" />
-
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neon-lime mb-2">
-              <Terminal className="h-4 w-4" aria-hidden="true" />
-              <span>BYTEPROWLER // TECH_DATABASE // ROOT_ACCESS</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white font-sans">
-              Tech Arsenal
-            </h1>
-
-            <p className="mt-2 max-w-3xl text-sm sm:text-base leading-relaxed text-gray-300 font-sans">
-              Comprehensive telemetry and architecture manifest for every language, framework, database, and pipeline tool integrated into the Byteprowler ecosystem.
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center gap-4 pt-4 border-t border-white/10 font-mono text-xs uppercase tracking-wider text-gray-400">
-              <div>
-                <span className="text-gray-400">TOTAL NODES: </span>
-                <span className="font-bold text-white">{techStack.length}</span>
-              </div>
-              <span className="text-white/20">|</span>
-              <div>
-                <span className="text-gray-400">CORE ARCHITECTURE: </span>
-                <span className="font-bold text-neon-lime">
-                  {techStack.filter((t) => t.status === "CORE").length} NODES
-                </span>
-              </div>
-              <span className="text-white/20">|</span>
-              <div>
-                <span className="text-gray-400">ACTIVE DEPLOYMENTS: </span>
-                <span className="font-bold text-neon-blue">
-                  {techStack.filter((t) => t.status === "ACTIVE").length} NODES
-                </span>
-              </div>
-              <span className="text-white/20">|</span>
-              <div>
-                <span className="text-gray-400">GROWTH VECTORS: </span>
-                <span className="font-bold text-neon-purple">
-                  {techStack.filter((t) => t.status === "LEARNING").length} NODES
-                </span>
-              </div>
-            </div>
-          </header>
-
-          {/* Search and Filters Control Panel */}
-          <section aria-labelledby="arsenal-controls-title" className="mb-8 rounded-xs border border-white/10 bg-[#07080c] p-4 sm:p-6 space-y-5">
-            <h2 id="arsenal-controls-title" className="sr-only">
-              Technology Search and Category Filters
-            </h2>
-
-            {/* Search Input Bar */}
-            <div className="relative">
-              <label
-                htmlFor="tech-search-input"
-                className="mb-2 flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-neon-blue"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>prwlr@db:~$ query --search</span>
-                </span>
-                <span className="hidden sm:inline font-mono text-[11px] text-gray-400">
-                  PRESS <kbd className="rounded-2xs border border-white/20 bg-white/5 px-1.5 py-0.5 text-gray-300">/</kbd> TO FOCUS
-                </span>
-              </label>
-
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neon-blue"
-                  aria-hidden="true"
-                />
-                <input
-                  ref={searchInputRef}
-                  id="tech-search-input"
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter by technology name, category, capabilities, or keyword..."
-                  className="min-h-12 w-full rounded-xs border border-white/15 bg-black/80 py-2.5 pl-11 pr-10 font-mono text-sm text-white placeholder-gray-400 outline-none transition focus:border-neon-lime focus:ring-2 focus:ring-neon-lime/30"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => setQuery("")}
-                    aria-label="Clear search input"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-2xs p-1 text-gray-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-lime"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Category Filter Tabs */}
-            <div>
-              <div className="mb-2 flex items-center justify-between font-mono text-xs uppercase tracking-wider text-gray-400">
-                <span className="font-bold text-gray-300">CATEGORY_FILTERS</span>
-                <span className="text-[11px] text-gray-400">
-                  {filteredTech.length} OF {techStack.length} MODULES DISPLAYED
-                </span>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="Technology category filter tabs"
-                className="flex flex-wrap gap-2"
-              >
-                {techCategories.map((category) => {
-                  const isActive = activeCategory === category.id;
-                  const count = categoryCounts[category.id] ?? 0;
-
-                  return (
-                    <button
-                      key={category.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveCategory(category.id)}
-                      className={`inline-flex min-h-10 items-center gap-2 rounded-xs border px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-lime focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian ${
-                        isActive
-                          ? "border-neon-lime bg-neon-lime text-black shadow-[0_0_12px_rgba(197,255,0,0.3)]"
-                          : "border-white/10 bg-black/60 text-gray-300 hover:border-neon-lime/40 hover:text-white"
-                      }`}
-                    >
-                      <span>{category.label}</span>
-                      <span
-                        className={`rounded-2xs px-1.5 py-0.5 text-[10px] font-black ${
-                          isActive ? "bg-black/20 text-black" : "bg-white/5 text-gray-400"
-                        }`}
-                      >
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Secondary Status Filter Row */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-3 font-mono text-xs">
-              <div className="flex items-center gap-2">
-                <Filter className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
-                <span className="uppercase text-gray-400">STATUS_FILTER:</span>
-                <div className="flex gap-1.5">
-                  {(["ALL", "CORE", "ACTIVE", "LEARNING"] as const).map((status) => {
-                    const isStatusActive = selectedStatus === status;
-                    return (
-                      <button
-                        key={status}
-                        type="button"
-                        onClick={() => setSelectedStatus(status)}
-                        className={`rounded-2xs px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider transition ${
-                          isStatusActive
-                            ? "bg-white/20 text-white font-black"
-                            : "text-gray-400 hover:text-gray-200"
-                        }`}
-                      >
-                        {status}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {(query || activeCategory !== "ALL_SYSTEMS" || selectedStatus !== "ALL") && (
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="inline-flex items-center gap-1.5 text-neon-lime hover:underline text-xs uppercase font-bold"
-                >
-                  <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                  <span>RESET_ALL_FILTERS</span>
-                </button>
-              )}
-            </div>
-          </section>
-
-          {/* Results Summary Bar */}
-          <div
-            className="mb-4 flex items-center justify-between gap-4 font-mono text-xs uppercase tracking-wider text-gray-400"
-            aria-live="polite"
-          >
-            <span>
-              SYSTEM_MATCHES:{" "}
-              <strong className="text-neon-lime font-bold">{filteredTech.length}</strong> NODES
-            </span>
-            <span className="hidden sm:inline text-gray-400">
-              CLICK CARD TO INSPECT SPECIFICATIONS
-            </span>
-          </div>
-
-          {/* Responsive Grid with Motion Animations */}
-          {filteredTech.length > 0 ? (
-            <motion.div
-              layout
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-            >
-              <AnimatePresence mode="popLayout">
-                {filteredTech.map((tech, index) => {
-                  const nodeId = tech.nodeId || `NODE_${String(index + 1).padStart(3, "0")}`;
-                  return (
-                    <motion.div
-                      layout
-                      key={tech.name}
-                      initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                      transition={{ duration: shouldReduceMotion ? 0.01 : 0.22 }}
-                    >
-                      <TechCard
-                        tech={tech}
-                        nodeId={nodeId}
-                        onClick={() => handleCardClick(tech, nodeId)}
-                      />
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
-            </motion.div>
-          ) : (
-            <div className="rounded-xs border border-dashed border-white/15 bg-black/50 p-10 text-center font-mono space-y-3">
-              <p className="text-neon-lime text-base font-bold uppercase tracking-wider">
-                [SYSTEM_ALERT] NO_SYSTEMS_MATCH_QUERY
-              </p>
-              <p className="text-xs text-gray-400 max-w-md mx-auto">
-                No technological modules matched &quot;{query}&quot; within category &quot;{activeCategory}&quot;.
-              </p>
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="mt-4 inline-flex items-center gap-2 rounded-xs border border-neon-lime/40 bg-neon-lime px-4 py-2 font-mono text-xs font-black uppercase text-black hover:bg-[#bbf000]"
-              >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                RESET_SYSTEM_QUERY
-              </button>
-            </div>
-          )}
+  return <>
+    <SEO title="Tool Atlas | ByteProwler" description="Explore the tools Joshua Ogo uses, from frontend foundations to motion, APIs and data." url="/tech-arsenal" />
+    <IdentityFrame>
+      <section className={styles.atlas} aria-labelledby="atlas-title">
+        <header className={styles.atlasHeader}>
+          <p className={styles.eyebrow}>Capabilities</p>
+          <h1 id="atlas-title">Tool<br />atlas<span aria-hidden="true">.</span></h1>
+          <p>Follow a tool into the projects where it appears and see what it works alongside.</p>
+        </header>
+        <div className={styles.filters}>
+          <Combobox label="Find a tool" inputRef={searchRef} placeholder="e.g. React" query={query} setQuery={setQuery}
+            value={selection} prefiltered options={filtered.map(item => ({ value: item.name, label: item.name }))}
+            onChange={name => chooseTool(name, false)} />
+          <Select label="Category" value={category} onChange={value => setCategory(value as TechCategoryId)}
+            options={techCategories.map(entry => ({ value: entry.id, label: categoryLabels[entry.id === "ALL_SYSTEMS" ? entry.id : normalizeCategory(entry.id)] }))} />
+          <Select label="Status" value={status} onChange={value => setStatus(value as TechStatus | "ALL")}
+            options={statuses.map(value => ({ value, label: value === "ALL" ? "All statuses" : value[0] + value.slice(1).toLowerCase() }))} />
+          <Button onClick={reset}>Reset</Button>
         </div>
-      </Layout>
-
-      {/* Tech Detail Inspection Modal */}
-      <TechDetailModal
-        tech={selectedTech}
-        nodeId={selectedNodeId}
-        isOpen={Boolean(selectedTech)}
-        onClose={() => setSelectedTech(null)}
-      />
-    </>
-  );
+        <div className={styles.atlasGrid}>
+          <div className={styles.toolIndex}>
+            <p className={styles.eyebrow} aria-live="polite">{filtered.length} {filtered.length === 1 ? "tool" : "tools"}</p>
+            {techCategories.filter(entry => entry.id !== "ALL_SYSTEMS").map(entry => {
+              const members = filtered.filter(item => isCategoryMatch(item.category, entry.id));
+              if (!members.length) return null;
+              return <section key={entry.id} className={styles.toolGroup} aria-label={categoryLabels[normalizeCategory(entry.id)]}>
+                <h2>{categoryLabels[normalizeCategory(entry.id)]}</h2>
+                <ul>{members.map(item => <li key={item.name}><button type="button" aria-pressed={item === tool} aria-controls="tool-inspector" onClick={() => chooseTool(item.name)}>{item.name} <span aria-hidden="true">↗</span></button></li>)}</ul>
+              </section>;
+            })}
+          </div>
+          <section id="tool-inspector" tabIndex={-1} ref={resultRef} className={styles.inspector} aria-label="Tool details">
+            {tool ? <div key={tool.name} className={styles.toolLeaf}>
+              <p className={styles.eyebrow}>{categoryLabels[normalizeCategory(tool.category)]} / {tool.status}</p>
+              <h2>{tool.name}</h2>
+              <p>{tool.description}</p>
+              {!!tool.highlights?.length && <p>{tool.highlights.join(" · ")}</p>}
+              {tool.documentationUrl && <a href={tool.documentationUrl}>Documentation ↗</a>}
+              <div className={styles.toolConnections}>
+                <h3>Portfolio projects</h3>
+                {usage.length ? <ul>{usage.map(project => <li key={project.slug}><Link href={`/projects/${project.slug}`} data-route-focus={`atlas-project-${project.slug}`}>{project.title} ↗</Link></li>)}</ul> : <p>No project stack currently lists this tool.</p>}
+                {!!companions.length && <><h3>Also used in these projects</h3><p>{companions.join(" · ")}</p></>}
+              </div>
+            </div> : <Feedback tone="empty">No tools match these filters.</Feedback>}
+          </section>
+        </div>
+      </section>
+    </IdentityFrame>
+  </>;
 }

@@ -1,11 +1,14 @@
-import React, { useMemo, useState } from "react";
+import { Button, Feedback } from "@/components/v3/Controls";
+import PortfolioIndex from "@/components/layout/PortfolioIndex";
 import Link from "next/link";
-import { ArrowLeft, Filter, FolderClosed } from "lucide-react";
-import Layout from "../../components/layout/Layout";
+import { useRouter } from "next/router";
+import { useRef, useState } from "react";
 import SEO from "../../components/seo/SEO";
-import ProjectCard from "../../components/ui/ProjectCard";
+import CaseLink from "../../components/exhibition/CaseLink";
+import ProjectMedia from "../../components/exhibition/ProjectMedia";
+import { projectImage, statusText } from "../../components/exhibition/catalogue";
 import { projects, type Project } from "../../lib/projects";
-
+import styles from "../../styles/exhibition.module.css";
 type ArchiveFilter =
   | "ALL"
   | "FEATURED"
@@ -46,89 +49,80 @@ function projectMatchesFilter(project: Project, filter: ArchiveFilter) {
   return category === filter;
 }
 
+
 export default function ProjectArchivePage() {
-  const [activeFilter, setActiveFilter] = useState<ArchiveFilter>("ALL");
-  const filteredProjects = useMemo(
-    () => projects.filter((project) => projectMatchesFilter(project, activeFilter)),
-    [activeFilter],
-  );
+  const router = useRouter();
+  const filter = filters.find((item) => item === router.query.filter) ?? "ALL";
+  const filtered = projects.filter((project) => projectMatchesFilter(project, filter));
+  const [chosen, setChosen] = useState<string>();
+  const project = filtered.find(({ slug }) => slug === chosen) ?? filtered.find(projectImage) ?? filtered[0];
+  const previewTitle = useRef<HTMLHeadingElement>(null);
+
+  function preview(slug: string) {
+    setChosen(slug);
+    if (matchMedia("(max-width: 760px)").matches) {
+      requestAnimationFrame(() => previewTitle.current?.focus());
+    }
+  }
 
   return (
     <>
-      <SEO
-        title="Project Archive | Byteprowler"
-        description="Full Byteprowler project archive covering featured builds, client work, learning projects, labs, and side experiments."
-        url="/projects"
-        image="/og-byteprowler.jpg"
-      />
-
-      <Layout>
-        <section className="py-10 md:py-16">
-          <div className="mb-8 flex flex-col gap-4 border-b border-white/5 pb-6">
-            <Link
-              href="/#projects"
-              className="inline-flex w-fit items-center gap-2 rounded-sm border border-white/10 bg-black/45 px-3 py-2 font-mono text-[11px] font-black uppercase tracking-widest text-neon-lime transition hover:border-neon-lime/40 hover:bg-neon-lime/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-lime focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              BACK_TO_HOME_GRID
-            </Link>
-
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-gray-400">
-                <FolderClosed className="h-4 w-4 text-neon-blue" aria-hidden="true" />
-                <span className="font-black text-neon-blue">PROJECT_ARCHIVE // FULL_LOG_ACCESS</span>
-              </div>
-              <h1 className="text-3xl font-black uppercase leading-tight text-white sm:text-5xl">
-                Project Archive
-              </h1>
-              <p className="max-w-3xl text-sm leading-relaxed text-gray-300 sm:text-base">
-                Full project registry including featured portfolio work, client-facing builds, learning logs,
-                lab prototypes, and just-for-fun experiments.
-              </p>
-            </div>
+      <SEO title="Project Archive | ByteProwler" description="Explore Joshua Ogo’s complete project exhibition." url="/projects" />
+      <main className={styles.exhibition}>
+        <header className={styles.routeLine}>
+          <Link href="/#projects">← Selected work</Link>
+          <PortfolioIndex />
+        </header>
+        <div className={styles.container}>
+          <header className={styles.archiveTitle}>
+            <h1>Project archive</h1>
+            <span>{filtered.length} / {projects.length} projects</span>
+          </header>
+          <div className={styles.filters} role="group" aria-label="Project archive filters">
+            {filters.map((item) => (
+              <Button key={item} aria-pressed={filter === item}
+                onClick={() => void router.replace({
+                  pathname: "/projects", query: item === "ALL" ? {} : { filter: item },
+                }, undefined, { shallow: true, scroll: false })}>{item}</Button>
+            ))}
           </div>
-
-          <div className="mb-8 rounded-sm border border-neon-blue/15 bg-black/55 p-4">
-            <div className="mb-3 flex items-center gap-2 font-mono text-[11px] font-black uppercase tracking-widest text-neon-blue">
-              <Filter className="h-3.5 w-3.5" aria-hidden="true" />
-              ARCHIVE_FILTERS
+          {project ? (
+            <div className={styles.indexLayout}>
+              <ol className={styles.projectList} aria-label="Projects">
+                {filtered.map((item) => (
+                  <li key={item.slug} data-active={item.slug === project.slug}
+                    onPointerEnter={event => {
+                      if (event.pointerType === "mouse" && matchMedia("(hover: hover)").matches) setChosen(item.slug);
+                    }}
+                    onFocus={event => {
+                      if (event.target.matches(":focus-visible")) setChosen(item.slug);
+                    }}>
+                    <span className={styles.rowNumber} aria-hidden="true">{String(projects.indexOf(item) + 1).padStart(2, "0")}</span>
+                    <CaseLink project={item} className={styles.rowLink}>{item.title}</CaseLink>
+                    <button type="button" className={styles.previewButton} aria-label={`Preview ${item.title}`}
+                      aria-pressed={item.slug === project.slug} aria-controls="project-view"
+                      onClick={() => preview(item.slug)}>Preview</button>
+                  </li>
+                ))}
+              </ol>
+              <aside className={styles.viewer} id="project-view" aria-label="Project preview">
+                <div className={styles.viewerHeader}><span>{project.type}</span><span>{project.year}</span></div>
+                <h2 tabIndex={-1} ref={previewTitle}>{project.title}</h2>
+                {projectImage(project) ? (
+                  <div key={project.slug} className={styles.viewerReveal}><ProjectMedia project={project} sizes="(max-width: 760px) 92vw, 48vw" /></div>
+                ) : <p className={styles.viewerStatement}>{project.highlights[0]}</p>}
+                <div className={styles.viewerDetails}>
+                  <p>{project.description}</p>
+                  <span>{statusText[project.status]} · {project.stack.slice(0, 4).join(" / ")}</span>
+                  <CaseLink project={project} className={styles.textLink} label={`Read ${project.title} from preview`}>
+                    Read case study <span aria-hidden="true">↗</span>
+                  </CaseLink>
+                </div>
+              </aside>
             </div>
-            <div role="group" aria-label="Project archive filters" className="flex flex-wrap gap-2">
-              {filters.map((filter) => {
-                const isActive = activeFilter === filter;
-                return (
-                  <button
-                    key={filter}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setActiveFilter(filter)}
-                    className={`min-h-10 rounded-sm border px-3 py-2 font-mono text-[10.5px] font-black uppercase tracking-widest transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-lime focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian ${
-                      isActive
-                        ? "border-neon-lime bg-neon-lime text-black"
-                        : "border-white/10 bg-black/50 text-gray-300 hover:border-neon-blue/40 hover:text-neon-blue"
-                    }`}
-                  >
-                    {filter}
-                    {isActive ? " [ACTIVE]" : ""}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {filteredProjects.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filteredProjects.map((project) => (
-                <ProjectCard key={project.slug} project={project} />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-sm border border-white/10 bg-white/3 p-6 font-mono text-sm font-bold uppercase text-gray-300">
-              NO_PROJECTS_MATCH_FILTER
-            </div>
-          )}
-        </section>
-      </Layout>
+          ) : <Feedback tone="empty" className={styles.empty}>No projects match this filter.</Feedback>}
+        </div>
+      </main>
     </>
   );
 }

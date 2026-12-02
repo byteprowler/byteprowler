@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
 @theme {
   --color-obsidian: #050507;
@@ -650,3 +650,8 @@ textarea:focus-visible {
     animation: none !important;
   }
 }
+
+/* Shared project media travels over a stable page snapshot. */
+::view-transition-old(root) { animation: none; opacity: 0; }
+::view-transition-new(root) { animation: none; }
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(.2,.75,.22,1); }

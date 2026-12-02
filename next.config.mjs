@@ -9,6 +9,9 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  async redirects() {
+    return [{ source: "/v3", destination: "/", permanent: false }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: [

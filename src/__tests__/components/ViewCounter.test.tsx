@@ -2,10 +2,20 @@ import React from "react";
 import { render, screen, waitFor, cleanup } from "@testing-library/react";
 import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
 import ViewCounter from "../../components/ui/ViewCounter";
+import { saveConsent } from "../../lib/privacyConsent";
 vi.mock("next/router", () => ({ useRouter: () => ({ pathname: "/" }) }));
 describe("view visit lifecycle", () => {
-  beforeEach(() => { localStorage.clear(); });
+  beforeEach(() => { localStorage.clear(); saveConsent({ analytics: true, sessionReplay: false }); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+  it("reads the public count without creating a visitor token when analytics is off", async () => {
+    saveConsent({ analytics: false, sessionReplay: false });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ count: 10 }) });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ViewCounter variant="print" />);
+    await screen.findByText("10 visits");
+    expect(fetchMock.mock.calls[0][1].method).toBe("GET");
+    expect(localStorage.getItem("byteprowler_anon_visitor_id")).toBeNull();
+  });
   it("records a first visit then reads on refresh without another increment", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ count: 10, counted: true }) });
     vi.stubGlobal("fetch", fetchMock);

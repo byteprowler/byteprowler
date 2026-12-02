@@ -1,13 +1,18 @@
+import { Modal } from "@/components/v3/Overlays";
+import { Button as EditorialButton } from "@/components/v3/Controls";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, ShieldCheck, X } from "lucide-react";
 import { resumeProfiles } from "@/lib/content/resumeProfiles";
 import { matchResumeProfile } from "@/lib/resumeMatcher";
 import { captureResumeEvent } from "@/lib/posthog";
 import Button from "./Button";
+import styles from "@/styles/identity.module.css";
+import { profile as siteProfile } from "@/lib/profile";
 
 export type ResumeProtocolSource = "hero" | "contact" | "footer" | "unknown";
 
 interface ResumeProtocolProps {
+  creative?: boolean;
   isOpen: boolean;
   onClose: () => void;
   source?: ResumeProtocolSource;
@@ -25,7 +30,15 @@ const focusOptions = [
   "Component systems",
 ];
 
+function StepButton({ creative, onClick, children, variant }: {
+  creative: boolean; onClick: () => void; children: React.ReactNode; variant: "ghost" | "secondary";
+}) {
+  return creative ? <EditorialButton variant={variant === "ghost" ? "subtle" : "primary"} onClick={onClick}>{children}</EditorialButton>
+    : <Button variant={variant} onClick={onClick}>{children}</Button>;
+}
+
 export default function ResumeProtocol({
+  creative = false,
   isOpen,
   onClose,
   source = "unknown",
@@ -47,13 +60,19 @@ export default function ResumeProtocol({
   useEffect(() => {
     if (!isOpen) return;
 
-    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeButtonRef.current?.focus();
+    if (!creative) {
+      triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      closeButtonRef.current?.focus();
+    }
     captureResumeEvent("resume_protocol_opened", { source });
-  }, [isOpen, source]);
+  }, [creative, isOpen, source]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (creative && isOpen && step > 1) dialogRef.current?.querySelector("h3")?.focus();
+  }, [creative, isOpen, step]);
+
+  useEffect(() => {
+    if (!isOpen || creative) return;
 
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -61,7 +80,7 @@ export default function ResumeProtocol({
     return () => {
       document.body.style.overflow = originalOverflow;
     };
-  }, [isOpen]);
+  }, [creative, isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -81,7 +100,7 @@ export default function ResumeProtocol({
   }, [isOpen, recommendation.profile.id, recommendation.profile.label, selectedFocusAreas.length, selectedRole, step]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || creative) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -120,7 +139,7 @@ export default function ResumeProtocol({
       hadRecommendation: step === 3,
     });
     onClose();
-    window.setTimeout(() => triggerRef.current?.focus(), 0);
+    if (!creative) window.setTimeout(() => triggerRef.current?.focus(), 0);
   }
 
   function handleRoleSelect(role: string) {
@@ -151,37 +170,19 @@ export default function ResumeProtocol({
     });
   }
 
-  return (
-    <div
-      className="fixed inset-0 z-90 flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-sm"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          handleClose();
-        }
-      }}
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="resume-protocol-title"
-        aria-describedby="resume-protocol-description"
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm border border-neon-lime/25 bg-obsidian p-4 shadow-glow-lime/10 sm:p-5"
-      >
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(175,255,0,0.04)_1px,transparent_1px)] bg-size-[100%_6px] opacity-30" />
+  const content = <>         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(175,255,0,0.04)_1px,transparent_1px)] bg-size-[100%_6px] opacity-30" />
 
         <div className="relative z-10 flex flex-col gap-5">
           <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-3">
             <div>
               <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-neon-lime">
-                ACCESS_RESUME // ROLE_BASED_RESUME
+                {creative ? "Role-based resume" : "ACCESS_RESUME // ROLE_BASED_RESUME"}
               </span>
               <h2 id="resume-protocol-title" className="mt-1 text-xl font-black uppercase text-white">
                 Resume Protocol
               </h2>
               <p id="resume-protocol-description" className="mt-1 text-sm leading-relaxed text-gray-300">
-                Select the role signal and focus areas to route the closest pre-made resume packet.
+                {creative ? "Choose a role and focus areas to find the closest resume." : "Select the role signal and focus areas to route the closest pre-made resume packet."}
               </p>
             </div>
             <button
@@ -196,7 +197,7 @@ export default function ResumeProtocol({
           </div>
 
           <div className="flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-widest text-gray-300">
-            {["ROLE_SIGNAL", "FOCUS_MATRIX", "PACKET_ROUTE"].map((label, index) => (
+            {(creative ? ["Role", "Focus", "Recommendation"] : ["ROLE_SIGNAL", "FOCUS_MATRIX", "PACKET_ROUTE"]).map((label, index) => (
               <span
                 key={label}
                 className={`rounded-sm border px-2 py-1 font-bold ${
@@ -213,7 +214,7 @@ export default function ResumeProtocol({
           {step === 1 && (
             <div className="flex flex-col gap-4">
               <div>
-                <h3 className="font-mono text-sm font-bold uppercase text-neon-blue">
+                <h3 tabIndex={creative ? -1 : undefined} className="font-mono text-sm font-bold uppercase text-neon-blue">
                   What role are you hiring for?
                 </h3>
                 <p className="mt-1 text-sm text-gray-300">
@@ -244,9 +245,9 @@ export default function ResumeProtocol({
               </div>
 
               <div className="flex justify-end">
-                <Button onClick={() => setStep(2)} variant="secondary">
-                  NEXT: FOCUS_MATRIX
-                </Button>
+                <StepButton creative={creative} onClick={() => setStep(2)} variant="secondary">
+                  {creative ? "Choose focus areas" : "NEXT: FOCUS_MATRIX"}
+                </StepButton>
               </div>
             </div>
           )}
@@ -254,7 +255,7 @@ export default function ResumeProtocol({
           {step === 2 && (
             <div className="flex flex-col gap-4">
               <div>
-                <h3 className="font-mono text-sm font-bold uppercase text-neon-blue">
+                <h3 tabIndex={creative ? -1 : undefined} className="font-mono text-sm font-bold uppercase text-neon-blue">
                   What matters most for this role?
                 </h3>
                 <p className="mt-1 text-sm text-gray-300">
@@ -285,12 +286,12 @@ export default function ResumeProtocol({
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
-                <Button onClick={() => setStep(1)} variant="ghost">
+                <StepButton creative={creative} onClick={() => setStep(1)} variant="ghost">
                   BACK
-                </Button>
-                <Button onClick={() => setStep(3)} variant="secondary">
-                  GENERATE_PACKET_ROUTE
-                </Button>
+                </StepButton>
+                <StepButton creative={creative} onClick={() => setStep(3)} variant="secondary">
+                  {creative ? "Find matching resume" : "GENERATE_PACKET_ROUTE"}
+                </StepButton>
               </div>
             </div>
           )}
@@ -300,9 +301,9 @@ export default function ResumeProtocol({
               <div className="rounded-sm border border-neon-green/25 bg-neon-green/5 p-4">
                 <div className="flex items-center gap-2 font-mono text-[11px] font-black uppercase tracking-widest text-neon-green">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  RECOMMENDED_RESUME_PACKET
+                  {creative ? "Recommended resume" : "RECOMMENDED_RESUME_PACKET"}
                 </div>
-                <h3 className="mt-3 text-lg font-black uppercase text-white">
+                <h3 tabIndex={creative ? -1 : undefined} className="mt-3 text-lg font-black uppercase text-white">
                   {recommendation.profile.label}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-gray-300">{recommendation.reason}</p>
@@ -319,16 +320,16 @@ export default function ResumeProtocol({
                   ))}
                 </div>
 
-                <div className="mt-4 rounded-sm border border-neon-blue/15 bg-black/45 p-3 font-mono text-[11px] leading-relaxed text-gray-300">
+                {creative ? (recommendation.profile.file !== siteProfile.resumeUrl && <p className="mt-4" role="status">The matched variant is unavailable. The frontend resume is available below.</p>) : <div className="mt-4 rounded-sm border border-neon-blue/15 bg-black/45 p-3 font-mono text-[11px] leading-relaxed text-gray-300">
                   <span className="block font-bold uppercase text-neon-blue">RESUME_PACKET_PATH_CONFIGURED</span>
                   Place the matching PDF in public/resumes/ when the final packets are ready.
-                </div>
+                </div>}
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <Button onClick={() => setStep(2)} variant="ghost">
+                <StepButton creative={creative} onClick={() => setStep(2)} variant="ghost">
                   BACK
-                </Button>
+                </StepButton>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <a
                     href={fallbackResumeUrl}
@@ -337,9 +338,9 @@ export default function ResumeProtocol({
                     className="terminal-button border-white/10 bg-black/45 text-gray-200 hover:border-neon-blue/35 hover:bg-neon-blue/10 hover:text-neon-blue"
                   >
                     <FileText className="h-4 w-4" aria-hidden="true" />
-                    VIEW_GENERAL_RESUME
+                    {creative ? "View frontend resume" : "VIEW_GENERAL_RESUME"}
                   </a>
-                  <a
+                  {(!creative || recommendation.profile.file === siteProfile.resumeUrl) && <a
                     href={recommendation.profile.file}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -349,13 +350,34 @@ export default function ResumeProtocol({
                     className="terminal-button border-transparent bg-neon-lime text-black shadow-glow-lime/10 hover:bg-[#bbf000] hover:shadow-glow-lime/25"
                   >
                     <FileText className="h-4 w-4 text-black" aria-hidden="true" />
-                    DOWNLOAD_MATCHED_RESUME
-                  </a>
+                    {creative ? "Download matched resume" : "DOWNLOAD_MATCHED_RESUME"}
+                  </a>}
                 </div>
               </div>
             </div>
           )}
         </div>
+  </>;
+  if (creative) return <Modal palette="paper" open={isOpen} onClose={handleClose} labelledBy="resume-protocol-title" describedBy="resume-protocol-description" contentRef={dialogRef} className={styles.resume}>{content}</Modal>;
+  return (
+    <div
+      className="fixed inset-0 z-90 flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-sm"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          handleClose();
+        }
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="resume-protocol-title"
+        aria-describedby="resume-protocol-description"
+        className={`relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm border border-neon-lime/25 bg-obsidian p-4 shadow-glow-lime/10 sm:p-5 ${creative ? styles.resume : ""}`}
+      >
+        {content}
       </div>
     </div>
   );

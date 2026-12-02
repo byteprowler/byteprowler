@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  init: vi.fn(), capture: vi.fn(), register: vi.fn(),
+  init: vi.fn(), capture: vi.fn(), register: vi.fn(), stopSessionRecording: vi.fn(), shutdown: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("posthog-js", () => ({ default: { init: mocks.init } }));
 
@@ -15,11 +15,13 @@ function environment(hostname = "byteprowler.vercel.app", pathname = "/") {
 async function settle() { await new Promise(resolve => setTimeout(resolve, 0)); }
 
 describe("portfolio analytics boundaries", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.resetModules();
     vi.clearAllMocks();
     environment();
-    mocks.init.mockReturnValue({ capture: mocks.capture, register: mocks.register });
+    mocks.init.mockReturnValue({ capture: mocks.capture, register: mocks.register, stopSessionRecording: mocks.stopSessionRecording, shutdown: mocks.shutdown });
+    const { saveConsent } = await import("../../lib/privacyConsent");
+    saveConsent({ analytics: true, sessionReplay: false });
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -46,6 +48,29 @@ describe("portfolio analytics boundaries", () => {
     analytics.trackPortfolioPage("/");
     await settle();
     expect(mocks.init).not.toHaveBeenCalled();
+  });
+
+  it("does not initialize or backfill a visit before consent", async () => {
+    const privacy = await import("../../lib/privacyConsent");
+    const analytics = await import("../../lib/posthog");
+    privacy.saveConsent({ analytics: false, sessionReplay: false });
+    analytics.trackPortfolioPage("/projects");
+    await settle();
+    expect(mocks.init).not.toHaveBeenCalled();
+    privacy.saveConsent({ analytics: true, sessionReplay: false });
+    analytics.trackPortfolioPage("/");
+    await settle();
+    expect(mocks.capture.mock.calls.map(([, props]) => props.$pathname)).toEqual(["/"]);
+  });
+
+  it("drops asynchronous work when permission is withdrawn", async () => {
+    const privacy = await import("../../lib/privacyConsent");
+    const analytics = await import("../../lib/posthog");
+    analytics.trackPortfolioPage("/");
+    privacy.saveConsent({ analytics: false, sessionReplay: false });
+    analytics.reconcileAnalytics();
+    await settle();
+    expect(mocks.capture).not.toHaveBeenCalled();
   });
 
   it("does nothing without configuration", async () => {

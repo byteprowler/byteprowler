@@ -1,0 +1,76 @@
+.studio {
+  --ink: #1c2440;
+  --paper: #f3e8d1;
+  --accent: #b6d995;
+  --label: "Cascadia Mono", "Courier New", monospace;
+  --gutter: clamp(1rem, 5.5vw, 6rem);
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  padding-inline: var(--gutter);
+}
+.studio[data-room="artefact"] { --paper: #1b2337; --ink: #ece5d6; --accent: #ffc092; }
+.studio[data-room="type-gravity"] { --paper: #e5e9db; --accent: #c2d4b0; }
+.studio[data-room="material-studies"] { --ink: #f2dfa8; --paper: #2b162a; --accent: #ffb374; }
+:global(html):has(.studio) { background: #1c2440; }
+.studio :is(a, button, main):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.skip { position: absolute; top: 0; left: 1rem; background: var(--paper); padding: .75rem; transform: translateY(-110%); z-index: 2; }
+.skip:focus { transform: none; }
+.mast { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 1rem; border-bottom: 1px solid currentColor; font: 700 .72rem var(--label); text-transform: uppercase; }
+.mast > a { display: flex; align-items: center; min-height: 44px; gap: .45rem; }
+.mast > a:hover { text-decoration: underline; }
+.mast > a span { width: 36px; height: 24px; background: currentColor; mask: url("/png/logo.png") center / contain no-repeat; }
+.landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); align-items: center; padding-block: clamp(2rem, 4.5vw, 4.5rem); position: relative; }
+.landing h1, .roomHeader h1 { font-size: clamp(3.15rem, 10vw, 9rem); font-weight: 900; line-height: .86; letter-spacing: -.087em; margin: .16em 0 .26em; }
+.landing h1 span { color: #9c342a; }
+.label { font: 700 .72rem/1.4 var(--label); text-transform: uppercase; letter-spacing: .1em; }
+.emblem { width: min(100%, 420px); margin-inline: auto; color: #a64b36; }
+.emblem g { transform-origin: 50% 50%; transition: transform var(--bp-fold) var(--bp-settle); }
+.studio:has(.switchboard a:nth-child(1):is(:hover,:focus-visible)) .emblem g { transform: rotate(-18deg) scale(.84,1.12); }
+.studio:has(.switchboard a:nth-child(2):is(:hover,:focus-visible)) .emblem g { transform: translateY(28px) scale(1.06,.68); }
+.studio:has(.switchboard a:nth-child(3):is(:hover,:focus-visible)) .emblem g { transform: rotate(36deg) scale(.82); }
+.switchboard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; margin-block: 0 2rem; }
+.switchboard a { padding: clamp(.75rem, 2vw, 1.6rem); min-height: 75px; display: grid; grid-template-columns: 1fr auto; align-content: end; gap: .35rem .5rem; }
+.switchboard a + a { border-inline-start: 1px solid currentColor; }
+.switchboard a span:first-child { grid-column: 1 / -1; font: 700 .68rem/1.3 var(--label); text-transform: uppercase; }
+.switchboard strong { font-size: clamp(1.1rem, 2.45vw, 2.2rem); line-height: 1; letter-spacing: -.045em; }
+.switchboard a:is(:hover,[aria-current]) { background: var(--accent); color: #1c2440; }
+.switchboard a:focus-visible { outline-offset: -5px; }
+.main { padding-bottom: clamp(1rem, 3vw, 2.5rem); }
+.roomHeader { padding-block: clamp(1.1rem, 3vw, 2.8rem) 1.3rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .46fr); align-items: end; gap: 0 1.3rem; }
+.roomHeader .label { grid-column: 1 / -1; }
+.roomHeader h1 { font-size: clamp(3.15rem, 8vw, 7.5rem); margin-bottom: .05em; }
+.roomHeader p:last-child { line-height: 1.45; max-width: 32ch; }
+.loading { min-height: 48vh; display: grid; place-items: center; }
+.dragSurface { display: block; width: 100%; touch-action: none; }
+.artefact { background: radial-gradient(ellipse at 55% 48%, #35405b, #172036 70%); border-block: 1px solid #65728d; }
+.artefact svg { height: clamp(245px, 58vh, 570px); cursor: grab; }
+.artefact svg:active, .case canvas:active { cursor: grabbing; }
+.case { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; background: #f8edcf; color: #171e30; border: 1px solid #606a58; }
+.case::after { content: ""; position: absolute; inset: auto 0 0; height: 12px; background: repeating-linear-gradient(90deg, #171e30 0 1px, transparent 1px 17px); opacity: .44; pointer-events: none; border-top: 1px solid #171e30; }
+.case strong { position: absolute; align-self: center; justify-self: center; font-size: clamp(1.7rem, 7vw, 6rem); }
+.case canvas { height: clamp(245px, 48vh, 490px); cursor: grab; }
+.material { height: clamp(240px, 56vh, 560px); cursor: crosshair; border-block: 1px solid #b78877; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .9rem .35rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: .25rem; }
+.controls button { min-width: 44px; min-height: 44px; padding: .35rem .65rem; border: 1px solid currentColor; font-weight: 700; cursor: pointer; }
+.controls button:disabled { opacity: .55; cursor: default; }
+.controls button:is(:hover,[aria-pressed="true"]):not(:disabled) { background: var(--accent); color: #1c2440; border-color: transparent; }
+.controls button:focus-visible { outline-color: var(--ink); }
+.controls .specimen { margin-inline-start: auto; font: bold 1rem var(--label); }
+@media (max-width: 640px) {
+  .roomHeader { grid-template-columns: 1fr; gap: .35rem; }
+  .roomHeader p:last-child { max-width: 45ch; }
+  .switchboard { grid-template-columns: 1fr; }
+  .switchboard a { min-height: 70px; }
+  .switchboard a + a { border-inline-start: 0; border-top: 1px solid currentColor; }
+  .landing { grid-template-columns: minmax(0, 1fr) 33%; }
+  .landing h1 { font-size: clamp(3rem, 12vw, 5rem); }
+  .emblem { width: 135%; max-width: none; margin-left: -35%; opacity: .68; }
+  .material { height: clamp(235px, 80vw, 365px); }
+  .controls .specimen { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switchboard a { transition: background-color var(--bp-response), color var(--bp-response); }
+}

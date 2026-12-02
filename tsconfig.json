@@ -32,6 +32,8 @@
   ],
   "exclude": [
     "node_modules",
+    ".v3-review",
+    "coverage",
     "src/main.tsx",
     "src/App.tsx"
   ]

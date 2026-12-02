@@ -1,3 +1,4 @@
+import { usePrivacyConsent } from "@/lib/privacyConsent";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { Eye } from "lucide-react";
@@ -50,21 +51,25 @@ function setViewCooldown() {
  * ViewCounter displays the public portfolio count without storing personal data.
  * It sends only an anonymous browser-generated visitor id and the current path.
  */
-export default function ViewCounter() {
+export default function ViewCounter({ variant = "terminal" }: { variant?: "terminal" | "print" }) {
   const [views, setViews] = useState<number | null>(null);
   const [hasError, setHasError] = useState(false);
   const { pathname } = useRouter();
+  const { consent } = usePrivacyConsent();
+  const mayCount = consent?.analytics === true;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     let active = true;
+    const controller = new AbortController();
 
     const syncCounter = async () => {
       try {
-        const wasCoolingDown = isCooldownActive();
-        const visitorId = getAnonymousVisitorId();
+        const wasCoolingDown = !mayCount || isCooldownActive();
+        const visitorId = mayCount ? getAnonymousVisitorId() : "";
         const shouldIncrement = pathname === "/" && Boolean(visitorId) && !wasCoolingDown;
         const response = await fetch("/api/view", {
+          signal: controller.signal,
           method: shouldIncrement ? "POST" : "GET",
           headers: { "Content-Type": "application/json" },
           body: shouldIncrement
@@ -83,13 +88,14 @@ export default function ViewCounter() {
 
         if (typeof data.count === "number" && Number.isFinite(data.count)) {
           if (active) { setViews(data.count); setHasError(false); }
-          if (shouldIncrement && (data.counted || data.cooldownActive)) {
+          if (active && shouldIncrement && (data.counted || data.cooldownActive)) {
             setViewCooldown();
           }
         } else {
           throw new Error("Stream integrity error: count missing from data object");
         }
       } catch (error) {
+        if (controller.signal.aborted) return;
         try { localStorage.removeItem(VIEW_COOLDOWN_KEY); } catch { /* Storage is optional. */ }
         console.error("ViewCounter synchronization failed:", error);
         if (active) setHasError(true);
@@ -97,10 +103,14 @@ export default function ViewCounter() {
     };
 
     void syncCounter();
-    return () => { active = false; };
-  }, [pathname]);
+    return () => { active = false; controller.abort(); };
+  }, [mayCount, pathname]);
 
   const padViews = views !== null ? String(views).padStart(6, "0") : "------";
+
+  if (variant === "print") {
+    return <span>{hasError ? "Visit count unavailable" : views === null ? "Counting visits…" : `${views.toLocaleString("en-US")} visits`}</span>;
+  }
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2 border border-neon-lime/15 bg-black/60 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-sm font-mono text-[10px] sm:text-[11px] uppercase select-none transition-all duration-300 neon-border-lime">

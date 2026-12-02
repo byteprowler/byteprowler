@@ -1,3 +1,4 @@
+import { ActionLink, Button as EditorialButton, Feedback, Field, Input as EditorialInput, Textarea as EditorialTextarea } from "@/components/v3/Controls";
 import React, { useRef, useState, FormEvent, ChangeEvent } from "react";
 import { capturePortfolioEvent } from "../../lib/posthog";
 import Link from "next/link";
@@ -20,6 +21,8 @@ import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Textarea from "../ui/Textarea";
 import ResumeProtocol from "../ui/ResumeProtocol";
+import styles from "@/styles/identity.module.css";
+import correspondence from "@/styles/integration.module.css";
 
 interface FormData {
   name: string;
@@ -41,6 +44,12 @@ interface ContactApiResponse {
 }
 
 const contactApiBaseUrl = process.env.NEXT_PUBLIC_CONTACT_API_URL;
+const fields = [
+  { name: "name", label: "Name", autoComplete: "name" },
+  { name: "email", label: "Email", autoComplete: "email" },
+  { name: "subject", label: "Subject", autoComplete: undefined },
+  { name: "message", label: "Message", autoComplete: undefined },
+] as const;
 
 function getContactEndpoint() {
   if (!contactApiBaseUrl) {
@@ -50,8 +59,10 @@ function getContactEndpoint() {
   return `${contactApiBaseUrl.replace(/\/$/, "")}/api/contact/send/`;
 }
 
-export default function Contact() {
+export default function Contact({ creative = false }: { creative?: boolean }) {
   const contactStarted = useRef(false);
+  const inFlight = useRef(false);
+  const form = useRef<HTMLFormElement>(null);
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
@@ -62,6 +73,8 @@ export default function Contact() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
+  const [duplicate, setDuplicate] = useState(false);
   const [activeConsoleLog, setActiveConsoleLog] = useState<string>("[SYS_READY] Ready to transmit secure uplink session.");
   const [isResumeProtocolOpen, setIsResumeProtocolOpen] = useState(false);
 
@@ -105,15 +118,22 @@ export default function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (isSubmitting) {
+    if (inFlight.current) {
       return;
     }
 
+    setSubmitFailed(false);
+    setSubmitSuccess(false);
+    setDuplicate(false);
     if (!validateForm()) {
       setActiveConsoleLog("[SYS_ERR] Transmission validation failed check headers. Re-verify inputs.");
+      if (creative) {
+        requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      }
       return;
     }
 
+    inFlight.current = true;
     setIsSubmitting(true);
     setActiveConsoleLog("[SYS_PROC] Securing transport layer tunnels... Establishing handshake.");
 
@@ -151,23 +171,64 @@ export default function Contact() {
       });
 
       // Auto-reset state message after a few seconds
-      setTimeout(() => {
+      if (!creative) setTimeout(() => {
         setSubmitSuccess(false);
         setActiveConsoleLog("[SYS_READY] Transmitters stabilized. Awaiting subsequent inputs.");
       }, 5000);
     } catch (err: unknown) {
       setIsSubmitting(false);
+      setSubmitFailed(true);
       const errorMessage = err instanceof Error ? err.message : "";
+      setDuplicate(errorMessage.startsWith("DUPLICATE_SIGNAL"));
       setActiveConsoleLog(
         errorMessage === "DUPLICATE_SIGNAL: This message was already received recently."
           ? "[SYS_WARN] Duplicate transmission detected. Message already received recently."
           : "[SYS_ERR] Message could not be sent. Please try again later."
       );
+    } finally {
+      inFlight.current = false;
     }
   };
 
+  if (creative) return (
+    <section data-private id="contact" data-control-palette="ink" className={correspondence.contact} aria-labelledby="identity-contact">
+      <div>
+        <p className={styles.eyebrow}>Contact / Resume</p>
+        <h2 id="identity-contact">Let’s talk.</h2>
+        <svg className={correspondence.addressLines} viewBox="0 0 390 108" aria-hidden="true">
+          <path d="M1 8h91c64 0 74 88 149 88h148M1 31h164c54 0 64 42 124 42h100M1 54h388" fill="none" stroke="currentColor" />
+          <circle cx="388" cy="54" r="2" fill="currentColor" />
+        </svg>
+        <ul className={styles.contactLinks}>
+          <li><ActionLink href={`mailto:${siteSettings.email}`}>Email ↗</ActionLink></li>
+          <li><ActionLink href={siteSettings.linkedinUrl}>LinkedIn ↗</ActionLink></li>
+          <li><ActionLink href={siteSettings.githubUrl}>GitHub ↗</ActionLink></li>
+          <li><ActionLink href={siteSettings.resumeUrl}>Frontend resume PDF ↗</ActionLink></li>
+        </ul>
+        <EditorialButton variant="primary" onClick={() => setIsResumeProtocolOpen(true)}>Find a resume for your role ↗</EditorialButton>
+      </div>
+      <form ref={form} noValidate onSubmit={handleSubmit} className={correspondence.contactForm} aria-busy={isSubmitting} onFocus={() => {
+        if (contactStarted.current) return;
+        contactStarted.current = true;
+        capturePortfolioEvent("portfolio_contact_started");
+      }}>
+        {fields.map(({ name, label, autoComplete }) => {
+          const error = errors[name] ? (name === "email" ? "Enter a valid email address." : name === "name" ? "Enter your name." : name === "subject" ? "Enter a subject." : "Enter a message.") : undefined;
+          return <Field key={name} label={label} required error={error}>{({ id, invalid, describedBy }) => {
+            const props = { id, name, required: true, value: formData[name], onChange: handleInputChange,
+              "aria-invalid": invalid || undefined, "aria-describedby": describedBy };
+            return name === "message" ? <EditorialTextarea rows={4} {...props} /> : <EditorialInput type={name === "email" ? "email" : "text"} autoComplete={autoComplete} {...props} />;
+          }}</Field>;
+        })}
+        <EditorialButton type="submit" variant="primary" pending={isSubmitting}>{isSubmitting ? "Sending" : "Send message"}</EditorialButton>
+        <Feedback tone={submitSuccess ? "success" : duplicate ? "warning" : submitFailed ? "error" : "info"}>{submitSuccess ? "Message sent." : duplicate ? "This message was already received." : submitFailed ? "The message could not be sent. Try again or use the email link." : ""}</Feedback>
+      </form>
+      <ResumeProtocol creative isOpen={isResumeProtocolOpen} onClose={() => setIsResumeProtocolOpen(false)} source="contact" fallbackResumeUrl={siteSettings.resumeUrl} />
+    </section>
+  );
+
   return (
-    <section id="contact" className="py-12 md:py-24 border-t border-neon-lime/5 scroll-mt-20">
+    <section data-private id="contact" className="py-12 md:py-24 border-t border-neon-lime/5 scroll-mt-20">
       
       {/* Section Indicator HUD */}
       <div className="flex items-center gap-2 mb-8 font-mono text-sm text-gray-300">

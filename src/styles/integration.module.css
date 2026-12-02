@@ -1,0 +1,75 @@
+.routeSheet {
+  position: fixed;
+  z-index: 55;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  --edge: #edff84;
+  --sheet: #263eac;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 35px, rgb(255 255 255 / .22) 35px 36px),
+    linear-gradient(100deg, transparent 0 58%, var(--edge) 58% 59%, var(--sheet) 59% 75%, var(--edge) 75% 76%, var(--sheet) 76%);
+}
+.routeSheet[data-from="lab"] { --edge: #ffc092; }
+.routeSheet[data-from="identity"] { --edge: #d9e2c1; }
+.routeSheet[data-to="work"] { --sheet: #131a36; }
+.routeSheet[data-to="lab"] { --sheet: #542e43; }
+.routeSheet[data-to="identity"] { --sheet: #263eac; }
+
+.crossroads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-inline: clamp(1rem, 4vw, 4.5rem);
+  padding-block: .6rem 2rem;
+}
+.crossroads a { display: grid; gap: .2rem; padding: .75rem; border-top: 1px solid currentColor; min-width: 0; }
+.crossroads a + a { border-left: 1px solid currentColor; }
+.crossroads span, .colophonLinks, .missing p { font: 700 .72rem/1.4 "Cascadia Mono", monospace; text-transform: uppercase; }
+.crossroads strong { font-size: clamp(1rem, 3.5vw, 2.25rem); line-height: 1.1; letter-spacing: -.045em; }
+.crossroads a:hover strong { color: #263eac; text-decoration: underline; text-underline-offset: .15em; }
+
+.contact {
+  --night: #171d38;
+  --signal: #ebf8a2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  padding: clamp(2rem, 6.5vw, 7rem) clamp(1rem, 6vw, 7rem);
+  background: var(--night);
+  color: #f3ecde;
+  gap: clamp(1.75rem, 6vw, 6rem);
+}
+.contact > div:first-child > h2 { margin: .18em 0 .2em; font-size: clamp(3rem, 10vw, 9.5rem); font-weight: 900; letter-spacing: -.085em; line-height: .86; }
+.addressLines { display: block; color: var(--signal); width: min(100%, 28rem); margin-block: 2rem 1rem; }
+.addressLines path { stroke-width: 1; stroke-dasharray: 6 3; transition: stroke-dashoffset var(--bp-fold) var(--bp-settle); }
+.contact:focus-within .addressLines path { stroke-dashoffset: -28; }
+.contactForm { display: grid; align-content: start; gap: 1.1rem; }
+.contactForm textarea { resize: vertical; }
+.contactForm p { min-height: 2em; }
+.colophon {
+  padding: clamp(1.25rem, 4vw, 4rem) clamp(1rem, 6vw, 7rem);
+  background: #263eac;
+  color: #f3ecde;
+  font-family: Arial, sans-serif;
+}
+.colophonTitle { display: flex; justify-content: space-between; align-items: end; gap: .65rem; border-bottom: 1px solid currentColor; padding-block-end: 1rem; }
+.colophonTitle > a { font-size: clamp(1.45rem, 6vw, 6rem); line-height: .9; letter-spacing: -.08em; font-weight: 900; min-width: 0; }
+.colophonTitle > a > span { color: #edff84; }
+.colophonTitle svg { flex: 0 0 clamp(2.8rem, 12vw, 9.5rem); color: #edff84; transition: transform var(--bp-response) var(--bp-spring); }
+.colophonTitle:focus-within svg, .colophonTitle:hover svg { transform: translateX(-.55rem); }
+.colophonLinks { display: flex; flex-wrap: wrap; gap: .2rem 2rem; padding-top: .5rem; }
+.colophonLinks nav { display: flex; flex-wrap: wrap; column-gap: .9rem; }
+.colophonLinks :is(a,button), .missing a { min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: .2em; }
+.colophonLinks :is(a,button):hover, .missing a:hover { text-decoration: underline; }
+.colophon :is(a,button):focus-visible { outline: 2px solid #edff84; outline-offset: 3px; }
+.privacySlot:empty { display: none; }
+.missing { padding: clamp(2rem, 10vw, 8rem) clamp(1rem, 6vw, 7rem); min-height: 55vh; }
+.missing h1 { font-size: clamp(3rem, 10vw, 9rem); font-weight: 900; letter-spacing: -.08em; line-height: .92; margin-block: .2em; }
+.missing a { margin-inline-end: 1.25rem; text-decoration: underline; }
+
+@media (max-width: 660px) {
+  .contact { grid-template-columns: 1fr; }
+  .addressLines { max-width: 14rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .routeSheet { display: none; }
+}

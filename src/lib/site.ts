@@ -7,7 +7,7 @@ function productionOrigin(value: string) {
   return "https://byteprowler.vercel.app";
 }
 export const SITE_URL = productionOrigin(configuredOrigin);
-export const DEFAULT_OG_IMAGE = "/og-byteprowler.jpg";
+export const DEFAULT_OG_IMAGE = "/og-byteprowler-v3.jpg";
 export function canonicalUrl(path = "/") {
   const pathname = new URL(path, SITE_URL).pathname.replace(/\/+$/, "") || "/";
   return `${SITE_URL}${pathname}`;

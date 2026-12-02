@@ -11,6 +11,18 @@ export type ProjectStatus = "COMPLETE" | "PROTOTYPE" | "ACTIVE_DEV";
 export type RepoVisibility = "public" | "private" | "unavailable";
 export type ProjectCategory = "featured" | "client" | "freelance" | "learning" | "fun" | "lab" | "fork";
 
+export interface ProjectImage {
+  src: string;
+  alt: string;
+}
+
+export interface ProjectRecording {
+  sources: readonly { src: string; type: "video/webm" | "video/mp4" }[];
+  poster?: ProjectImage;
+  captions?: readonly { src: string; lang: string; label: string }[];
+  loop?: boolean;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -21,8 +33,15 @@ export interface Project {
   status: ProjectStatus;
   role: string;
   year: string;
-  image?: string;
-  coverImage?: string;
+  image?: ProjectImage;
+  previewVideo?: ProjectRecording;
+  galleryMedia?: readonly ProjectImage[];
+  caseStudy?: {
+    objective?: string;
+    approach?: string;
+    challenges?: readonly { challenge: string; solution: string }[];
+  };
+  coverImage?: ProjectImage;
   ogImage?: string;
   githubUrl?: string;
   liveUrl?: string;
@@ -76,7 +95,7 @@ export const projects: Project[] = [
     title: "Email Template",
     description: "A simple email template showcase with three fictional transactional email designs, built as a static, dependency-free project for demonstration purposes.",
     longDescription: "A static, dependency-free showcase of three fictional transactional emails. The original workspace contained only an empty HTML scaffold; no portfolio, framework, build pipeline, or design system existed. Open index.html directly or serve this directory with any static HTTP server.",
-    stack: ["HTML, CSS, JavaScript"],
+    stack: ["HTML5", "CSS3", "JavaScript"],
     type: "Utility Tool",
     status: "COMPLETE",
     role: "Frontend Developer",
@@ -97,10 +116,11 @@ export const projects: Project[] = [
   },
   {
     slug: "byteprowler-portfolio",
+    coverImage: { src: "/png/byteprowler.png", alt: "An earlier ByteProwler portfolio shown on laptop and phone screens." },
     title: "Byteprowler Portfolio",
     description: "Portfolio revamp showing the evolution from an initial personal site into the current Byteprowler hacker/terminal interface.",
     longDescription: "A personal portfolio rebuilt as a focused Byteprowler revamp using Next.js, Tailwind CSS, motion.dev, reusable sections, and server-side API routes for features like contact handling and view counting. The current version improves branding, personality, responsiveness, structure, accessibility, and the overall developer-story presentation without exposing client secrets.",
-    stack: ["TypeScript", "React", "Tailwind CSS", "motion.dev", "Supabase"],
+    stack: ["TypeScript", "React", "Next.JS", "Tailwind CSS", "motion.dev", "Supabase"],
     type: "Portfolio Revamp",
     status: "ACTIVE_DEV",
     role: "Frontend Developer",
@@ -169,7 +189,7 @@ export const projects: Project[] = [
     title: "Quickgas Admin Portal",
     description: "High-performance fleet management console with real-time route tracing and delivery telemetry visualization.",
     longDescription: "A specialized fleet dashboard prototype designed for delivery tracking, transaction audit trails, and dense operational records. Uses responsive interface patterns to keep complex table and dashboard views readable across desktop and mobile viewports.",
-    stack: ["React", "TypeScript", "Tailwind CSS", "D3.js", "Express", "PostgreSQL"],
+    stack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "D3.js", "Express", "PostgreSQL"],
     type: "Commercial SaaS",
     status: "PROTOTYPE",
     role: "Junior Frontend Engineer",
@@ -190,7 +210,7 @@ export const projects: Project[] = [
     title: "A Slime's Guide to Elysium",
     description: "Contributed engineering improvements to an open-source spoiler-controlled encyclopedia platform, focusing on dynamic chapter progression, structured character data, and scalable content updates for the webnovel Slime Evolution by NuNuXD",
     longDescription: "A chapter-aware encyclopedia system designed to preserve spoiler-free exploration while tracking character evolution, abilities, relationships, and world progression across a long-running serialized novel.",
-    stack: ["Vite", "JavaScript", "TailwindCSS", "Svelte"],
+    stack: ["Vite", "React", "JavaScript", "TailwindCSS", "Svelte"],
     type: "Open Source Contribution",
     status: "PROTOTYPE",
     role: "Contributor / Frontend Developer",
@@ -219,7 +239,7 @@ export const projects: Project[] = [
       "Frontend implementation of a professional landing page for MentorLed, focused on presenting a career acceleration platform through clean UI, responsive layouts, and structured user flows.",
     longDescription:
       "This project involved building a polished landing page experience for MentorLed, a platform focused on helping junior technology professionals gain real-world experience through project-based learning and mentorship. The implementation focused on translating product messaging into an intuitive interface using reusable components, responsive design principles, and modern frontend development practices. The goal was to create a professional digital presence that balances visual appeal, usability, and maintainable code architecture.",
-    stack: ["Next.js", "TypeScript", "TailwindCSS", "Framer Motion"],
+    stack: ["Next.js", "React", "TypeScript", "TailwindCSS", "Framer Motion"],
     type: "Landing Page",
     status: "PROTOTYPE",
     role: "Junior Frontend Developer",
@@ -248,7 +268,7 @@ export const projects: Project[] = [
       "An internal admin dashboard interface designed to support platform management, user operations, and content workflows for MentorLed's work-experience accelerator platform.",
     longDescription:
       "An administrative dashboard experience built to support the operational side of MentorLed's work-experience accelerator platform. The interface focuses on creating a structured workspace for managing platform activities through organized layouts, reusable components, and scalable dashboard patterns. The project involved designing internal tooling that prioritizes clarity, efficient navigation, and maintainable frontend architecture while handling complex business workflows behind a mentorship and project-based learning ecosystem.",
-    stack: ["Next.js", "TypeScript", "TailwindCSS", "Framer Motion"],
+    stack: ["Next.js", "React", "TypeScript", "TailwindCSS", "Framer Motion"],
     type: "SaaS Admin Dashboard",
     status: "PROTOTYPE",
     role: "Junior Frontend Developer",
@@ -276,7 +296,7 @@ export const projects: Project[] = [
       "A multi-step onboarding experience designed to collect user information through a structured and intuitive form flow with a focus on usability and smooth progression.",
     longDescription:
       "A multi-step onboarding interface built to simplify user information collection by dividing complex inputs into clear, manageable stages. The project focuses on creating a smoother onboarding experience through progressive disclosure, structured navigation, responsive layouts, and reusable form components. The implementation explores how thoughtful UI decisions can reduce friction during data entry while maintaining a clean and accessible user journey.",
-    stack: ["Next.js", "TypeScript", "TailwindCSS", "Framer Motion"],
+    stack: ["Next.js", "React", "TypeScript", "TailwindCSS", "Framer Motion"],
     type: "Onboarding Flow",
     status: "PROTOTYPE",
     role: "Junior Frontend Developer",
@@ -303,7 +323,7 @@ export const projects: Project[] = [
       "A product showcase interface designed to present digital offerings through structured layouts, visual storytelling, and an engaging browsing experience.",
     longDescription:
       "A product-focused frontend experience created to showcase offerings through a clean and structured presentation layer. The project focuses on helping users discover and understand products through carefully designed sections, responsive layouts, clear content hierarchy, and interactive UI patterns. The implementation explores modern frontend techniques for building visually engaging product pages while maintaining reusable components and scalable architecture.",
-    stack: ["Next.js", "TypeScript", "TailwindCSS", "Framer Motion"],
+    stack: ["Next.js", "React", "TypeScript", "TailwindCSS", "Framer Motion"],
     type: "Product Showcase",
     status: "PROTOTYPE",
     role: "Junior Frontend Developer",
@@ -350,12 +370,13 @@ export const projects: Project[] = [
   // },
   {
     slug: "de-clothing",
+    coverImage: { src: "/png/de-clothing.png", alt: "The DE Clothing storefront on laptop and phone screens, with product search and a clothing display." },
     title: "DE Clothing",
     description:
       "A modern e-commerce storefront designed for clothing and fashion products, focusing on product discovery, clean layouts, and an engaging online shopping experience.",
     longDescription:
       "DE Clothing is an e-commerce frontend project focused on creating a modern digital storefront for fashion products. The project explores the core elements of an online shopping experience, including product presentation, category browsing, responsive layouts, and visually engaging user interfaces. Built with modern frontend technologies, the platform focuses on creating a smooth browsing experience while maintaining reusable components, clean architecture, and a design system suitable for future commerce features.",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS", "motion.dev", "Figma"],
+    stack: ["Next.js", "React", "JavaScript", "Tailwind CSS", "motion.dev", "Figma"],
     type: "Fashion E-commerce Platform",
     status: "PROTOTYPE",
     role: "Frontend Developer",
@@ -398,12 +419,13 @@ export const projects: Project[] = [
   // },
   {
     slug: "jlpowertools",
+    coverImage: { src: "/png/j&lpowertools.png", alt: "The JL PowerTools ladder catalogue homepage shown on laptop and phone screens." },
     title: "JL PowerTools",
     description:
       "A professional business website built for J & L Powertools LTD, a Lagos-based supplier of industrial ladders, scaffolding, and power tools, designed to improve online visibility and help customers discover their products and services.",
     longDescription:
       "A business-focused website developed to establish a stronger digital presence for J & L Powertools LTD, a supplier of industrial ladders, scaffolding systems, and power tools in Lagos, Nigeria. The project focused on transforming a traditional business offering into an accessible online experience through structured product information, clear navigation, responsive layouts, and a professional brand presentation. The website was designed to help potential customers understand available solutions, explore offerings, and easily connect with the business across different devices.",
-    stack: ["TypeScript", "React", "CSS Modules", "Next.js"],
+    stack: ["JavaScript", "React", "CSS Modules", "Next.js"],
     type: "Business Website",
     status: "COMPLETE",
     role: "Frontend Developer",
