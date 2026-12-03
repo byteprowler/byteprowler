@@ -7,7 +7,10 @@ import SEO from "../../components/seo/SEO";
 import CaseLink from "../../components/exhibition/CaseLink";
 import ProjectMedia from "../../components/exhibition/ProjectMedia";
 import { projectImage, statusText } from "../../components/exhibition/catalogue";
-import { projects, type Project } from "../../lib/projects";
+import type { GetStaticProps } from "next";
+import type { Project } from "../../lib/projects";
+import type { PublishedProject } from "../../lib/content/domain";
+import { loadPublishedContent } from "../../lib/content/load";
 import styles from "../../styles/exhibition.module.css";
 type ArchiveFilter =
   | "ALL"
@@ -50,7 +53,13 @@ function projectMatchesFilter(project: Project, filter: ArchiveFilter) {
 }
 
 
-export default function ProjectArchivePage() {
+type ArchiveProps = { projects: PublishedProject[] };
+
+export const getStaticProps: GetStaticProps<ArchiveProps> = () => ({
+  props: { projects: loadPublishedContent().content.projects },
+});
+
+export default function ProjectArchivePage({ projects }: ArchiveProps) {
   const router = useRouter();
   const filter = filters.find((item) => item === router.query.filter) ?? "ALL";
   const filtered = projects.filter((project) => projectMatchesFilter(project, filter));

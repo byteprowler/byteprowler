@@ -22,7 +22,7 @@ Confirm the official profile, timeline wording, employment descriptions, project
 | PostHog | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`. Confirm project and ingestion origin, project recording configuration, and the boundary test below. |
 | Visit counter | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BYTEPROWLER_VIEW_KEY`. Verify the count read and an opted-in write, deduplication and cooldown. Check the expected RPC and migrations before touching production data. |
 | Contact | `NEXT_PUBLIC_CONTACT_API_URL`, `CONTACT_TO_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_TO_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_TO`. Verify a synthetic delivery to an approved inbox, duplicate handling, unavailable delivery feedback and retention. The browser route has client validation and a submission guard. The local API validates input and returns separate method and unavailable responses. |
-| Signals | `GITHUB_USERNAME`, `NEXT_PUBLIC_DISCORD_USER_ID`, `LASTFM_API_KEY`, `LASTFM_USERNAME`, `NEXT_PUBLIC_ANILIST_USERNAME`. Exercise success, rate limits or timeouts, unavailable states and cache behaviour. GitHub profile and repo have five-second server limits and safe fallback responses. Check other integrations on demand through the personal shelf. |
+| Signals | `GITHUB_USERNAME`, `NEXT_PUBLIC_DISCORD_USER_ID`, `NEXT_PUBLIC_ANILIST_USERNAME`. Exercise success, rate limits or timeouts, unavailable states and cache behaviour. GitHub profile and repo have five-second server limits and safe fallback responses. Check other integrations on demand through the personal shelf. |
 | Resume and links | Open the public résumé PDF and credential documents, test the role-based fallback, and verify external project links against the intended destinations. Actual external projects and private provider settings require separate verification. |
 
 Keep configuration values in the hosting provider. Use server-side storage for server credentials. The browser receives the existing public configuration contracts only.
@@ -54,7 +54,7 @@ Use a dedicated test project or another explicitly approved destination and a fr
 
 Use one directory `public/projects/recordings/<slug>/` per supplied project. Provide `preview.webm` and/or `preview.mp4`, optional `poster.webp` and optional language-labelled captions such as `captions-en.vtt`. Only register assets received from the owner. Add the available sources, poster with descriptive alt text, language and labels, and optional loop setting to the matching `previewVideo` entry in `src/lib/content/projects.ts`. Static images remain the fallback.
 
-All optional recordings are outstanding for these public slugs: `prowlerpos`, `email-template`, `byteprowler-portfolio`, `giveroll`, `quickgas-admin-portal`, `A-slime-s-guide-to-Elysium`, `mentorled-landing`, `mentorled-admin`, `mentorled-multi-step-form`, `mentorled-product-showcase`, `de-clothing`, and `jlpowertools`. Test each supplied asset with hover, keyboard, touch, reduced motion, visibility pause, one-player enforcement and playback failure. The current component tests simulate media lifecycle events. Browser playback of genuine video remains pending.
+Optional recordings are still outstanding for these public slugs: `prowlerpos`, `email-template`, `byteprowler-portfolio`, `giveroll`, `quickgas-admin-portal`, `A-slime-s-guide-to-Elysium`, `mentorled-landing`, `mentorled-admin`, `mentorled-multi-step-form`, `mentorled-product-showcase`, `de-clothing`, `jlpowertools`, and `prowlx`. Test each supplied asset with hover, keyboard, touch, reduced motion, visibility pause, one-player enforcement and playback failure. The component tests simulate the media lifecycle. IGNIS also has a genuine local browser verification, detailed below.
 
 ## Completed local checks
 
@@ -73,3 +73,18 @@ Add genuine project recordings as supplied, then exercise actual browser playbac
 ## Environment-dependent verification and browser risk
 
 The release review includes a clean full Playwright WebKit standalone run and a clean focused archive navigation, alongside earlier runs that intermittently logged stylesheet or counter access-control errors. Treat Safari and hosted WebKit as a release gate. Verify early route changes, Back and Forward and applied widget styles with the console open, then investigate any recurring errors before promotion. A physical Safari device, manual assistive technology, a real hosted deployment, live PostHog/Supabase/contact and field performance remain unverified.
+
+## Post-candidate corrections
+
+IGNIS uses the supplied `public/projects/ignis/preview.webm`. Retain that recording as supplied. Its separate `poster.webp` is a frame extracted from the recording, cropped below the browser chrome, and assigned as the existing project cover. This makes it available to the featured, archive and case-study players without requiring an optional video-specific poster. Local Edge decoded the VP9 video and Opus audio track, reported 2272 × 1440 video at 40.539 seconds, and advanced playback. Verify real-device codec coverage and the hosted response again when preparing the public release.
+
+The Identity shelf requests only page one of the configured AniList profile's anime favourites, four per page, until a visitor selects a source. Review the actual profile on the authorized hosted preview. Local AniList browser tests intercepted the published GraphQL contract with fixture data and checked order, links, activity separation and cache reuse.
+
+Local browser coverage now includes desktop hover and keyboard playback, archive selection, looping, off-screen pausing, and explicit tap on an emulated phone in reduced-motion mode. Emulated Data Saver suppresses hover playback. One-player enforcement was verified with two instances of the actual IGNIS file on a local-only fixture route.
+
+### Music provider check
+
+- Listening uses the public ListenBrainz account configured in `siteSettings.music`. No token, paid subscription or CMS setup is required. Last.fm is disabled and has no automatic fallback.
+- Verify `/api/music/recent` through Identity → Off the Clock → Listening. Confirm the profile link, up to five completed listens and an optional Now playing row when ListenBrainz reports active playback. Switch categories and verify the default AniList favourites remain available.
+- A local unauthenticated API check returned HTTP 200 for both ListenBrainz endpoints. Recent history was populated. Retest live now-playing on an authorized preview while the owner's player sends a playing-now notification.
+- The service uses a short per-process cache and upstream request coalescing, honours rate-limit reset headers and conservatively deduplicates exact-timestamp records with shared recording IDs. Check provider behaviour from the intended production host, where separate runtime instances may have separate caches.

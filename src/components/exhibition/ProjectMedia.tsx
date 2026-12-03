@@ -20,6 +20,7 @@ export default function ProjectMedia({ project, shared = true, eager = false, si
   const video = useRef<HTMLVideoElement>(null);
   const visible = useRef(true);
   const intent = useRef(false);
+  const pointerPlayback = useRef(false);
   const attempt = useRef(0);
   const [loaded, setLoaded] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -28,6 +29,7 @@ export default function ProjectMedia({ project, shared = true, eager = false, si
 
   const pause = useCallback(() => {
     intent.current = false;
+    pointerPlayback.current = false;
     attempt.current += 1;
     if (video.current && !video.current.paused) video.current.pause();
     setPlaying(false);
@@ -48,11 +50,16 @@ export default function ProjectMedia({ project, shared = true, eager = false, si
     });
   }, [id]);
 
-  function start(automatic: boolean) {
-    if (!still || !recording?.sources.length || !visible.current || intent.current) return;
+  function start(trigger: "pointer" | "focus" | "manual") {
+    if (!still || !recording?.sources.length || !visible.current) return;
+    if (intent.current) {
+      if (trigger === "focus") pointerPlayback.current = false;
+      return;
+    }
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (automatic && (connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    if (trigger !== "manual" && (connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     intent.current = true;
+    pointerPlayback.current = trigger === "pointer";
     setPending(true);
     setFailed(false);
     if (failed) video.current?.load();
@@ -95,8 +102,8 @@ export default function ProjectMedia({ project, shared = true, eager = false, si
     <figure className={styles.mediaFigure}>
       <div ref={frame} className={styles.mediaFrame} data-playing={playing} data-shared-project={shared ? project.slug : undefined}
         style={shared ? { viewTransitionName: mediaName(project) } : undefined}
-        onPointerEnter={(event) => { if (event.pointerType === "mouse") start(true); }}
-        onPointerLeave={pause}>
+        onPointerEnter={(event) => { if (event.pointerType === "mouse") start("pointer"); }}
+        onPointerLeave={() => { if (pointerPlayback.current) pause(); }}>
         <Image src={still.src} alt={still.alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className={styles.still} />
         {recording?.sources.length && loaded ? (
           <video ref={video} muted playsInline preload="none" loop={recording.loop}
@@ -112,8 +119,8 @@ export default function ProjectMedia({ project, shared = true, eager = false, si
       </div>
       {recording?.sources.length ? (
         <figcaption className={styles.playback} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) pause(); }}>
-          <Button variant="secondary" onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) start(true); }}
-            onClick={() => { if (intent.current) pause(); else start(false); }}>
+          <Button variant="secondary" onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) start("focus"); }}
+            onClick={() => { if (intent.current) pause(); else start("manual"); }}>
             {playing ? "Pause recording" : pending ? "Cancel playback" : "Play recording"}
           </Button>
           {failed && <Feedback tone="error">Recording unavailable. You can retry.</Feedback>}

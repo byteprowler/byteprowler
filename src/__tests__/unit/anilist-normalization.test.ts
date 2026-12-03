@@ -1,5 +1,27 @@
-import { describe, it, expect } from "vitest";
-import { normalizeActivity, determineActivityKind, type AniListActivityNode } from "../../lib/anilist";
+import { describe, it, expect, vi } from "vitest";
+import { fetchFavoriteAnime, normalizeActivity, determineActivityKind, type AniListActivityNode } from "../../lib/anilist";
+
+it("requests the first four ordered profile favourites with one cancellable request", async () => {
+  const ordered = [42, 10, 80, 22].map(id => ({ id, siteUrl: `https://anilist.co/anime/${id}` }));
+  const fetcher = vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ data: { User: { favourites: { anime: { nodes: ordered, pageInfo: { hasNextPage: true } } } } } }),
+  });
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    const { signal } = new AbortController();
+    expect(await fetchFavoriteAnime(" profile ", { limit: 4, signal })).toEqual(ordered);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const [, request] = fetcher.mock.calls[0];
+    expect(request.signal).toBe(signal);
+    expect(JSON.parse(request.body)).toMatchObject({
+      query: expect.stringContaining("favourites"),
+      variables: { username: "profile", page: 1, perPage: 4 },
+    });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 describe("AniList API Normalization", () => {
   it("maps valid activity node to AniListActivityItem correctly", () => {

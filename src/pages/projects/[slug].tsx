@@ -3,6 +3,7 @@ import type { GetStaticPaths, GetStaticProps } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
+import { loadPublishedContent } from "../../lib/content/load";
 import { getProjectBySlug, projects } from "../../lib/projects";
 import { fetchGithubRepoMetadata } from "../../lib/github";
 import SEO from "../../components/seo/SEO";
@@ -112,7 +113,7 @@ export default function ProjectDetail({ slug, onBack }: ProjectDetailProps) {
 }
 
 export const getStaticPaths: GetStaticPaths = () => ({
-  paths: projects.map(({ slug }) => ({ params: { slug } })),
+  paths: loadPublishedContent().content.projects.map(({ slug }) => ({ params: { slug } })),
   fallback: false,
 });
 

@@ -39,6 +39,14 @@ function mediaMocks(reducedMotion = false) {
 }
 
 describe("project media", () => {
+  it("offers the genuine IGNIS recording with the project cover as its still", () => {
+    const ignis = getProjectBySlug("ignis")!;
+    const { container } = render(<ProjectMedia project={ignis} />);
+    expect(ignis.previewVideo?.poster).toBeUndefined();
+    expect(screen.getByRole("img", { name: ignis.coverImage!.alt })).toHaveAttribute("src", "/projects/ignis/poster.webp");
+    expect(screen.getByRole("button", { name: "Play recording" })).toBeInTheDocument();
+    expect(container.querySelector("video")).toBeNull();
+  });
   it("uses authored stills with no video element or playback control for projects without a recording", () => {
     const { container } = render(<ProjectMedia project={project} />);
     expect(screen.getByRole("img", { name: project.coverImage!.alt })).toBeInTheDocument();
@@ -77,6 +85,19 @@ describe("project media", () => {
     await screen.findByRole("status");
     expect(container.querySelector("[data-playing]")).toHaveAttribute("data-playing", "false");
     expect(screen.getByRole("img", { name: project.coverImage!.alt })).toBeInTheDocument();
+  });
+
+  it("does not cancel a keyboard-owned preview when the pointer leaves the image", async () => {
+    const { play, pause } = mediaMocks();
+    const { container } = render(<ProjectMedia project={recorded} />);
+    const button = screen.getByRole("button", { name: "Play recording" });
+    vi.spyOn(button, "matches").mockReturnValue(true);
+    fireEvent.focus(button);
+    await waitFor(() => expect(play).toHaveBeenCalledOnce());
+    fireEvent.pointerLeave(container.querySelector("[data-playing]")!);
+    expect(pause).not.toHaveBeenCalled();
+    fireEvent.blur(button);
+    expect(pause).toHaveBeenCalledOnce();
   });
 
   it("pauses the currently playing preview when another preview begins", async () => {

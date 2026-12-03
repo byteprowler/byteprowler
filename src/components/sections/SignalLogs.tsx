@@ -3,9 +3,8 @@ import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, MessageCircle, Radio, RefreshCw, ShieldAlert, Signal, Tv } from "lucide-react";
 import { fetchAniListActivity, type AniListActivityItem } from "../../lib/anilist";
-import type { LastFmTrack } from "../../lib/lastfm";
+import { fetchMusicActivity, listeningNote } from "../../lib/music";
 import { siteSettings } from "../../lib/content/siteSettings";
-import TrackCard from "../ui/TrackCard";
 import DiscordPresence from "./DiscordPresence";
 import { capturePortfolioEvent } from "../../lib/posthog";
 
@@ -14,23 +13,6 @@ type SignalTab = "anilist" | "music" | "discord";
 const SIGNAL_ACTIVITY_LIMIT = 6;
 const ANILIST_ACTIVITY_REQUEST_LIMIT = 10;
 const ANILIST_ACTIVITY_STALE_TIME = 1000 * 60 * 45;
-const LASTFM_STALE_TIME = 1000 * 60;
-const LASTFM_BACKGROUND_REFRESH_INTERVAL = 1000 * 60 * 5;
-
-interface LastFmRecentResponse {
-  configured: boolean;
-  tracks: LastFmTrack[];
-  message?: "METHOD_NOT_ALLOWED" | "LASTFM_CONFIG_MISSING" | "LASTFM_SIGNAL_OFFLINE";
-}
-
-async function fetchRecentTracks(refreshNonce = 0) {
-  const query = refreshNonce ? `?refresh=${refreshNonce}` : "";
-  const response = await fetch(`/api/lastfm/recent${query}`, { cache: refreshNonce ? "no-store" : "default" });
-  if (!response.ok) {
-    throw new Error("LASTFM_API_ROUTE_OFFLINE");
-  }
-  return (await response.json()) as LastFmRecentResponse;
-}
 
 function formatActivityDate(createdAt: number) {
   if (!createdAt) return "RECENT";
@@ -169,71 +151,26 @@ function AniListActivityPanel() {
 }
 
 function MusicLogPanel() {
-  const [refreshNonce, setRefreshNonce] = useState(0);
-  const { data, isLoading, isFetching, error, dataUpdatedAt } = useQuery({
-    queryKey: ["lastfmRecentTracks", refreshNonce],
-    queryFn: () => fetchRecentTracks(refreshNonce),
-    staleTime: LASTFM_STALE_TIME,
-    refetchInterval: LASTFM_BACKGROUND_REFRESH_INTERVAL,
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
+  const { data, isLoading, isFetching, error, refetch, dataUpdatedAt } = useQuery({
+    queryKey: ["musicActivity"],
+    queryFn: ({ signal }) => fetchMusicActivity(signal),
+    staleTime: 60_000,
+    retry: false,
   });
+  const tracks = data?.tracks ?? [];
 
-  const tracks = (data?.tracks || []).slice(0, SIGNAL_ACTIVITY_LIMIT);
-  const nowPlaying = tracks.find((track) => track.nowPlaying);
-  const recentTracks = (nowPlaying ? tracks.filter((track) => !track.nowPlaying) : tracks).slice(
-    0,
-    nowPlaying ? SIGNAL_ACTIVITY_LIMIT - 1 : SIGNAL_ACTIVITY_LIMIT
-  );
-  const displayTracks = nowPlaying ? [nowPlaying, ...recentTracks] : recentTracks;
-  const isUnconfigured = data?.configured === false || data?.message === "LASTFM_CONFIG_MISSING";
-  const isOffline = !!error || data?.message === "LASTFM_SIGNAL_OFFLINE";
-  const header = (
-    <SignalPanelHeader
-      signal="MUSIC_LOG"
-      lastSyncedAt={dataUpdatedAt}
-      isFetching={isFetching}
-      onRefresh={() => {
-        capturePortfolioEvent("portfolio_activity_refreshed", { activity_type: "music" });
-        setRefreshNonce(Date.now());
-      }}
-      disabled={false}
-      ariaLabel="Refresh Last.fm music signal"
-    />
-  );
-
-  if (isLoading) {
-    return <div className="flex flex-col gap-4">{header}<SignalSkeleton label="SYNCING_LASTFM_SIGNAL" /></div>;
-  }
-
-  if (isUnconfigured) {
-    return <div className="flex flex-col gap-4">{header}<SignalState tone="purple" label="LASTFM_CONFIG_MISSING" copy="Add server-side LASTFM_API_KEY and LASTFM_USERNAME to show scrobbling history." /></div>;
-  }
-
-  if (isOffline) {
-    return <div className="flex flex-col gap-4">{header}<SignalState tone="red" label="LASTFM_SIGNAL_OFFLINE" copy="Last.fm activity is temporarily unavailable. No playback is loaded." /></div>;
-  }
-
-  if (tracks.length === 0) {
-    return <div className="flex flex-col gap-4">{header}<SignalState tone="neutral" label="NO_RECENT_TRACKS" copy="No recent Last.fm tracks were detected." /></div>;
-  }
-
-  return (
-    <div className="flex flex-col gap-4">
-      {header}
-      <div>
-        <div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-neon-blue">
-          <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{nowPlaying ? "NOW_PLAYING + RECENT_SIGNALS" : "RECENT_SIGNALS"}</span>
-        </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {displayTracks.map((track) => (
-            <TrackCard key={track.id} track={track} />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  return <div className="flex flex-col gap-4">
+    <SignalPanelHeader signal="MUSIC_LOG" lastSyncedAt={dataUpdatedAt} isFetching={isFetching}
+      onRefresh={() => void refetch()} ariaLabel="Refresh public listening activity" />
+    {isLoading && <SignalSkeleton label="SYNCING_MUSIC_ACTIVITY" />}
+    {(error || data?.configured === false) && <SignalState tone="red" label="MUSIC_UNAVAILABLE" copy="Public listening activity is temporarily unavailable." />}
+    {data?.configured && !error && (tracks.length ? <ul className="divide-y divide-white/10">
+      {tracks.map(track => <li key={track.id} className="py-2">
+        {track.trackUrl ? <a href={track.trackUrl}>{track.title} ↗</a> : <strong>{track.title}</strong>}
+        <p>{listeningNote(track)}</p>
+      </li>)}
+    </ul> : <SignalState tone="neutral" label="NO_RECENT_TRACKS" copy="No recent public listens." />)}
+  </div>;
 }
 
 function SignalState({ label, copy, tone }: { label: string; copy: string; tone: "purple" | "red" | "neutral" }) {
@@ -318,7 +255,7 @@ export default function SignalLogs() {
           <div className="flex flex-col gap-1.5">
             <h3 className="text-2xl font-black uppercase leading-tight text-white sm:text-3xl">Signal Logs</h3>
             <p className="text-sm uppercase text-gray-400">
-              {"// Recent AniList activity, Last.fm scrobbling, and public Discord presence signals."}
+              {"// Recent AniList activity, ListenBrainz history, and public Discord presence signals."}
             </p>
           </div>
 

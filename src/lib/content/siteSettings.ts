@@ -1,3 +1,4 @@
+import type { MusicSettings } from "../music";
 import { profile } from "./profile";
 
 export interface FooterLink {
@@ -8,7 +9,7 @@ export interface FooterLink {
 export interface SiteSettings {
   githubUrl: string;
   linkedinUrl: string;
-  lastfmUrl: string;
+  music: MusicSettings;
   anilistUrl: string;
   email: string;
   businessName: string;
@@ -35,7 +36,14 @@ export const siteSettings: SiteSettings = {
   footerText: "BYTEPROWLER_SYSTEMS",
   supportStatus: "COMMENTED_OUT",
   resumeUrl: profile.resumeUrl,
-  lastfmUrl: "https://www.last.fm/user/byteprowler",
+  music: {
+    provider: "listenbrainz",
+    enabled: true,
+    username: "byteprowler",
+    profileUrl: "https://listenbrainz.org/user/byteprowler/",
+    recentLimit: 5,
+    showNowPlaying: true,
+  },
   anilistUsername: process.env.NEXT_PUBLIC_ANILIST_USERNAME,
   discordUserId: process.env.NEXT_PUBLIC_DISCORD_USER_ID,
   footerLinks: [
