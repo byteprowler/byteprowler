@@ -14,6 +14,7 @@ export default function ProjectMedia({ project, shared = true, eager = false, si
   sizes?: string;
 }) {
   const recording = project.previewVideo;
+  const fitting = project.mediaFit;
   const still = projectImage(project);
   const id = useId();
   const frame = useRef<HTMLDivElement>(null);
@@ -101,13 +102,20 @@ export default function ProjectMedia({ project, shared = true, eager = false, si
   return (
     <figure className={styles.mediaFigure}>
       <div ref={frame} className={styles.mediaFrame} data-playing={playing} data-shared-project={shared ? project.slug : undefined}
-        style={shared ? { viewTransitionName: mediaName(project) } : undefined}
+        style={{
+          viewTransitionName: shared ? mediaName(project) : undefined,
+          aspectRatio: fitting?.aspectRatio,
+          backgroundColor: fitting?.background,
+        }}
         onPointerEnter={(event) => { if (event.pointerType === "mouse") start("pointer"); }}
         onPointerLeave={() => { if (pointerPlayback.current) pause(); }}>
-        <Image src={still.src} alt={still.alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className={styles.still} />
+        <Image src={still.src} alt={still.alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className={styles.still}
+          data-fit={fitting?.poster?.fit}
+          style={{ objectFit: fitting?.poster?.fit, objectPosition: fitting?.poster?.position }} />
         {recording?.sources.length && loaded ? (
           <video ref={video} muted playsInline preload="none" loop={recording.loop}
             aria-label={`${project.title} screen recording`}
+            style={{ objectFit: fitting?.video?.fit, objectPosition: fitting?.video?.position }}
             onPlaying={() => { if (intent.current && visible.current) { setPlaying(true); setPending(false); } else pause(); }}
             onPause={() => setPlaying(false)}
             onEnded={pause}

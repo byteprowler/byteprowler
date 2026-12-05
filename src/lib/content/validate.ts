@@ -35,6 +35,11 @@ const optionalText = optional((v, p) => { if (typeof v !== "string") fail(p, "ex
 const strings = list(text);
 const category = oneOf("ALL_SYSTEMS", "FRONTEND_CORE", "FRAMEWORKS", "STYLING_AND_MOTION", "BACKEND_AND_DATA",
   "SCRIPTING", "DEVELOPMENT_TOOLS", "ALL", "CORE", "STYLING", "BACKEND", "TOOLS");
+const mediaLayer = optional(shape({
+  fit: optional(oneOf("contain", "cover")),
+  position: optional(oneOf("center", "top", "right", "bottom", "left",
+    "top left", "top right", "bottom left", "bottom right")),
+}));
 const project = shape({
   id: text, slug: (v, p) => { if (typeof v !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(v)) fail(p, "invalid route slug"); },
   title: text, description: text, longDescription: text, stack: strings, technologyIds: strings,
@@ -46,6 +51,16 @@ const project = shape({
   versions: optional(list(shape({ label: text, title: text, description: text, liveUrl: optional(url), host: optionalText, status: text }))),
   caseStudy: optional(shape({ objective: optionalText, approach: optionalText,
     challenges: optional(list(shape({ challenge: text, solution: text }))) })),
+  mediaFit: optional(shape({
+    poster: mediaLayer,
+    video: mediaLayer,
+    aspectRatio: optional((v, p) => {
+      if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) fail(p, "expected a positive finite frame ratio");
+    }),
+    background: optional((v, p) => {
+      if (typeof v !== "string" || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) fail(p, "expected a hex color");
+    }),
+  })),
   previewVideo: optional(shape({
     sources: list(shape({ src: asset("webm|mp4"), type: oneOf("video/webm", "video/mp4") })),
     poster: optional(image), loop: optional(bool),

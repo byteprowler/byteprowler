@@ -26,10 +26,11 @@
 .landing h1 span { color: #9c342a; }
 .label { font: 700 .72rem/1.4 var(--label); text-transform: uppercase; letter-spacing: .1em; }
 .emblem { width: min(100%, 420px); margin-inline: auto; color: #a64b36; }
-.emblem g { transform-origin: 50% 50%; transition: transform var(--bp-fold) var(--bp-settle); }
-.studio:has(.switchboard a:nth-child(1):is(:hover,:focus-visible)) .emblem g { transform: rotate(-18deg) scale(.84,1.12); }
-.studio:has(.switchboard a:nth-child(2):is(:hover,:focus-visible)) .emblem g { transform: translateY(28px) scale(1.06,.68); }
-.studio:has(.switchboard a:nth-child(3):is(:hover,:focus-visible)) .emblem g { transform: rotate(36deg) scale(.82); }
+.orbitHandle { cursor: grab; }
+.orbitHandle, .orbitHandle circle { touch-action: none; }
+.orbitHandle:active { cursor: grabbing; }
+.orbitHandle:focus { outline: none; }
+.orbitHandle:focus-visible circle:first-child { stroke: currentColor; stroke-width: 2; stroke-dasharray: 4 4; }
 .switchboard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; margin-block: 0 2rem; }
 .switchboard a { padding: clamp(.75rem, 2vw, 1.6rem); min-height: 75px; display: grid; grid-template-columns: 1fr auto; align-content: end; gap: .35rem .5rem; }
 .switchboard a + a { border-inline-start: 1px solid currentColor; }
@@ -72,5 +73,9 @@
   .controls .specimen { margin-inline-start: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .orbits { transform-origin: 50% 50%; transition: transform var(--bp-fold) var(--bp-settle); }
+  .studio:has(.switchboard a:nth-child(1):is(:hover,:focus-visible)) .orbits { transform: rotate(-18deg) scale(.84,1.12); }
+  .studio:has(.switchboard a:nth-child(2):is(:hover,:focus-visible)) .orbits { transform: translateY(28px) scale(1.06,.68); }
+  .studio:has(.switchboard a:nth-child(3):is(:hover,:focus-visible)) .orbits { transform: rotate(36deg) scale(.82); }
   .switchboard a { transition: background-color var(--bp-response), color var(--bp-response); }
 }

@@ -20,12 +20,12 @@ export function localContent(): PortfolioContent {
     schemaVersion: CONTENT_SCHEMA_VERSION,
     projects: projects.map(project => {
       const {
-        slug, title, description, longDescription, stack, type, status, role, year, image, previewVideo,
+        slug, title, description, longDescription, stack, type, status, role, year, image, previewVideo, mediaFit,
         galleryMedia, caseStudy, coverImage, ogImage, githubUrl, liveUrl, repoVisibility, category,
         isFeatured, showOnHome, highlights, currentVersion, versions,
       } = project;
       return {
-        id: slug, slug, title, description, longDescription, stack, type, status, role, year, image, previewVideo,
+        id: slug, slug, title, description, longDescription, stack, type, status, role, year, image, previewVideo, mediaFit,
         galleryMedia, caseStudy, coverImage, ogImage, githubUrl: repoVisibility === "private" ? undefined : githubUrl,
         liveUrl, repoVisibility, category, isFeatured, showOnHome, highlights, currentVersion, versions,
         technologyIds: [...new Set(stack.flatMap(name => byName.get(toolKey(name)) ?? []))],

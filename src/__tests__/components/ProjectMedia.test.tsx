@@ -6,7 +6,7 @@ import { getProjectBySlug } from "../../lib/content/projects";
 
 vi.mock("../../styles/exhibition.module.css", () => ({ default: {} }));
 vi.mock("next/image", () => ({
-  default: ({ src, alt }: { src: string; alt: string }) => createElement("img", { src, alt }),
+  default: ({ src, alt, style, "data-fit": fit }: { src: string; alt: string; style?: React.CSSProperties; "data-fit"?: string }) => createElement("img", { src, alt, style, "data-fit": fit }),
 }));
 
 const project = getProjectBySlug("de-clothing")!;
@@ -43,10 +43,28 @@ describe("project media", () => {
     const ignis = getProjectBySlug("ignis")!;
     const { container } = render(<ProjectMedia project={ignis} />);
     expect(ignis.previewVideo?.poster).toBeUndefined();
+    expect(screen.getByRole("img")).toHaveAttribute("data-fit", "contain");
+    expect(screen.getByRole("img")).toHaveStyle({ objectFit: "contain" });
     expect(screen.getByRole("img", { name: ignis.coverImage!.alt })).toHaveAttribute("src", "/projects/ignis/poster.webp");
     expect(screen.getByRole("button", { name: "Play recording" })).toBeInTheDocument();
     expect(container.querySelector("video")).toBeNull();
   });
+  it("uses independent poster and video settings in one shared frame", async () => {
+    mediaMocks();
+    const { container } = render(<ProjectMedia project={{
+      ...recorded, mediaFit: {
+        poster: { fit: "contain", position: "bottom left" },
+        video: { fit: "cover", position: "top" },
+        aspectRatio: 1.25, background: "#101523",
+      },
+    }} />);
+    const frame = container.querySelector("[data-shared-project]") as HTMLElement;
+    expect(frame.style.aspectRatio).toBe("1.25 / 1");
+    expect(screen.getByRole("img")).toHaveStyle({ objectFit: "contain", objectPosition: "bottom left" });
+    fireEvent.click(screen.getByRole("button", { name: "Play recording" }));
+    await waitFor(() => expect(frame.querySelector("video")).toHaveStyle({ objectFit: "cover", objectPosition: "top" }));
+  });
+
   it("uses authored stills with no video element or playback control for projects without a recording", () => {
     const { container } = render(<ProjectMedia project={project} />);
     expect(screen.getByRole("img", { name: project.coverImage!.alt })).toBeInTheDocument();

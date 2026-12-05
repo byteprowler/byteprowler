@@ -23,6 +23,23 @@ export interface ProjectRecording {
   loop?: boolean;
 }
 
+export type ProjectMediaPosition = "center" | "top" | "right" | "bottom" | "left" |
+  "top left" | "top right" | "bottom left" | "bottom right";
+
+interface ProjectMediaLayer {
+  fit?: "contain" | "cover";
+  position?: ProjectMediaPosition;
+}
+
+export interface ProjectMediaFit {
+  poster?: ProjectMediaLayer;
+  video?: ProjectMediaLayer;
+  /** Frame width divided by height. */
+  aspectRatio?: number;
+  /** Hex color for exposed frame space. */
+  background?: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -35,6 +52,7 @@ export interface Project {
   year: string;
   image?: ProjectImage;
   previewVideo?: ProjectRecording;
+  mediaFit?: ProjectMediaFit;
   galleryMedia?: readonly ProjectImage[];
   caseStudy?: {
     objective?: string;
@@ -116,6 +134,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ignis",
+    mediaFit: { poster: { fit: "contain" }, background: "#101523" },
     title: "IGNIS",
     coverImage: {
       src: "/projects/ignis/poster.webp",

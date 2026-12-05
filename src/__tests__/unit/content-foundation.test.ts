@@ -21,6 +21,7 @@ describe("published content foundation", () => {
       projects.map(p => ({ title: p.title, overview: p.longDescription, details: p.caseStudy, featured: p.isFeatured, stack: p.stack })),
     );
     expect(buildPublicRoutes(content.projects, content.experiments)).toEqual(publicRoutes);
+    expect(content.projects.find(p => p.slug === "ignis")?.mediaFit?.poster?.fit).toBe("contain");
     expect(content.projects.find(p => p.slug === "ignis")?.previewVideo?.sources[0].src).toBe("/projects/ignis/preview.webm");
   });
 
@@ -57,6 +58,7 @@ describe("published content foundation", () => {
     ["missing tool", (data: ReturnType<typeof localContent>) => { data.projects[0].technologyIds.push("missing"); }],
     ["bad URL", (data: ReturnType<typeof localContent>) => { data.projects[0].liveUrl = "javascript:alert(1)"; }],
     ["bad status", (data: ReturnType<typeof localContent>) => { Object.assign(data.projects[0], { status: "DRAFT" }); }],
+    ["invalid media fit", (data: ReturnType<typeof localContent>) => { data.projects[0].mediaFit = { aspectRatio: 0 }; }],
     ["bad asset", (data: ReturnType<typeof localContent>) => { data.profile.resumeUrl = "/../private.pdf"; }],
     ["bad version", (data: ReturnType<typeof localContent>) => { Object.assign(data, { schemaVersion: 99 }); }],
   ] as const)("rejects %s", (_, corrupt) => {
