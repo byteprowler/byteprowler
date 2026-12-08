@@ -1,6 +1,25 @@
 import { CONTENT_SCHEMA_VERSION, type PortfolioContent } from "./domain";
 
 type Check = (value: unknown, path: string) => void;
+
+function isValidCssGradient(value: string): boolean {
+  const trimmed = value.trim();
+  const match = trimmed.match(
+    /^(?:repeating-)?(?:linear|radial|conic)-gradient\((.+)\)$/i
+  );
+  if (!match) return false;
+
+  // Ensure every opening "(" has a matching close ")" and never drops below 0
+  let depth = 0;
+  for (const char of match[1]) {
+    if (char === "(") depth++;
+    if (char === ")") {
+      depth--;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0;
+}
 const fail = (path: string, reason: string): never => { throw new Error(`Invalid public content at ${path}: ${reason}`); };
 const text: Check = (v, p) => { if (typeof v !== "string" || !v.trim()) fail(p, "expected nonempty text"); };
 const bool: Check = (v, p) => { if (typeof v !== "boolean") fail(p, "expected a boolean"); };
@@ -58,8 +77,16 @@ const project = shape({
       if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) fail(p, "expected a positive finite frame ratio");
     }),
     background: optional((v, p) => {
-      if (typeof v !== "string" || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) fail(p, "expected a hex color");
-    }),
+      if (typeof v !== "string") {
+        fail(p, "expected a hex color or css gradient");
+        return;
+      }
+      const trimmed = v.trim();
+      const isHex = /^#(?:[0-9a-f]{3}){1,2}$/i.test(trimmed)
+      if (!isHex && !isValidCssGradient(trimmed)) {
+        fail(p, "expected a hex color or CSS gradient");
+      }
+    })
   })),
   previewVideo: optional(shape({
     sources: list(shape({ src: asset("webm|mp4"), type: oneOf("video/webm", "video/mp4") })),

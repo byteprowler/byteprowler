@@ -121,9 +121,19 @@ export const projects: Project[] = [
   {
     slug: "email-template",
     title: "Email Template",
+    mediaFit: {
+      poster: {
+        fit: "contain",
+      },
+      background: "linear-gradient(135deg, #2d3032 0%, #1b1d1e 100%)"
+    },
+    coverImage: {
+      src: "/projects/email-template/preview.webp",
+      alt: "Mockup of the Email Template site"
+    },
     description: "A simple email template showcase with three fictional transactional email designs, built as a static, dependency-free project for demonstration purposes.",
     longDescription: "A static, dependency-free showcase of three fictional transactional emails. The original workspace contained only an empty HTML scaffold; no portfolio, framework, build pipeline, or design system existed. Open index.html directly or serve this directory with any static HTTP server.",
-    stack: ["HTML5", "CSS3", "JavaScript"],
+    stack: ["HTML5", "CSS3", "JavaScript", "Git", "Github"],
     type: "Utility Tool",
     status: "COMPLETE",
     role: "Frontend Developer",
