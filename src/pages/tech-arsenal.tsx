@@ -11,7 +11,7 @@ import styles from "@/styles/identity.module.css";
 
 const categoryLabels: Record<ReturnType<typeof normalizeCategory> | "ALL_SYSTEMS", string> = {
   ALL_SYSTEMS: "All tools", FRONTEND_CORE: "Foundations", FRAMEWORKS: "Frameworks",
-  STYLING_AND_MOTION: "Styling and motion", BACKEND_AND_DATA: "Backend and data",
+  STYLING_AND_MOTION: "Styling and motion", THREE_AND_WEBGL: "3D & WEBGL", BACKEND_AND_DATA: "Backend and data",
   SCRIPTING: "Scripting", DEVELOPMENT_TOOLS: "Development tools",
 };
 const statuses = ["ALL", "CORE", "ACTIVE", "LEARNING"] as const;

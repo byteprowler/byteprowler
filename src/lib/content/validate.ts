@@ -33,7 +33,7 @@ const imagePath = asset("png|jpe?g|webp|svg|avif|gif");
 const image = shape({ src: imagePath, alt: text });
 const optionalText = optional((v, p) => { if (typeof v !== "string") fail(p, "expected text"); });
 const strings = list(text);
-const category = oneOf("ALL_SYSTEMS", "FRONTEND_CORE", "FRAMEWORKS", "STYLING_AND_MOTION", "BACKEND_AND_DATA",
+const category = oneOf("ALL_SYSTEMS", "FRONTEND_CORE", "FRAMEWORKS", "STYLING_AND_MOTION", "THREE_AND_WEBGL", "BACKEND_AND_DATA",
   "SCRIPTING", "DEVELOPMENT_TOOLS", "ALL", "CORE", "STYLING", "BACKEND", "TOOLS");
 const mediaLayer = optional(shape({
   fit: optional(oneOf("contain", "cover")),

@@ -7,9 +7,9 @@
     "email": "joshuaexcellency1@gmail.com"
   },
   "scripts": {
-    "dev": "next dev -p 3000 -H 0.0.0.0",
+    "dev": "next dev -p 3000 -H 127.0.0.1",
     "build": "next build",
-    "start": "next start -p 3000 -H 0.0.0.0",
+    "start": "next start -p 3000 -H 127.0.0.1",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -29,7 +29,8 @@
     "react-countup": "^6.5.3",
     "react-dom": "19.2.3",
     "react-icons": "^5.7.0",
-    "tailwind-merge": "^3.6.0"
+    "tailwind-merge": "^3.6.0",
+    "three": "0.184.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
@@ -39,6 +40,7 @@
     "@types/nodemailer": "^7.0.12",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
+    "@types/three": "0.184.0",
     "autoprefixer": "^10.5.4",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.1.1",

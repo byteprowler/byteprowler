@@ -3,6 +3,7 @@ export type TechCategoryCode =
   | "FRONTEND_CORE"
   | "FRAMEWORKS"
   | "STYLING_AND_MOTION"
+  | "THREE_AND_WEBGL"
   | "BACKEND_AND_DATA"
   | "SCRIPTING"
   | "DEVELOPMENT_TOOLS";
@@ -14,6 +15,7 @@ export type TechCategoryId =
   | "CORE"
   | "STYLING"
   | "BACKEND"
+  | "3D"
   | "TOOLS";
 
 export type TechStatus = "CORE" | "ACTIVE" | "LEARNING";
@@ -40,6 +42,7 @@ export const techCategories: TechCategory[] = [
   { id: "FRONTEND_CORE", label: "FRONTEND_CORE" },
   { id: "FRAMEWORKS", label: "FRAMEWORKS" },
   { id: "STYLING_AND_MOTION", label: "STYLING_AND_MOTION" },
+  { id: "THREE_AND_WEBGL", label: "THREE_AND_WEBGL"},
   { id: "BACKEND_AND_DATA", label: "BACKEND_AND_DATA" },
   { id: "SCRIPTING", label: "SCRIPTING" },
   { id: "DEVELOPMENT_TOOLS", label: "DEVELOPMENT_TOOLS" },
@@ -55,6 +58,9 @@ export function normalizeCategory(category: string): TechCategoryCode {
     case "STYLING":
     case "STYLING_AND_MOTION":
       return "STYLING_AND_MOTION";
+    case "3D":
+    case "THREE_AND_WEBGL":
+      return "THREE_AND_WEBGL";
     case "BACKEND":
     case "BACKEND_AND_DATA":
       return "BACKEND_AND_DATA";
@@ -187,14 +193,44 @@ export const techStack: TechItem[] = [
     highlights: ["Spring Dynamics", "AnimatePresence", "Layout Morphing", "Reduced-Motion Fallbacks"],
   },
   {
-    name: "Vite",
+    name: "GSAP",
     category: "STYLING_AND_MOTION",
     status: "ACTIVE",
-    description: "Next-generation frontend tooling providing lightning-fast ESM hot module replacement and Rollup builds.",
-    icon: "Zap",
-    nodeId: "NODE_012",
-    level: "INTERMEDIATE",
-    highlights: ["Native ESM Dev Server", "Rollup Production Bundles", "Plugin Ecosystem", "Optimized Assets"],
+    description: "JavaScript animation engine for sequenced timelines, property tweens, and scroll-driven motion across DOM and webGL scenes",
+    icon: "Sparkles",
+    nodeId: "NODE_211",
+    level: "ADVANCED",
+    highlights: ["Timeline Sequencing ", "ScrollTrigger Choreography", "Tweening JS & 3D Values", "Easing & Precision Control"],
+  },
+  {
+    name: "Lenis",
+    category: "STYLING_AND_MOTION",
+    status: "ACTIVE",
+    description: "Lightweight smooth-scroll library for normalizing wheel and touch scrolling across desktop and mobile viewports.",
+    icon: "Sparkles",
+    nodeId: "NODE_311",
+    level: "ADVANCED",
+    highlights: ["Smooth Momentum Scrolling", "Scroll Progress Sync", "ScrollTrigger Compatibility", "Lightweight Footprint"],
+  },
+  {
+    name: "Three.js",
+    category: "THREE_AND_WEBGL",
+    status: "ACTIVE",
+    description: "WebGL-powered 3D graphics library for rendering scenes, cammras, lighting, custom shaders, and PBR materials in the browser",
+    icon: "Sparkles",
+    nodeId: "NODE_0111",
+    level: "ADVANCED",
+    highlights: ["WebGL Scenes & Cameras", "PBR Materials & Lighting", "Custom Shaders", "3D Asset Rendering"],
+  },
+  {
+    name: "React Three Fiber",
+    category: "THREE_AND_WEBGL",
+    status: "ACTIVE",
+    description: "Declarative React renderer for Three.js enabling component-driven 3D scenes, state integration, and frame loop animations",
+    icon: "Sparkles",
+    nodeId: "NODE_200",
+    level: "ADVANCED",
+    highlights: ["Declarative 3D Components", "useFrame Render Loop", "React State Integration", "Ecosystem Hooks & Helpers"],
   },
   {
     name: "Node.js",
@@ -265,6 +301,16 @@ export const techStack: TechItem[] = [
     nodeId: "NODE_019",
     level: "EXPERT",
     highlights: ["Interactive Rebase", "Branching Workflows", "Merge Conflict Resolution", "Submodules & Hooks"],
+  },
+  {
+    name: "Vite",
+    category: "DEVELOPMENT_TOOLS",
+    status: "ACTIVE",
+    description: "Next-generation frontend tooling providing lightning-fast ESM hot module replacement and Rollup builds.",
+    icon: "Zap",
+    nodeId: "NODE_012",
+    level: "INTERMEDIATE",
+    highlights: ["Native ESM Dev Server", "Rollup Production Bundles", "Plugin Ecosystem", "Optimized Assets"],
   },
   {
     name: "GitHub",

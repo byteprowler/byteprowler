@@ -83,14 +83,14 @@ export default function PersonalShelf() {
     <div id="shelf-reading" className={styles.shelfReading}>
       <h3>{active === "AniList" ? "Recent anime and manga activity" : active === "Listening" ? "Recent listening activity" : active ?? "Personal favourites"}</h3>
       {active === null && (favourites.data?.length ? <ul className={styles.activity}>
-        {favourites.data.map(anime => <li key={anime.id}><a href={anime.siteUrl}>{anime.title.english || anime.title.romaji} ↗</a></li>)}
+        {favourites.data.map(anime => <li key={anime.id}><a target="_blank" href={anime.siteUrl}>{anime.title.english || anime.title.romaji} ↗</a></li>)}
       </ul> : !username || favourites.isError ? <Feedback tone="unavailable">AniList favourites are currently unavailable.</Feedback>
         : favourites.isPending ? <Feedback tone="loading">Loading AniList favourites…</Feedback>
         : <Feedback tone="empty">No public anime favourites.</Feedback>)}
       {active && <LiveShelf source={active} />}
-      {active === "Listening" && <a href={siteSettings.music.profileUrl}>ListenBrainz profile ↗</a>}
-      {active === "Code" && <a type="_blank" href={siteSettings.githubUrl}>GitHub profile ↗</a>}
-      {(active === null || active === "AniList") && username && <a href={siteSettings.anilistUrl}>AniList profile ↗</a>}
+      {active === "Listening" && <a target="_blank" href={siteSettings.music.profileUrl}>ListenBrainz profile ↗</a>}
+      {active === "Code" && <a target="_blank" href={siteSettings.githubUrl}>GitHub profile ↗</a>}
+      {(active === null || active === "AniList") && username && <a target="_blank" href={siteSettings.anilistUrl}>AniList profile ↗</a>}
     </div>
   </section>;
 }

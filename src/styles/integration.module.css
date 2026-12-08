@@ -24,7 +24,7 @@
 }
 .crossroads a { display: grid; gap: .2rem; padding: .75rem; border-top: 1px solid currentColor; min-width: 0; }
 .crossroads a + a { border-left: 1px solid currentColor; }
-.crossroads span, .colophonLinks, .missing p { font: 700 .72rem/1.4 "Cascadia Mono", monospace; text-transform: uppercase; }
+.crossroads span, .missing p { font: 700 .72rem/1.4 "Cascadia Mono", monospace; text-transform: uppercase; }
 .crossroads strong { font-size: clamp(1rem, 3.5vw, 2.25rem); line-height: 1.1; letter-spacing: -.045em; }
 .crossroads a:hover strong { color: #263eac; text-decoration: underline; text-underline-offset: .15em; }
 
@@ -46,21 +46,64 @@
 .contactForm textarea { resize: vertical; }
 .contactForm p { min-height: 2em; }
 .colophon {
-  padding: clamp(1.25rem, 4vw, 4rem) clamp(1rem, 6vw, 7rem);
-  background: #263eac;
-  color: #f3ecde;
+  padding: clamp(1.1rem, 3.4vw, 3rem) clamp(1rem, 6vw, 7rem);
+  background: var(--bp-colophon-ink, #263eac);
+  color: var(--bp-colophon-paper, #f3ecde);
+  --register-accent: #edff84;
   font-family: Arial, sans-serif;
 }
-.colophonTitle { display: flex; justify-content: space-between; align-items: end; gap: .65rem; border-bottom: 1px solid currentColor; padding-block-end: 1rem; }
-.colophonTitle > a { font-size: clamp(1.45rem, 6vw, 6rem); line-height: .9; letter-spacing: -.08em; font-weight: 900; min-width: 0; }
-.colophonTitle > a > span { color: #edff84; }
-.colophonTitle svg { flex: 0 0 clamp(2.8rem, 12vw, 9.5rem); color: #edff84; transition: transform var(--bp-response) var(--bp-spring); }
-.colophonTitle:focus-within svg, .colophonTitle:hover svg { transform: translateX(-.55rem); }
-.colophonLinks { display: flex; flex-wrap: wrap; gap: .2rem 2rem; padding-top: .5rem; }
-.colophonLinks nav { display: flex; flex-wrap: wrap; column-gap: .9rem; }
+.edition, .closing small, .topImpression span, .colophonLinks nav > p {
+  font: 700 .7rem/1.35 "Cascadia Mono", monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.edition, .closing { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
+.edition span:last-child { color: var(--register-accent); }
+.colophonTitle {
+  display: flex; justify-content: space-between; align-items: end; gap: .65rem;
+  border-bottom: 1px solid currentColor; padding-block: .75rem .9rem;
+}
+.wordmark {
+  font-size: clamp(1.35rem, 6vw, 6rem); line-height: .92;
+  letter-spacing: -.08em; font-weight: 900; white-space: nowrap;
+}
+.impression { display: inline-block; position: relative; isolation: isolate; }
+.impression > span:nth-child(-n+2) {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; color: var(--register-accent);
+}
+.impression > span:nth-child(2) { color: #b4c3ff; }
+.version, .topImpression { color: var(--register-accent); }
+.topImpression {
+  flex: 0 0 clamp(3.9rem, 12vw, 9.5rem); display: grid; justify-items: end;
+  align-items: end; min-height: 44px;
+}
+.topImpression svg { width: 100%; max-height: 4.5rem; }
+.topImpression span { font-size: clamp(.58rem, 1.5vw, .7rem); letter-spacing: .035em; white-space: nowrap; }
+.topImpression:is(:hover,:focus-visible) path:nth-child(1) { d: path("M47 36C54 30 69 16 78 8h0"); }
+.topImpression:is(:hover,:focus-visible) path:nth-child(2) { d: path("M78 64C78 54 78 22 78 8h0"); }
+.topImpression:is(:hover,:focus-visible) path:nth-child(3) { d: path("M109 36C102 30 87 16 78 8h0"); }
+.colophonLinks { display: grid; grid-template-columns: 1.25fr .75fr 1.3fr; gap: .5rem clamp(.9rem, 3vw, 3rem); padding-block: .75rem .35rem; }
+.colophonLinks nav > p { color: var(--register-accent); }
+.colophonLinks nav > div, .colophonLinks nav [data-private] { display: flex; flex-wrap: wrap; column-gap: 1rem; }
 .colophonLinks :is(a,button), .missing a { min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: .2em; }
+.colophonLinks :is(a,button) { font-size: .9rem; font-weight: 700; text-align: start; }
 .colophonLinks :is(a,button):hover, .missing a:hover { text-decoration: underline; }
-.colophon :is(a,button):focus-visible { outline: 2px solid #edff84; outline-offset: 3px; }
+.colophon :is(a,button):focus-visible { outline: 2px solid var(--register-accent); outline-offset: 3px; }
+.closing { align-items: baseline; border-top: 1px solid currentColor; padding-top: .75rem; }
+.closing p { font-size: .95rem; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .impression > span:nth-child(-n+2) { transition: transform var(--bp-response) var(--bp-spring); }
+  .impression > span:first-child { transform: translate(var(--registration-x, 0px), var(--registration-y, 0px)); }
+  .impression > span:nth-child(2) { transform: translate(calc(var(--registration-x, 0px) * -.7), calc(var(--registration-y, 0px) * -.7)); }
+  .topImpression path { transition: d var(--bp-fold) var(--bp-settle); }
+  .colophon[data-out-of-view] :is(.impression > span, .topImpression path) { transition: none; }
+}
+@media (max-width: 660px) {
+  .wordmark { font-size: clamp(1.35rem, 6.6vw, 3.2rem); }
+  .colophonLinks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .colophonLinks nav:last-child { grid-column: 1 / -1; }
+  .topImpression svg { max-height: 2.1rem; }
+}
 .privacySlot:empty { display: none; }
 .missing { padding: clamp(2rem, 10vw, 8rem) clamp(1rem, 6vw, 7rem); min-height: 55vh; }
 .missing h1 { font-size: clamp(3rem, 10vw, 9rem); font-weight: 900; letter-spacing: -.08em; line-height: .92; margin-block: .2em; }

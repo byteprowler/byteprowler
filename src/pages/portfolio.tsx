@@ -1,20 +1,15 @@
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import SEO from "@/components/seo/SEO";
 import IdentityFrame from "@/components/layout/IdentityFrame";
 import Contact from "@/components/sections/Contact";
+import IdentityTriptych from "@/components/sections/IdentityTriptych";
 import PersonalShelf from "@/components/sections/PersonalShelf";
 import { profile } from "@/lib/profile";
 import { roadmapItems } from "@/lib/roadmap";
 import { certifications } from "@/lib/content/certifications";
 import styles from "@/styles/identity.module.css";
 
-const threads = [
-  { name: "Practice", note: "Interaction, motion and frontend architecture", href: "/tech-arsenal", link: "Explore the tool atlas", color: "#263eac", path: "M65 201 C146 201 129 89 218 89 H348" },
-  { name: "Journey", note: "From frontend foundations to fullstack expansion", href: "#roadmap", link: "Read the chapters", color: "#9f341e", path: "M65 201 H350" },
-  { name: "Interests", note: "Anime, listening and activity outside the portfolio", href: "#anime", link: "Open the personal shelf", color: "#4a622c", path: "M65 201 C146 201 129 312 218 312 H348" },
-];
 const phases = [
   { name: "Foundations", id: "Previous Logs" },
   { name: "Practice", id: "Current Runtime" },
@@ -22,9 +17,6 @@ const phases = [
 ];
 
 export default function Portfolio() {
-  const [active, setActive] = useState(0);
-  const thread = threads[active];
-
   return <>
     <SEO title="Identity | ByteProwler" description="Meet Joshua Ogo, a frontend developer focused on accessible interfaces, motion and frontend architecture." url="/portfolio" />
     <IdentityFrame>
@@ -34,23 +26,7 @@ export default function Portfolio() {
           <h1 id="identity-name">{profile.realName}</h1>
           <p>{profile.detailedBio}</p>
         </header>
-        <div className={styles.map}>
-          <div className={styles.mapVisual}>
-            <svg viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
-              <circle cx="65" cy="201" r="37" fill="none" stroke="currentColor" opacity=".25" />
-              <circle cx="65" cy="201" r="22" fill="none" stroke="currentColor" opacity=".4" />
-              {threads.map(({ path, color, name }, index) => <path key={name} d={path} pathLength="1" fill="none" stroke={color} className={index === active ? styles.selectedTrace : styles.trace} />)}
-              <circle cx="65" cy="201" r="5" fill="currentColor" />
-            </svg>
-            <div className={styles.threadChoices} role="group" aria-label="Identity threads">
-              {threads.map(({ name }, index) => <button key={name} type="button" aria-pressed={index === active} aria-controls="thread-description" onClick={() => setActive(index)}><span aria-hidden="true">0{index + 1}</span>{name}</button>)}
-            </div>
-          </div>
-          <div id="thread-description" className={styles.mapCaption}>
-            <p aria-live="polite">{thread.note}</p>
-            <Link href={thread.href} data-route-focus="identity-thread-link">{thread.link} <span aria-hidden="true">↗</span></Link>
-          </div>
-        </div>
+        <IdentityTriptych />
       </section>
 
       <section id="roadmap" className={styles.section} aria-labelledby="journey-title">

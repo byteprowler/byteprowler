@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { projects } from "../src/lib/content/projects.ts";
 
 const [base = "http://127.0.0.1:3000", output, playwrightModule = "playwright", channel] = process.argv.slice(2);
 const origin = new URL(base).origin;
@@ -59,7 +60,8 @@ try {
   assert.equal(sitemap.status, 200);
   const routes = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, url]) => new URL(url).pathname);
-  assert.equal(routes.filter((path) => path.startsWith("/projects/")).length, 12);
+  assert.deepEqual(routes.filter((path) => path.startsWith("/projects/")).sort(),
+    projects.map(({ slug }) => `/projects/${slug}`).sort(), "Sitemap case-study routes");
   routes.push("/#projects", "/portfolio#contact", "/privacy-layout-missing");
 
   for (const { width, height, touch } of viewports) {
