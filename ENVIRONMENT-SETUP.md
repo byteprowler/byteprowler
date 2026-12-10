@@ -19,7 +19,7 @@ These values are intended for browsers. Marking them Secret in hosting does not 
 
 Secret: SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, LASTFM_API_KEY, SMTP_PASS if SMTP is used.
 
-Config: SUPABASE_URL, BYTEPROWLER_VIEW_KEY, GITHUB_USERNAME, LASTFM_USERNAME, RESEND_FROM_EMAIL, RESEND_TO_EMAIL or CONTACT_TO_EMAIL. SMTP host/port/user/recipient settings are used only for the optional SMTP transport. A username that embeds credentials must be treated as secret.
+Config: SUPABASE_URL, BYTEPROWLER_VIEW_KEY, GITHUB_USERNAME, LASTFM_USERNAME, LISTENBRAINZ_USERNAME, RESEND_FROM_EMAIL, RESEND_TO_EMAIL or CONTACT_TO_EMAIL. Music activity prefers ListenBrainz when LISTENBRAINZ_USERNAME is set; otherwise, it uses Last.fm when both Last.fm variables are configured. SMTP host/port/user/recipient settings are used only for the optional SMTP transport. A username that embeds credentials must be treated as secret.
 
 Do not recreate GITHUB_TOKEN or a PAT. Public GitHub metadata is unauthenticated. No Sentry code is installed in this portfolio; its variables have no effect here. A separate project using Sentry must follow that project's expected names.
 
