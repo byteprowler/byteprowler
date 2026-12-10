@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, MessageCircle, Radio, RefreshCw, ShieldAlert, Signal, Tv } from "lucide-react";
 import { fetchAniListActivity, type AniListActivityItem } from "../../lib/anilist";
-import type { LastFmTrack } from "../../lib/lastfm";
+import { fetchMusicActivity } from "../../lib/music";
 import { siteSettings } from "../../lib/content/siteSettings";
 import TrackCard from "../ui/TrackCard";
 import DiscordPresence from "./DiscordPresence";
@@ -14,23 +14,8 @@ type SignalTab = "anilist" | "music" | "discord";
 const SIGNAL_ACTIVITY_LIMIT = 6;
 const ANILIST_ACTIVITY_REQUEST_LIMIT = 10;
 const ANILIST_ACTIVITY_STALE_TIME = 1000 * 60 * 45;
-const LASTFM_STALE_TIME = 1000 * 60;
-const LASTFM_BACKGROUND_REFRESH_INTERVAL = 1000 * 60 * 5;
-
-interface LastFmRecentResponse {
-  configured: boolean;
-  tracks: LastFmTrack[];
-  message?: "METHOD_NOT_ALLOWED" | "LASTFM_CONFIG_MISSING" | "LASTFM_SIGNAL_OFFLINE";
-}
-
-async function fetchRecentTracks(refreshNonce = 0) {
-  const query = refreshNonce ? `?refresh=${refreshNonce}` : "";
-  const response = await fetch(`/api/lastfm/recent${query}`, { cache: refreshNonce ? "no-store" : "default" });
-  if (!response.ok) {
-    throw new Error("LASTFM_API_ROUTE_OFFLINE");
-  }
-  return (await response.json()) as LastFmRecentResponse;
-}
+const MUSIC_STALE_TIME = 1000 * 60;
+const MUSIC_BACKGROUND_REFRESH_INTERVAL = 1000 * 60 * 5;
 
 function formatActivityDate(createdAt: number) {
   if (!createdAt) return "RECENT";
@@ -171,23 +156,24 @@ function AniListActivityPanel() {
 function MusicLogPanel() {
   const [refreshNonce, setRefreshNonce] = useState(0);
   const { data, isLoading, isFetching, error, dataUpdatedAt } = useQuery({
-    queryKey: ["lastfmRecentTracks", refreshNonce],
-    queryFn: () => fetchRecentTracks(refreshNonce),
-    staleTime: LASTFM_STALE_TIME,
-    refetchInterval: LASTFM_BACKGROUND_REFRESH_INTERVAL,
+    queryKey: ["musicRecentTracks", refreshNonce],
+    queryFn: ({ signal }) => fetchMusicActivity(signal, refreshNonce),
+    staleTime: MUSIC_STALE_TIME,
+    refetchInterval: MUSIC_BACKGROUND_REFRESH_INTERVAL,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
   });
 
   const tracks = (data?.tracks || []).slice(0, SIGNAL_ACTIVITY_LIMIT);
-  const nowPlaying = tracks.find((track) => track.nowPlaying);
-  const recentTracks = (nowPlaying ? tracks.filter((track) => !track.nowPlaying) : tracks).slice(
+  const nowPlaying = tracks.find((track) => track.isPlaying);
+  const recentTracks = (nowPlaying ? tracks.filter((track) => !track.isPlaying) : tracks).slice(
     0,
     nowPlaying ? SIGNAL_ACTIVITY_LIMIT - 1 : SIGNAL_ACTIVITY_LIMIT
   );
   const displayTracks = nowPlaying ? [nowPlaying, ...recentTracks] : recentTracks;
-  const isUnconfigured = data?.configured === false || data?.message === "LASTFM_CONFIG_MISSING";
-  const isOffline = !!error || data?.message === "LASTFM_SIGNAL_OFFLINE";
+  const providerName = data?.provider === "listenbrainz" ? "ListenBrainz" : "Last.fm";
+  const isUnconfigured = data?.configured === false || data?.message === "MUSIC_CONFIG_MISSING";
+  const isOffline = !!error || data?.message === "MUSIC_SIGNAL_OFFLINE";
   const header = (
     <SignalPanelHeader
       signal="MUSIC_LOG"
@@ -198,24 +184,24 @@ function MusicLogPanel() {
         setRefreshNonce(Date.now());
       }}
       disabled={false}
-      ariaLabel="Refresh Last.fm music signal"
+      ariaLabel="Refresh music signal"
     />
   );
 
   if (isLoading) {
-    return <div className="flex flex-col gap-4">{header}<SignalSkeleton label="SYNCING_LASTFM_SIGNAL" /></div>;
+    return <div className="flex flex-col gap-4">{header}<SignalSkeleton label="SYNCING_MUSIC_SIGNAL" /></div>;
   }
 
   if (isUnconfigured) {
-    return <div className="flex flex-col gap-4">{header}<SignalState tone="purple" label="LASTFM_CONFIG_MISSING" copy="Add server-side LASTFM_API_KEY and LASTFM_USERNAME to show scrobbling history." /></div>;
+    return <div className="flex flex-col gap-4">{header}<SignalState tone="purple" label="MUSIC_CONFIG_MISSING" copy="Set LISTENBRAINZ_USERNAME or LASTFM_API_KEY and LASTFM_USERNAME to show listening history." /></div>;
   }
 
   if (isOffline) {
-    return <div className="flex flex-col gap-4">{header}<SignalState tone="red" label="LASTFM_SIGNAL_OFFLINE" copy="Last.fm activity is temporarily unavailable. No playback is loaded." /></div>;
+    return <div className="flex flex-col gap-4">{header}<SignalState tone="red" label="MUSIC_SIGNAL_OFFLINE" copy={`${providerName} activity is temporarily unavailable. No playback is loaded.`} /></div>;
   }
 
   if (tracks.length === 0) {
-    return <div className="flex flex-col gap-4">{header}<SignalState tone="neutral" label="NO_RECENT_TRACKS" copy="No recent Last.fm tracks were detected." /></div>;
+    return <div className="flex flex-col gap-4">{header}<SignalState tone="neutral" label="NO_RECENT_TRACKS" copy={`No recent ${providerName} tracks were detected.`} /></div>;
   }
 
   return (
@@ -228,7 +214,12 @@ function MusicLogPanel() {
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {displayTracks.map((track) => (
-            <TrackCard key={track.id} track={track} />
+            <TrackCard
+              key={track.id}
+              track={track}
+              provider={data?.provider ?? "lastfm"}
+              profileUrl={data?.profileUrl}
+            />
           ))}
         </div>
       </div>

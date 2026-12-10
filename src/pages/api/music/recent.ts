@@ -1,0 +1,109 @@
+import type { NextApiRequest, NextApiResponse } from "next";
+import { createMusicService } from "../../../lib/listenbrainz";
+import type { ListeningTrack, MusicActivity, MusicSettings } from "../../../lib/music";
+import { fetchRecentLastFmTracks } from "../../../lib/lastfm";
+
+type MusicResponse = MusicActivity;
+
+const listenBrainzUsername = process.env.LISTENBRAINZ_USERNAME?.trim() ?? "";
+const listenBrainzSettings: MusicSettings = {
+  provider: "listenbrainz",
+  enabled: Boolean(listenBrainzUsername),
+  username: listenBrainzUsername,
+  profileUrl: listenBrainzUsername
+    ? `https://listenbrainz.org/user/${encodeURIComponent(listenBrainzUsername)}/`
+    : "https://listenbrainz.org/",
+  recentLimit: 5,
+  showNowPlaying: true,
+};
+const getListenBrainzActivity = createMusicService(listenBrainzSettings);
+
+function getLastFmSettings(): MusicSettings {
+  const username = process.env.LASTFM_USERNAME?.trim() ?? "";
+  return {
+    provider: "lastfm",
+    enabled: Boolean(process.env.LASTFM_API_KEY && username),
+    username,
+    profileUrl: username
+      ? `https://www.last.fm/user/${encodeURIComponent(username)}`
+      : "https://www.last.fm/",
+    recentLimit: 5,
+    showNowPlaying: true,
+  };
+}
+
+async function getLastFmActivity(settings: MusicSettings, cacheBust?: string): Promise<MusicActivity> {
+  const apiKey = process.env.LASTFM_API_KEY;
+  if (!settings.enabled || !apiKey) {
+    return { configured: false, provider: "lastfm", profileUrl: settings.profileUrl, tracks: [] };
+  }
+  const tracks = await fetchRecentLastFmTracks({
+    apiKey,
+    username: settings.username,
+    limit: settings.recentLimit,
+    cacheBust,
+  });
+  return {
+    configured: true,
+    provider: "lastfm",
+    profileUrl: settings.profileUrl,
+    tracks: tracks.map((track): ListeningTrack => ({
+      id: track.id,
+      title: track.title,
+      artist: track.artist,
+      album: track.album,
+      image: track.image,
+      playedAt: track.playedAt,
+      trackUrl: track.url,
+      isPlaying: track.nowPlaying,
+    })),
+  };
+}
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse<MusicResponse>) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({
+      configured: false,
+      provider: "listenbrainz",
+      profileUrl: "https://listenbrainz.org/",
+      tracks: [],
+      message: "METHOD_NOT_ALLOWED",
+    });
+  }
+
+  const refresh = typeof req.query.refresh === "string" ? req.query.refresh : undefined;
+  const settings = listenBrainzSettings.enabled ? listenBrainzSettings : getLastFmSettings();
+  res.setHeader(
+    "Cache-Control",
+    refresh ? "no-store, max-age=0" : "s-maxage=60, stale-while-revalidate=240",
+  );
+
+  if (!settings.enabled) {
+    return res.status(200).json({
+      configured: false,
+      provider: settings.provider,
+      profileUrl: settings.profileUrl,
+      tracks: [],
+      message: "MUSIC_CONFIG_MISSING",
+    });
+  }
+
+  try {
+    const activity = settings.provider === "listenbrainz"
+      ? await getListenBrainzActivity(AbortSignal.timeout(10_000), Boolean(refresh))
+      : await getLastFmActivity(settings, refresh);
+    return res.status(200).json(activity);
+  } catch {
+    console.error("MUSIC_SIGNAL_OFFLINE");
+    return res.status(200).json({
+      configured: true,
+      provider: settings.provider,
+      profileUrl: settings.profileUrl,
+      tracks: [],
+      message: "MUSIC_SIGNAL_OFFLINE",
+    });
+  }
+}
+
+export const config = { maxDuration: 10 };

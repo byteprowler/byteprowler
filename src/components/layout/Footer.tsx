@@ -21,7 +21,7 @@ export default function Footer() {
             title="Blessed be YHWH"
             className="w-fit text-[12px]"
           >
-            {"\u05d1\u05e8\u05d5\u05da \u05d9\u05d4\u05d5\u05d4"}
+            {"\u05d1\u05e8\u05d5\u05da \u05d4\u05e9\u05dd"}
           </span>
         </div>
 
