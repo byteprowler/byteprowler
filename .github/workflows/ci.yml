@@ -33,6 +33,11 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Validate release engineering
+        run: |
+          node --test scripts/release/*.node-test.mjs
+          node scripts/release/cli.mjs validate
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 

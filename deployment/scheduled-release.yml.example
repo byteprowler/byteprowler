@@ -1,0 +1,7 @@
+# Proposed addition to release-control.yml after owner review.
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+# Run the existing release-plan command for schedule events.
+# Keep the same production concurrency group. Establish a durable ledger and
+# separate approved execution path before enabling any production write.
