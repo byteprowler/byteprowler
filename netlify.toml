@@ -1,6 +1,0 @@
-[context.deploy-preview]
-  command = "node scripts/release/check-preview-public-config.mjs && pnpm build"
-
-[context.deploy-preview.environment]
-  # The pre-build check rejects any unexpected value for these public keys.
-  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_POSTHOG_HOST,LASTFM_USERNAME,NEXT_PUBLIC_DISCORD_USER_ID"

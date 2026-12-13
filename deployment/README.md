@@ -153,14 +153,3 @@ gh pr create --draft --base main --head infra/release-engineering --title "Integ
 Integrate and verify hosted CI. Establish the protected ledger and test a competing claim plus a lost response. Prove isolated Vercel operations, Production environment build and exact commit/artifact/deployment identity, then rehearse rollback. Independently approve final V3 SHA and its local content-provider configuration. Record the verified V2 deployment and Git checkpoint, set a bounded release window, and obtain explicit authorization before enabling any schedule. Planned time is 1 January 2027 00:00 Africa/Lagos / 31 December 2026 23:00 UTC. Studio is independent and CMS availability is not a launch requirement. Historical/preview targets remain disabled and can follow after the production path has passed. No additional expenditure is introduced.
 
 [GitHub workflow runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run) · [Workflow identity API](https://docs.github.com/en/rest/actions/workflows) · [GitHub ruleset availability](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets) · [Vercel Production build](https://vercel.com/docs/cli/build) · [Vercel alias readback](https://vercel.com/docs/rest-api/aliases/get-an-alias) · [Vercel promotion](https://vercel.com/docs/cli/promote)
-
-
-### Netlify Deploy Preview secret-scan matches
-
-Netlify scans these values in source and generated Next.js output. Apply the exceptions only in the Deploy Preview context. The preview build validates each configured value before invoking the application build and reports only invalid key names.
-
-- `NEXT_PUBLIC_POSTHOG_HOST` is the public browser ingestion origin. The US default is in the SDK source and setup documentation and is expected in client bundles and source maps. Allow only the standard US or EU PostHog ingestion origins, with no query, credentials or arbitrary path.
-- `LASTFM_USERNAME` is a public account handle, distinct from `LASTFM_API_KEY`. The approved value is the already published handle in site settings. Its occurrences in workflow names/metadata, the migration and build output can match the scanner's literal comparison even when unrelated to Last.fm. The check rejects any alternate value.
-- `NEXT_PUBLIC_DISCORD_USER_ID` is deliberately public. Site settings use it in a Discord profile URL and the public presence route reads the same identifier. The check accepts only an unsigned Discord snowflake in its decimal form.
-
-Credential keys, private API keys, generated directories, and all other values remain in scan scope. A preview with unexpected values fails before the Next.js build.
