@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "production": {
+    "provider": "vercel",
+    "role": "production",
+    "pm": "pnpm",
+    "node": 22,
+    "mode": "release",
+    "enabled": false,
+    "runtime": "next-node",
+    "output": ".next",
+    "projectVariable": "BP_PRODUCTION_VERCEL_PROJECT",
+    "healthPaths": [
+      "/"
+    ],
+    "healthOrigin": null,
+    "branch": "main"
+  },
+  "versions": {
+    "v1": {
+      "provider": "netlify",
+      "role": "historical",
+      "pm": "npm",
+      "node": 22,
+      "mode": "manual",
+      "enabled": false,
+      "runtime": "next-node",
+      "output": ".next",
+      "projectVariable": "BP_HISTORICAL_NETLIFY_PROJECT",
+      "healthPaths": [
+        "/"
+      ],
+      "healthOrigin": null
+    },
+    "v2": {
+      "provider": "vercel",
+      "role": "historical",
+      "pm": "pnpm",
+      "node": 22,
+      "mode": "manual",
+      "enabled": false,
+      "runtime": "next-node",
+      "output": ".next",
+      "projectVariable": "BP_HISTORICAL_VERCEL_PROJECT",
+      "healthPaths": [
+        "/"
+      ],
+      "healthOrigin": null
+    },
+    "v3": {
+      "provider": "vercel",
+      "role": "preview",
+      "pm": "pnpm",
+      "node": 22,
+      "mode": "automatic",
+      "enabled": false,
+      "runtime": "next-node",
+      "output": ".next",
+      "projectVariable": "BP_PREVIEW_VERCEL_PROJECT",
+      "healthPaths": [
+        "/",
+        "/projects",
+        "/privacy",
+        "/google1ab91fb4cfeffaae.html"
+      ],
+      "healthOrigin": null
+    }
+  },
+  "infrastructure": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/deploy.yml",
+    ".github/workflows/generation-ci.yml",
+    ".github/workflows/release-control.yml",
+    "deployment/",
+    "scripts/release/",
+    ".github/workflows/generation-plan.yml"
+  ]
+}

@@ -1,0 +1,21 @@
+# Inactive R5 review template. Install on protected main only after approval.
+name: Production release control
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: byteprowler-production-control
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node scripts/release/cli.mjs validate
+# A separately reviewed execution job must consume an approved record, verify
+# CI provenance and claim durable state before performing any production write.
