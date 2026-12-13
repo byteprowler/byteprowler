@@ -24,7 +24,7 @@ Dispatch and schedule definitions must exist on the actual default branch. Manua
 ## Local procedures
 
 ```sh
-node --test scripts/release/controller.test.mjs
+node --test scripts/release/*.node-test.mjs
 node scripts/release/cli.mjs validate
 node scripts/release/cli.mjs deploy-plan v3 FULL_SHA manual
 node scripts/release/cli.mjs release-plan APPROVAL.json LEDGER.json

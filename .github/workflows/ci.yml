@@ -35,7 +35,7 @@ jobs:
 
       - name: Validate release engineering
         run: |
-          node --test scripts/release/*.test.mjs
+          node --test scripts/release/*.node-test.mjs
           node scripts/release/cli.mjs validate
 
       - name: Install dependencies
