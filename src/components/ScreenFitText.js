@@ -4,17 +4,7 @@ export default function ScreenFitText({children}) {
     const containerRef = useRef(null)
     const textRef = useRef(null)
 
-    useEffect(() => {
-        resizeText();
-
-        window.addEventListener("resize", resizeText);
-
-        return () => {
-            window.removeEventListener("resize", resizeText)
-        }
-    }, []);
-
-    const resizeText = () => {
+    function resizeText() {
         const container = containerRef.current;
         const text = textRef.current;
 
@@ -37,6 +27,17 @@ export default function ScreenFitText({children}) {
             }
         }
     }
+
+    useEffect(() => {
+        resizeText();
+
+        window.addEventListener("resize", resizeText);
+
+        return () => {
+            window.removeEventListener("resize", resizeText)
+        }
+    }, []);
+
   return (
     <div
     className='flex h-screen w-full items-center overflow-hidden'

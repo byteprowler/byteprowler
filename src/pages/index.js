@@ -71,7 +71,10 @@ const VanishFlipText = ({
   intervalMs = 5000,
 }) => {
   const reduceMotion = useReducedMotion();
-  const safeWords = Array.isArray(words) ? words.map((w) => String(w ?? "")) : ["Creativity"];
+  const safeWords = useMemo(
+    () => (Array.isArray(words) ? words.map((w) => String(w ?? "")) : ["Creativity"]),
+    [words]
+  );
   const [idx, setIdx] = useState(0);
 
   const maxCh = useMemo(() => {
