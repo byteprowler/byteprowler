@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { evaluateRelease, planPromotion, planRelease, planRollback, resolveTarget, validateManifest } from './controller.mjs';
 import { deploymentPlan, verifyDeployment } from './providers.mjs';
+import { verifyLaunchMerge } from './production.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../../deployment/manifest.json', import.meta.url), 'utf8'));
 const record = {
@@ -61,12 +62,14 @@ test('tree-equivalent promotion uses the pinned revision and retains centralized
     git('config','user.name','Synthetic test');
     mkdirSync(join(cwd,'deployment'));
     put('deployment/owned.txt','production orchestration');
+    put('netlify.toml','production guard');
     put('obsolete.txt','previous generation');
     put('vercel.json', JSON.stringify({ git: { deploymentEnabled: false } }));
     const baseline = commitAll('production');
     git('update-ref','refs/remotes/origin/main',baseline);
     git('switch','-c','v3');
     put('deployment/owned.txt','branch copy');
+    put('netlify.toml','branch override');
     put('app.txt','approved');
     rmSync(join(cwd,'obsolete.txt'));
     const commit = commitAll('approved');
@@ -78,8 +81,16 @@ test('tree-equivalent promotion uses the pinned revision and retains centralized
     const release = { ...record, commit, tree, baseline, checks: { ...record.checks, commit } };
     const plan = planRelease(cwd, manifest, release, {}, start);
     assert.deepEqual(plan.parents,[baseline,commit]);
+    const merge = git('commit-tree',plan.tree,'-p',baseline,'-p',commit,'-m','launch fixture');
+    const first = { ci: 1, deploy: '1' };
+    assert.doesNotThrow(() => verifyLaunchMerge(cwd, manifest, merge, commit, first));
+    assert.throws(() => verifyLaunchMerge(cwd, manifest, merge, newer, first), /two-parent/);
+    assert.throws(() => verifyLaunchMerge(cwd, manifest, merge, commit, { ...first, deploy: '2' }), /first execution/);
+    const mismatched = git('commit-tree',tree,'-p',baseline,'-p',commit,'-m','changed infrastructure');
+    assert.throws(() => verifyLaunchMerge(cwd, manifest, mismatched, commit, first), /differs/);
     assert.equal(git('show',plan.tree + ':app.txt'),'approved');
     assert.equal(git('show',plan.tree + ':deployment/owned.txt'),'production orchestration');
+    assert.equal(git('show',plan.tree + ':netlify.toml'),'production guard');
     assert.throws(() => git('show',plan.tree + ':obsolete.txt'));
     assert.equal(git('rev-parse','HEAD'),baseline);
     assert.equal(git('status','--porcelain'),'');

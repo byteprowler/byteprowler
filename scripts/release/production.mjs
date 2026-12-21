@@ -6,12 +6,12 @@ const deploymentId = /^dpl_[A-Za-z0-9]+$/;
 
 export function deploymentAuthority(value) {
   if (!value || value === 'paused') return 'paused';
-  if (value === 'legacy' || value === 'controller') return value;
+  if (value === 'legacy' || value === 'controller' || value === 'launch') return value;
   throw new Error('Invalid production authority');
 }
 
 export function permitsProductionAuthority(value, operation) {
-  return ['legacy', 'controller'].includes(operation) && deploymentAuthority(value) === operation;
+  return ['legacy', 'controller', 'launch'].includes(operation) && deploymentAuthority(value) === operation;
 }
 
 export function authorizeProductionRun(event, workflow, main) {
@@ -48,6 +48,24 @@ export function classifyProductionChange(cwd, manifest, deployed, candidate) {
     owned.endsWith('/') ? path.startsWith(owned) : path === owned)) ? 'infrastructure' : 'application';
 }
 
+export function verifyLaunchMerge(cwd, manifest, candidate, approved, attempts) {
+  if (!sha.test(candidate) || !sha.test(approved) || attempts.ci !== 1 || attempts.deploy !== '1') {
+    throw new Error('Launch requires a pinned V3 commit and a first execution');
+  }
+  git(cwd, 'merge-base', '--is-ancestor', approved, 'refs/remotes/origin/v3');
+  const [, firstParent, secondParent, extraParent] =
+    git(cwd, 'rev-list', '--parents', '-n', '1', candidate).trim().split(' ');
+  if (!firstParent || secondParent !== approved || extraParent) {
+    throw new Error('Main must contain the approved two-parent V3 promotion');
+  }
+  const application = ['.', ...manifest.infrastructure.map(path => ':(exclude)' + path)];
+  const differences = (base, paths) => git(cwd, 'diff', '--name-only', '--no-renames', base, candidate, '--', ...paths);
+  if (differences(approved, application) || differences(firstParent, manifest.infrastructure)) {
+    throw new Error('Launch tree differs from approved application or central infrastructure');
+  }
+  requireGitDeploymentDisabled(cwd, candidate);
+}
+
 export function verifyVercelArtifact(deployment, expected) {
   if (!deploymentId.test(deployment?.id) || deployment.projectId !== expected.projectId ||
       deployment.readyState !== 'READY' || deployment.target !== 'production' ||
@@ -67,7 +85,8 @@ export function verifyVercelArtifact(deployment, expected) {
 export function requireProductionCheckpoint(alias, deployment, expected) {
   if (!deploymentId.test(expected.id) || alias?.deploymentId !== expected.id || alias.projectId !== expected.projectId ||
       deployment?.id !== expected.id || deployment.projectId !== expected.projectId ||
-      deployment.readyState !== 'READY' || deployment.target !== 'production') {
+      deployment.readyState !== 'READY' || deployment.target !== 'production' ||
+      (expected.sourceCommit && (deployment.meta?.bpSourceCommit ?? deployment.meta?.githubCommitSha) !== expected.sourceCommit)) {
     throw new Error('Production deployment changed; reconcile before proceeding');
   }
 }

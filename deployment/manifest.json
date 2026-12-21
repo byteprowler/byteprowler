@@ -4,7 +4,7 @@
     "provider": "vercel",
     "role": "production",
     "pm": "pnpm",
-    "node": 22,
+    "node": 26,
     "mode": "release",
     "enabled": false,
     "runtime": "next-node",
@@ -51,7 +51,7 @@
       "provider": "vercel",
       "role": "preview",
       "pm": "pnpm",
-      "node": 22,
+      "node": 26,
       "mode": "automatic",
       "enabled": false,
       "runtime": "next-node",
@@ -72,7 +72,9 @@
     ".github/workflows/generation-ci.yml",
     ".github/workflows/release-control.yml",
     "deployment/",
+    "netlify.toml",
     "scripts/release/",
-    ".github/workflows/generation-plan.yml"
+    ".github/workflows/generation-plan.yml",
+    ".github/workflows/generation-caller.yml"
   ]
 }

@@ -26,6 +26,7 @@ jobs:
     outputs:
       deploy: ${{ steps.gate.outputs.deploy }}
       commit: ${{ steps.gate.outputs.commit }}
+      launch: ${{ steps.gate.outputs.launch }}
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
@@ -34,14 +35,16 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: 22
+          node-version: 26
           package-manager-cache: false
       - name: Authorize CI and classify application changes
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
-          BP_PRODUCTION_AUTHORITY: ${{ vars.BP_PRODUCTION_AUTHORITY }}
-          BP_PRODUCTION_BASELINE_SHA: ${{ vars.BP_PRODUCTION_BASELINE_SHA }}
+          BP_PRODUCTION_AUTHORITY: ${{ secrets.BP_PRODUCTION_AUTHORITY }}
+          BP_PRODUCTION_BASELINE_SHA: ${{ secrets.BP_PRODUCTION_BASELINE_SHA }}
+          BP_V3_APPROVED_SHA: ${{ vars.BP_V3_APPROVED_SHA }}
+          BP_LAUNCH_MAIN_SHA: ${{ vars.BP_LAUNCH_MAIN_SHA }}
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml" > "$RUNNER_TEMP/ci-workflow.json"
@@ -69,7 +72,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: 22
+          node-version: 26
           package-manager-cache: false
       - name: Install reviewed tools
         env:
@@ -86,8 +89,10 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           BP_PRODUCTION_VERCEL_PROJECT: ${{ vars.BP_PRODUCTION_VERCEL_PROJECT }}
-          BP_PRODUCTION_BASELINE_DEPLOYMENT: ${{ vars.BP_PRODUCTION_BASELINE_DEPLOYMENT }}
+          BP_PRODUCTION_BASELINE_DEPLOYMENT: ${{ secrets.BP_PRODUCTION_BASELINE_DEPLOYMENT }}
+          BP_PRODUCTION_BASELINE_SHA: ${{ secrets.BP_PRODUCTION_BASELINE_SHA }}
           BP_SOURCE_COMMIT: ${{ needs.authorize.outputs.commit }}
+          BP_V3_LAUNCH: ${{ needs.authorize.outputs.launch }}
         run: |
           set -euo pipefail
           check="$GITHUB_WORKSPACE/orchestration/scripts/release/vercel-check.mjs"
@@ -116,3 +121,6 @@ jobs:
           node "$check" baseline
           vercel promote "$url" --token="$VERCEL_TOKEN" --yes
           node "$check" live "${url#https://}"
+          if [[ "$BP_V3_LAUNCH" == true ]]; then
+            echo 'V3 verified on Vercel. Cloudflare Pages handoff remains blocked pending a compatible V2 target.' >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { planRelease, planRollback, resolveTarget, validateManifest, verifySource } from './controller.mjs';
+import { planPromotion, planRelease, planRollback, resolveTarget, validateManifest, verifySource } from './controller.mjs';
 import { deploymentPlan } from './providers.mjs';
 import { verifyGenerationRun } from './trust.mjs';
 
@@ -28,6 +28,15 @@ try {
       const target = resolveTarget(manifest, source, 'automatic', { dryRun: true });
       result = { branch: source, revision: commit, tree: verifySource(process.cwd(), source, commit),
         enabled: target.enabled, commands: deploymentPlan(target) };
+      break;
+    }
+    case 'launch-plan': {
+      const commit = branch;
+      const baseline = revision;
+      const tree = verifySource(process.cwd(), 'v3', commit);
+      result = { ...planPromotion(process.cwd(), manifest, {
+        sourceBranch: 'v3', commit, tree, baseline,
+      }), vercel: 'merge-triggered', cloudflare: 'blocked: no verified Pages-compatible build or project' };
       break;
     }
     case 'release-plan':

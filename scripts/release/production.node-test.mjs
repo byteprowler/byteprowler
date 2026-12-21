@@ -26,9 +26,9 @@ test('only the exact current main SHA from registered same-repository push CI is
 });
 
 test('production authority is exclusive and defaults to paused', () => {
-  for (const value of ['', 'legacy', 'controller', 'paused']) {
+  for (const value of ['', 'legacy', 'controller', 'launch', 'paused']) {
     const authority = deploymentAuthority(value);
-    assert.ok(Number(permitsProductionAuthority(authority, 'legacy')) + Number(permitsProductionAuthority(authority, 'controller')) <= 1);
+    assert.ok(['legacy','controller','launch'].filter(mode => permitsProductionAuthority(authority, mode)).length <= 1);
   }
   assert.equal(deploymentAuthority(), 'paused');
   assert.throws(() => deploymentAuthority('legacy,controller'));

@@ -20,7 +20,7 @@ export function validateManifest(manifest) {
   require(manifest.versions && Array.isArray(manifest.infrastructure) &&
     manifest.infrastructure.length > 0 && manifest.infrastructure.every(path =>
       safePath.test(path) && !path.split('/').some(part => part === '.' || part === '..' || part === '.git') &&
-      /^(?:\.github\/workflows\/[\w-]+\.yml|deployment\/|scripts\/release\/)$/.test(path)),
+      /^(?:\.github\/workflows\/[\w-]+\.yml|deployment\/|scripts\/release\/|netlify\.toml)$/.test(path)),
   'Invalid infrastructure ownership');
   const keys = new Set();
   const origins = new Set();
@@ -28,7 +28,7 @@ export function validateManifest(manifest) {
     require((branch === 'main' || versionBranch.test(branch) &&
       ['historical','preview'].includes(target.role) && ['manual','automatic'].includes(target.mode)) &&
       providers.has(target.provider) && ['npm','pnpm'].includes(target.pm) &&
-      target.node === 22 && typeof target.enabled === 'boolean' &&
+      [22, 26].includes(target.node) && typeof target.enabled === 'boolean' &&
       ['next-node','static','worker'].includes(target.runtime) &&
       safePath.test(target.output) && !target.output.split('/').some(part => ['.','..','.git'].includes(part)) &&
       /^BP_[A-Z0-9_]+_PROJECT$/.test(target.projectVariable) && !keys.has(target.projectVariable),

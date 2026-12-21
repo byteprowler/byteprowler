@@ -20,7 +20,8 @@ try {
   }, domain);
   if (mode === 'baseline') {
     const id = process.env.BP_PRODUCTION_BASELINE_DEPLOYMENT;
-    requireProductionCheckpoint(await reader.alias(), await reader.deployment(id), { id, projectId });
+    if (!/^[a-f0-9]{40}$/.test(process.env.BP_PRODUCTION_BASELINE_SHA ?? '')) throw new Error('Missing production source checkpoint');
+    requireProductionCheckpoint(await reader.alias(), await reader.deployment(id), { id, projectId, sourceCommit: process.env.BP_PRODUCTION_BASELINE_SHA });
   } else if (mode === 'staged' || mode === 'live') {
     const artifact = verifyVercelArtifact(await reader.deployment(reference), {
       projectId, sourceCommit: process.env.BP_SOURCE_COMMIT,
@@ -30,7 +31,10 @@ try {
       const alias = await reader.alias();
       if (alias.deploymentId !== artifact.id || alias.projectId !== projectId) throw new Error('Production alias readback mismatch');
     }
-    await verifyDeployment(mode === 'live' ? 'https://' + domain : artifact.origin, ['/']);
+    const paths = process.env.BP_V3_LAUNCH === 'true'
+      ? ['/', '/projects', '/privacy', '/google1ab91fb4cfeffaae.html']
+      : ['/'];
+    await verifyDeployment(mode === 'live' ? 'https://' + domain : artifact.origin, paths);
   } else {
     throw new Error('Unsupported check');
   }

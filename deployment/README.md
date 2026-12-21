@@ -113,7 +113,7 @@ This section supersedes the earlier uncertainty about the GitHub default branch 
 
 .github/workflows/ci.yml retains the frozen pnpm install, repository credential scan, production dependency audit, lint, Vitest and build. Both main push and main PR checks also run the release tests and manifest validation. .github/workflows/deploy.yml retains its workflow identity and completed CI trigger. Its new read-only job checks the GitHub default branch, completed successful push, both repository IDs, branch, registered workflow ID resolved from ci.yml, and exact current main SHA. Controller code comes from the trusted workflow-run SHA and application checkout comes from the authorized CI SHA. The job does not consume upstream artifacts or caches. No Vercel credentials are provided to the eligibility job.
 
-Eligibility compares the approved deployed source to the candidate across the entire ancestry range. An empty diff or paths wholly owned by release infrastructure skip deployment. Mixed changes, lockfiles, packages, Next.js config and other app files require app verification and are deployment eligible. Missing/unrelated checkpoint or unsafe Vercel config fails closed. The single authority variable has paused, legacy and controller modes. Only legacy can reach the existing deploy job. Controller mode currently suppresses this deploy job and has no hosted execution hookup. All approved production operations must share byteprowler-production-control without cancelling running production jobs.
+Eligibility compares the approved deployed source to the candidate across the entire ancestry range. An empty diff or paths wholly owned by release infrastructure skip deployment. Mixed changes, lockfiles, packages, Next.js config and other app files require app verification and are deployment eligible. Missing/unrelated checkpoint or unsafe Vercel config fails closed. The authority defaults to paused. Legacy mode can reach the existing deploy job. The local New Year cutover adds launch mode for an explicitly approved promotion, as described below. Controller mode suppresses this deploy job and has no hosted execution hookup. All approved production operations must share byteprowler-production-control without cancelling running production jobs.
 
 The existing workflow uses the exact authorized code, a reviewed exact CLI version and the existing linked project credentials. It verifies current hosting deployment ID and project before building; pulls Production settings into the ephemeral workspace; builds Production output; hashes that output and attaches non-secret commit, digest and operation metadata; creates a staged Production deployment with domains skipped; verifies its identity and home response; rechecks current main and the expected production alias; promotes; then reads the alias back and checks the public home route. The digest binds trusted runner output and is not a provider attestation. Readback needs the authenticated owner-level deployment fields and actual staged-domain access. If deployment protection blocks that access, stop and review an approved health-check path. Do not disable it as a workaround. No authenticated step was exercised locally. Preview remains a separate project and an unconfigured plan. Rollback currently has verified target selection and a command plan, with no live automation.
 
@@ -129,14 +129,14 @@ Give trusted read-only jobs contents:read and actions:read only where needed. Se
 
 ### Ordered landing plan for a future approval
 
-1. Confirm no production workflow is in flight. Confirm the last verified public deployment ID and its source SHA in Vercel and GitHub. Configure BP_PRODUCTION_AUTHORITY=paused and the matching BP_PRODUCTION_BASELINE_SHA and BP_PRODUCTION_BASELINE_DEPLOYMENT through the owner. Paused is already the new workflow's default; it does not stop the old workflow on an older commit. Finish or stop queued legacy runs before landing.
+1. Confirm no production workflow is in flight. Confirm the last verified public deployment ID and its source SHA in Vercel and GitHub. Confirm repository secrets BP_PRODUCTION_AUTHORITY=paused and the matching BP_PRODUCTION_BASELINE_SHA and BP_PRODUCTION_BASELINE_DEPLOYMENT through the owner. Paused is already the new workflow's default; it does not stop the old workflow on an older commit. Finish or stop queued legacy runs before landing.
 2. In the existing isolated checkout, inspect the diff against current remote main. If main advanced, require a reviewed integration update before landing. Stage only the following paths after approval. Leave vercel.json and all existing application files untouched.
 
 ```sh
 git status --short --branch
 git fetch origin main
 git log --left-right origin/main...HEAD
-git add -- .github/workflows/ci.yml .github/workflows/deploy.yml .github/workflows/generation-ci.yml .github/workflows/generation-plan.yml .github/workflows/release-control.yml deployment/ scripts/release/
+git add -- .github/workflows/ci.yml .github/workflows/deploy.yml .github/workflows/generation-ci.yml .github/workflows/generation-plan.yml .github/workflows/release-control.yml netlify.toml deployment/ scripts/release/
 git diff --cached --check
 git diff --cached --stat
 git commit -m "Integrate guarded ByteProwler release engineering"
@@ -153,3 +153,99 @@ gh pr create --draft --base main --head infra/release-engineering --title "Integ
 Integrate and verify hosted CI. Establish the protected ledger and test a competing claim plus a lost response. Prove isolated Vercel operations, Production environment build and exact commit/artifact/deployment identity, then rehearse rollback. Independently approve final V3 SHA and its local content-provider configuration. Record the verified V2 deployment and Git checkpoint, set a bounded release window, and obtain explicit authorization before enabling any schedule. Planned time is 1 January 2027 00:00 Africa/Lagos / 31 December 2026 23:00 UTC. Studio is independent and CMS availability is not a launch requirement. Historical/preview targets remain disabled and can follow after the production path has passed. No additional expenditure is introduced.
 
 [GitHub workflow runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run) · [Workflow identity API](https://docs.github.com/en/rest/actions/workflows) · [GitHub ruleset availability](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets) · [Vercel Production build](https://vercel.com/docs/cli/build) · [Vercel alias readback](https://vercel.com/docs/rest-api/aliases/get-an-alias) · [Vercel promotion](https://vercel.com/docs/cli/promote)
+
+
+## New Year release cutover
+
+The planned release trigger is a separately approved merge into main on 31 December 2026 at 23:00 UTC / 1 January 2027 at 00:00 Africa/Lagos. No cron is installed. Keep these changes on infra/release-engineering until the infrastructure landing is separately approved. GitHub discovers the downstream workflow_run and manual workflow_dispatch definitions on the default branch, so hosting automation cannot run solely from files left on the infrastructure branch. Keep the landing paused and protect the V1 Netlify site before any main update.
+
+### Vercel release
+
+Main, v3 and remote v2 use frozen pnpm installation and pnpm build (next build), with Next.js standalone output under .next/standalone and server API routes. The existing Vercel Production project serves byteprowler.vercel.app. Its authenticated CLI build packages .vercel/output for prebuilt upload. Keep native Git deployments disabled in vercel.json. Successful registered CI from a same-repository push to main remains the only automatic trigger in this workflow.
+
+Before the launch, record the exact approved v3 SHA. Rehearse a two-parent tree-equivalent promotion with the current main SHA as first parent, the approved v3 SHA as second parent, and the reviewed infrastructure carried over from main. Squash or rebase merges cannot satisfy this release gate. Verify the candidate has no application differences from the approved V3 tree and no infrastructure differences from the first parent. The scheduled launch job publishes the approved main update and durable launch marker atomically, then a trusted main push runs CI. After successful CI, launch authority checks the exact current main SHA and the approved merge, stages a production-built artifact without domain assignment, verifies staged identity and V3 routes, rechecks the live V2 checkpoint, promotes, and checks V3 routes and public alias identity again. An unsuccessful or ambiguous result never authorizes a Cloudflare switch.
+
+For the separately approved owner setup, use GitHub Settings → Secrets and variables → Actions:
+
+- Existing secret names: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID. Use only the existing Production project identity and scope.
+- Repository variables: BP_PRODUCTION_VERCEL_PROJECT (expected existing project ID), BP_VERCEL_CLI_VERSION (reviewed exact version), BP_V3_APPROVED_SHA (final approved v3 source).
+- Repository secrets BP_PRODUCTION_AUTHORITY, BP_PRODUCTION_BASELINE_SHA and BP_PRODUCTION_BASELINE_DEPLOYMENT are present by name in GitHub; values cannot be read. Keep BP_PRODUCTION_AUTHORITY=paused until the approved release window. Select launch only for the approved merge, then return to paused after verification or failure. A rerun of upstream CI or the deploy workflow cannot issue another launch write; reconcile the live alias and recorded Vercel operation first. These guards do not replace the durable hosted ledger.
+
+
+### One-time scheduled V3 merge and production handoff
+
+Release control uses UTC cron 0 23 31 12 * for December 31 at 23:00 UTC (January 1, 00:00 Africa/Lagos). Its executable job is schedule-only on main. The Node gate accepts only 2026-12-31T23:00:00Z through 2027-01-01T01:00:00Z (exclusive), exact event and cron, and explicit launch authority. Later annual cron events cannot write a release. GitHub schedules may be delayed or dropped at busy times; no guarantee of an exact second or automatic retry outside the window. Manual dispatch remains planning-only. The schedule becomes discoverable only after authorized landing on default main; do not land or arm it in this checkpoint.
+
+The scheduler independently resolves registered CI and generation-caller workflow IDs and the latest successful same-repository push runs for the exact main and V3 heads. The existing v3 currently lacks .github/workflows/generation-caller.yml and GitHub has only CI and Deploy to Vercel registered, so enroll the minimal trusted V3 caller and run its full CI before approving a final SHA. GitHub's main branch currently requires PR reviews and a linear-history ruleset (22229095); the exact two-parent release cannot pass those restrictions until an explicitly approved release actor has a suitable narrow authorization. The active protect-main ruleset exposes an always-bypass repository role, but whether the eventual release credential belongs to that role is unverified. Do not weaken them now. Verify branch/tag policy and hosted atomic update behavior on a nonproduction ref before release. GitHub reported no classic required status checks; the scheduler explicitly requires the registered workflows regardless.
+
+Launch prerequisites and exact configuration (GitHub Settings > Secrets and variables > Actions):
+
+| Storage | Name | Required value or purpose |
+| --- | --- | --- |
+| Repository secret | BP_PRODUCTION_AUTHORITY | paused until separately approved launch; launch for the bounded window only |
+| Repository secret | BP_PRODUCTION_BASELINE_SHA | current verified V2 deployed source SHA |
+| Repository secret | BP_PRODUCTION_BASELINE_DEPLOYMENT | current verified V2 deployment ID |
+| Repository secrets | VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID | existing authorized Vercel production access |
+| Repository secret | BP_RELEASE_PUSH_TOKEN | dedicated repository-scoped fine-grained PAT (Contents read/write, expiry beyond the window) from an explicitly authorized release actor; a standard GITHUB_TOKEN does not trigger push workflows. A GitHub App alternative would require fresh installation-token generation, which is not implemented. |
+| Repository secret | BP_NETLIFY_READ_TOKEN | authorized Netlify API credential for GET-only readback; provider token may have broader scope, so approve its minimum available access and expiry separately |
+| Repository variable | BP_PRODUCTION_VERCEL_PROJECT | verified byteprowler project ID prj_fZjnSUQemzADvjna7oG44zEJR6wn |
+| Repository variable | BP_VERCEL_CLI_VERSION | reviewed Node 26-compatible exact version; local Preview rehearsal verified 65.8.0 |
+| Repository variable | BP_V3_APPROVED_SHA | final, fully tested V3 head; provisional candidate is not approval |
+| Repository variable | BP_LAUNCH_MAIN_SHA | exact reviewed main head after infrastructure integration, separate from deployed V2 SHA |
+| Repository variable | BP_NETLIFY_V1_GUARD_SHA | same reviewed main SHA after owner reconfirms root config, effective production build overrides, and no conflicting queue |
+| Repository variable | BP_NETLIFY_SITE_ID | independently verified existing Netlify V1 project UUID |
+| Repository variable | BP_NETLIFY_V1_DEPLOYMENT | currently verified published V1 deploy ID |
+| Repository variable | BP_NETLIFY_V1_SHA | current verified V1 published source SHA |
+
+The live scheduler checks the Vercel production domain, expected project, READY deployment ID and source metadata, confirms main application unchanged since deployed source, validates exact root Netlify context rules in main and planned promotion tree, and checks Netlify's live published V1 deployment identity, linked repository/main branch and complete production deploy queue via GET API. The SHA-bound owner attestation covers dashboard config path/base and effective overrides which cannot be established from the API metadata alone. Any missing metadata, credentials, changed ref, unexpected queue state or failed gate stops the merge. No API write to Netlify is present. A pending, manual or out-of-band change still requires reconciliation; the guard cannot guarantee protection against a concurrent dashboard change or direct upload.
+
+The script constructs a two-parent merge using the existing tree-equivalent promotion planner. It requires the first parent to equal the reviewed main SHA and second parent to equal approved v3. It publishes main and lightweight tag byteprowler-v3-launch-2027 in a single atomic Git push with exact leases. Although Git's lease option is named force-with-lease, the verified parent makes the main update fast-forward and the tag lease requires absence. Never delete or move the marker. Repeated or concurrent attempts cannot publish the same release twice; failed or ambiguous responses require inspecting both refs and actual provider state before any retry. This is a one-time merge claim, not a guarantee of exactly-once provider deployment.
+
+The existing main CI runs on the push generated by the dedicated release credential. Deploy to Vercel validates registered upstream identity, exact current main, first execution, launch tag, approved V3 parent, reviewed main parent, and tree preservation. It builds with production settings, stages the artifact without domain assignment, validates identity and four routes, rechecks the V2 alias and promotes only after those gates. It verifies the public alias and routes after promotion. Do not rerun ambiguous operations blindly. Cloudflare and other new targets remain disabled. No scheduled or actual deployment has been executed, and hosted credential/branch-rule compatibility, staging, rollback and post-release operations still require separate approval.
+
+References: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule ; https://docs.github.com/en/actions/concepts/security/github_token ; https://open-api.netlify.com/ ; https://vercel.com/changelog/node-js-26-lts-is-now-generally-available-on-vercel .
+### Cloudflare compatibility block
+
+There is no tracked Wrangler configuration, existing Cloudflare project identity, or Pages-compatible build output for v3 or v2. Neither .next nor .next/standalone is a static Pages artifact. A static export would lose existing API functionality. Do not upload either directory to Pages or invent a project name. A full-stack Workers build, or a verified compatible Pages artifact that preserves the required functionality, must be approved and tested separately before V3 development hosting or a V2 handoff can be enabled. The Vercel job only reports the blocked handoff after successful live V3 verification. All Cloudflare targets remain disabled.
+
+For a future approved Cloudflare integration, confirm the actual project, provider runtime and account, install and pin the verified adapter/build tooling for that target, and test the resulting artifact and server/API routes on an isolated environment. Scope CLOUDFLARE_API_TOKEN to the required account and deployment permission and use CLOUDFLARE_ACCOUNT_ID for that account. Do not create credentials for this checkpoint. Before any future V2 upload to the shared Cloudflare live target, read back the pinned V3 deployment on the public Vercel alias and verify health, then claim the handoff durably and pin the exact remote v2 SHA. Reconcile any lost response before retrying. Local v2 was one commit behind its cached remote at review.
+
+### Rehearsal without launch
+
+Run node --test scripts/release/*.node-test.mjs and node scripts/release/cli.mjs validate. For a local read-only promotion rehearsal, run node scripts/release/cli.mjs launch-plan APPROVED_V3_SHA EXPECTED_MAIN_SHA using exact reviewed refs. This computes the candidate tree and parents without changing a branch or calling either provider. Once the instructions are on main, Release control → launch-plan gives the same no-provider rehearsal. Keep authority paused and use CI on the infrastructure draft to validate the code. The Cloudflare compatibility check is still a prerequisite to any hosted V3 development deployment.
+
+[Cloudflare Pages Next.js support](https://developers.cloudflare.com/pages/framework-guides/nextjs/) · [GitHub workflow discovery](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows) · [Vercel staged production deployments](https://vercel.com/docs/cli/deploy)
+
+
+### V1 protection on Netlify main
+
+The owner confirmed that Netlify still tracks main for Production, Deploy Previews are disabled, and failed V2 builds left V1 published. The currently published deploy is 6a99ff41fcc1510008f4d737, from c63d205c13f2bae097a42503cdf1511b3388e6f1, which matches v1. A successful new main build could replace it. Before this patch, the merged main tree had no repository-side production ignore rule. Netlify normally evaluates the incoming production commit and can skip it based on change detection or build and publish it. Previous failure gives no protection.
+
+The root netlify.toml makes an ordinary linked Git production build skip, and explicitly fails the production build command if the ignore check is bypassed and Netlify still uses the file. It applies only to the production context and only when the incoming commit contains it. The existing v1 tree has no such file. Once the safeguard is on main, V3 promotion and Git rollback preserve it from the current main tree. A Vercel hosting-only rollback leaves the Git tree unchanged. It has no secret scan settings. Verify the Netlify project resolves the repository-root config and no more specific overrides apply before landing. Build hooks bypass Netlify's ignore check. An already queued pre-change build, direct/API/CLI upload, manual publication of a different deploy, or a build from a tree without this file can bypass the protection. Do not use a production deploy to test the safeguard.
+
+Owner-reconfirmed Vercel production checkpoint for byteprowler.vercel.app:
+
+| GitHub repository secret | Verified value |
+| --- | --- |
+| BP_PRODUCTION_BASELINE_SHA | 1eac563eb5121e7807a984c473af5f27c1737b82 |
+| BP_PRODUCTION_BASELINE_DEPLOYMENT | dpl_DQzYEPSudWJmvmRytmUsaPhK8vp6 |
+
+Confirm the stored pair and explicit paused authority through the owner and recheck the alias before launch. GitHub reports the three secret names only. This review did not write values.
+
+### Local Vercel build and route rehearsal
+
+Use an isolated clean checkout of the approved V3 SHA with frozen dependencies installed and the reviewed Vercel CLI on PATH. For the current Node 26.x project, the locally verified toolchain is Vercel CLI 65.8.0 with Node 26.15.1; CLI 51.4.0 rejects Node 26.x. Use the verified existing byteprowler Vercel project (prj_fZjnSUQemzADvjna7oG44zEJR6wn) with a pre-existing matching local link. Preview and Production share the project ID. The script refreshes only Preview settings using vercel pull --environment=preview --non-interactive and builds locally using vercel build --environment=preview --non-interactive. Use synthetic or isolated Preview integrations. The rehearsal does not link projects, pull Production settings, call a deployment API, or upload artifacts.
+
+From this infrastructure worktree in PowerShell 7.4 or later, run:
+
+```powershell
+pwsh -NoProfile -File scripts/release/rehearse-vercel.ps1 -CandidatePath <isolated-checkout-path> -CandidateSha <approved-full-v3-sha> -ProjectId prj_fZjnSUQemzADvjna7oG44zEJR6wn -Target preview
+```
+
+Substitute the bracketed arguments. Confirm the existing project ID in the dashboard and compare it with the local project link before running. The script rejects non-Preview targets and project/environment overrides, verifies the clean candidate root and SHA, checks the link before and after pulling Preview settings, runs the local Preview build, then checks the generated Next.js standalone server on loopback and stops it. It checks the homepage, project archive, privacy page and exact Search Console response. This exercises the local Preview build and application routes. Use only isolated or synthetic Preview integration settings and a trusted candidate build script. The pulled settings are cached locally and must never be committed. Hosted packaging, environment parity and domain assignment still require separate verification.
+
+[Netlify ignore behavior](https://docs.netlify.com/build/configure-builds/ignore-builds/) · [Vercel local build](https://vercel.com/docs/cli/build) · [Next.js standalone output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output)
+
+## Engineering continuity
+
+Begin with [AGENTS.md](AGENTS.md) and [current handoff](docs/STATUS.md). See [product architecture](docs/PRODUCT.md), [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md), [verification](docs/VERIFICATION.md), [learning](docs/LEARNING.md) and the [milestone archive](docs/milestones/README.md). This runbook remains the authority for operational procedures. Keep all records in the approved infrastructure-owned directories and update the current status after every development session.
