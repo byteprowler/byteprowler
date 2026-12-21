@@ -4,6 +4,7 @@
   --accent: #b6d995;
   --label: "Cascadia Mono", "Courier New", monospace;
   --gutter: clamp(1rem, 5.5vw, 6rem);
+  min-height: 100vh;
   min-height: 100svh;
   background: var(--paper);
   color: var(--ink);
@@ -45,6 +46,7 @@
 .roomHeader p:last-child { line-height: 1.45; max-width: 32ch; }
 .loading { min-height: 48vh; display: grid; place-items: center; }
 .dragSurface { display: block; width: 100%; touch-action: none; }
+.dragSurface[data-ready="false"] { touch-action: auto; pointer-events: none; }
 .artefact { background: radial-gradient(ellipse at 55% 48%, #35405b, #172036 70%); border-block: 1px solid #65728d; }
 .artefact svg { height: clamp(245px, 58vh, 570px); cursor: grab; }
 .artefact svg:active, .case canvas:active { cursor: grabbing; }

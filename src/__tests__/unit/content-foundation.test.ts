@@ -12,7 +12,7 @@ describe("published content foundation", () => {
   it("preserves the route, archive and exhibition baselines", () => {
     const { content } = loadPublishedContent();
     expect(content.projects.map(p => p.slug)).toEqual([
-      "prowlerpos", "email-template", "ignis", "prowlx", "byteprowler-portfolio", "giveroll",
+      "prowlerpos", "email-template", "ignis", "prowlx", "the-maybe-files", "byteprowler-portfolio", "giveroll",
       "quickgas-admin-portal", "A-slime-s-guide-to-Elysium", "mentorled-landing", "mentorled-admin",
       "mentorled-multi-step-form", "mentorled-product-showcase", "de-clothing", "jlpowertools",
     ]);

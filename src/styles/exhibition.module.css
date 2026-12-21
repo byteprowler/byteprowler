@@ -4,14 +4,18 @@
   --night: #131a36;
   --acid: #edff84;
   --cobalt: #203fc5;
-  --line: color-mix(in srgb, currentColor 28%, transparent);
+  --line: rgba(242, 238, 227, 0.28);
   --mono: "Cascadia Mono", "Courier New", monospace;
   --margin: clamp(1rem, 4vw, 4.5rem);
   --settle: var(--bp-settle);
   color: var(--ink);
   background: var(--stock);
+  min-height: 100vh;
   min-height: 100svh;
   font-family: Arial, sans-serif;
+}
+@supports (color: color-mix(in srgb, black 50%, transparent)) {
+  .exhibition { --line: color-mix(in srgb, currentColor 28%, transparent); }
 }
 .exhibition :is(a, button):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .exhibition :is(h1,h2,h3) { font-weight: 900; line-height: .92; letter-spacing: -.07em; overflow-wrap: anywhere; }
@@ -78,6 +82,7 @@
   display: grid;
   grid-template-rows: auto auto 1fr auto;
   min-height: clamp(380px, 43vw, 640px);
+  overflow: hidden;
   overflow: clip;
   padding: clamp(.85rem, 2vw, 1.6rem);
   color: var(--stock);
@@ -95,7 +100,7 @@
 .empty { padding-block: 3rem; }
 
 .mediaFigure { margin: 0; min-width: 0; }
-.mediaFrame { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: clip; background: #1e284d; }
+.mediaFrame { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; overflow: clip; background: #1e284d; }
 .mediaFrame .still { object-fit: cover; object-position: center; scale: 1.5; }
 .mediaFrame .still[data-fit] { scale: none; }
 .mediaFrame video {

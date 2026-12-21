@@ -12,7 +12,13 @@
     "start": "next start -p 3000 -H 127.0.0.1",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium firefox webkit",
+    "test:e2e:responsive": "playwright test e2e/compatibility.spec.ts --grep Responsive",
+    "test:e2e:interaction": "playwright test e2e/compatibility.spec.ts --grep Navigation",
+    "test:e2e:enhancement": "playwright test e2e/compatibility.spec.ts --grep \"WebGL|Type Gravity|server-rendered\"",
+    "audit:css": "node scripts/audit-compiled-css.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.114.0",
@@ -33,6 +39,7 @@
     "three": "0.184.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",

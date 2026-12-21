@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 import { Button } from "./Controls";
 import styles from "@/styles/controls.module.css";
 
@@ -45,8 +45,17 @@ export function Modal({ open, onClose, title, labelledBy, describedBy, children,
   </dialog> : null;
 }
 
+const subscribePopoverSupport = () => () => {};
+const supportsPopover = () => typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
+const serverPopoverSupport = () => false;
+
 export function Popover({ label, children }: { label: string; children: ReactNode }) {
   const id = useId();
+  const nativePopover = useSyncExternalStore(subscribePopoverSupport, supportsPopover, serverPopoverSupport);
+  if (!nativePopover) return <details className={styles.popoverHost}>
+    <summary className={styles.button} data-variant="secondary">{label}</summary>
+    <div className={styles.popover} role="group" aria-label={label}>{children}</div>
+  </details>;
   return <div className={styles.popoverHost}>
     <Button popoverTarget={id}>{label}</Button>
     <div id={id} popover="auto" className={styles.popover} role="group" aria-label={label}>

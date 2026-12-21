@@ -8,6 +8,7 @@
   inset-inline-start: var(--notice-left);
   inset-block-end: max(var(--notice-edge), env(safe-area-inset-bottom, 0px));
   inline-size: min(25rem, calc(100% - var(--notice-left) - var(--notice-right)));
+  max-block-size: min(17rem, 64vh);
   max-block-size: min(17rem, 64dvh);
   overflow: auto;
   overscroll-behavior: contain;

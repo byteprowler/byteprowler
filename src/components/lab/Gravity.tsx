@@ -15,7 +15,7 @@ export default function Gravity() {
   useEffect(() => {
     const target = canvas.current;
     const context = target?.getContext("2d");
-    if (!target || !context) return;
+    if (!target || !context || typeof IntersectionObserver === "undefined" || typeof ResizeObserver === "undefined") return;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     let letters: Letter[] = [];
     let width = 1, height = 1, size = 32, radius = 16, frame = 0, last = 0;
@@ -199,7 +199,7 @@ export default function Gravity() {
   return <div className={styles.experiment}>
     <div className={styles.case}>
       {!ready && <strong>BYTEPROWLER</strong>}
-      <canvas ref={canvas} role="img" aria-label="Movable BYTEPROWLER letters in a typesetting tray" className={styles.dragSurface}>BYTEPROWLER</canvas>
+      <canvas ref={canvas} role="img" aria-label="Movable BYTEPROWLER letters in a typesetting tray" className={styles.dragSurface} data-ready={ready}>BYTEPROWLER</canvas>
     </div>
     <div className={styles.controls}>
       <button disabled={!ready || paused} onClick={() => physics.current?.launch(-1)}>Throw left</button>

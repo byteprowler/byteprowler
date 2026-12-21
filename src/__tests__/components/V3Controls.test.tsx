@@ -1,3 +1,4 @@
+import { Popover } from "@/components/v3/Overlays";
 import { Combobox, Select } from "@/components/v3/Selection";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -103,4 +104,22 @@ describe("V3 control contracts", () => {
     fireEvent.click(summary);
     expect(summary.closest("details")).toHaveAttribute("open");
   });
+});
+
+it("uses native disclosure semantics when the Popover API is unavailable", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "showPopover");
+  Object.defineProperty(HTMLElement.prototype, "showPopover", { configurable: true, value: undefined });
+  try {
+    render(<Popover label="Sample actions"><button>Sample action</button></Popover>);
+    const trigger = screen.getByText("Sample actions");
+    const details = trigger.closest("details");
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute("open");
+    fireEvent.click(trigger);
+    expect(details).toHaveAttribute("open");
+    expect(screen.getByRole("button", { name: "Sample action" })).toBeVisible();
+  } finally {
+    if (descriptor) Object.defineProperty(HTMLElement.prototype, "showPopover", descriptor);
+    else Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
+  }
 });

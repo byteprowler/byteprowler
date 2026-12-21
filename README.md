@@ -389,3 +389,9 @@ Thanks for stopping by ⚡
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:FF007F,100:8A2BE2&height=120&section=footer" />
 
 </div>
+
+## Project engineering and continuity
+
+For development handoff start with [AGENTS.md](AGENTS.md) and [current status](docs/STATUS.md). The [product architecture](docs/PRODUCT.md), [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md), [verification](docs/VERIFICATION.md), [engineering learning](docs/LEARNING.md) and [milestone archive](docs/milestones/README.md) are the canonical continuity index. The detailed creative history remains in [DESIGN.md](DESIGN.md), browser policy in [COMPATIBILITY.md](COMPATIBILITY.md), and release checks in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+
+Run local development with the frozen pnpm lockfile and pnpm dev. See verification and environment setup for test and configuration contracts. Production release engineering is a separately approved workstream.

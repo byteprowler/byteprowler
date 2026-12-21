@@ -46,6 +46,8 @@ Use a dedicated test project or another explicitly approved destination and a fr
 
 ## Device and assistive technology gates
 
+Compatibility regression commands, the declared browser baseline, and the physical-device checklist live in `COMPATIBILITY.md`. Physical iPhone 7 (iOS 15.x) compatibility is **UNVERIFIED** until that device is tested. Playwright WebKit is not evidence for Safari 15 or Safari 16.4. The scheduled deployment configuration and `infra/release-engineering` stay isolated from compatibility work until the owner reviews them. Do not change the scheduled deployment date from this checklist.
+
 - On actual narrow iPhone and Android devices and a desktop, cover portrait, landscape, notches and browser toolbar changes. Check the Press tap and drag alternatives, Index, archive filters, Atlas dropdown position, Lab touch controls, Contact validation, layout isolation and reduced motion. Check a real Safari instance separately from Playwright WebKit.
 - In NVDA with Firefox or Chromium and VoiceOver with Safari, follow headings and landmarks, open and escape INDEX, read the privacy notice and preference descriptions, verify focus return from dialogs, and test active options in the Atlas dropdown and combobox. Complete Contact with invalid then synthetic valid input, check status announcements and try Resume Protocol. Check 200% zoom, accessible contrast and visible focus under each chapter palette. Use WCAG 2.2 AA as the target. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 - Re-run Lighthouse on the protected production-like preview with repeatable throttling. Gather field Core Web Vitals only after sufficient real traffic and under the approved privacy setup.

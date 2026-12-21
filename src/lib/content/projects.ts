@@ -266,7 +266,7 @@ export const projects: Project[] = [
 
     "Architected a modular canonical narrative system encompassing entities, historical events, evidence, relationships, discovery definitions, and visibility-aware data projections.",
 
-      "Implemented an extensible, visibility-aware Subject Index featuring canonical subject records, multi-classification search, URL-synchronized filtering, responsive dossier previews, and interconnected narrative relationships.",
+    "Implemented an extensible, visibility-aware Subject Index featuring canonical subject records, multi-classification search, URL-synchronized filtering, responsive dossier previews, and interconnected narrative relationships.",
 
     "Established a bespoke Bureau design system featuring reusable interface components, institutional classification stamps, custom reticles, archival typography, and atmospheric visual treatments.",
 
