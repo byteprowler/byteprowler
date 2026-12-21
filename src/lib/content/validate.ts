@@ -62,7 +62,7 @@ const mediaLayer = optional(shape({
 const project = shape({
   id: text, slug: (v, p) => { if (typeof v !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(v)) fail(p, "invalid route slug"); },
   title: text, description: text, longDescription: text, stack: strings, technologyIds: strings,
-  type: text, role: text, year: text, status: oneOf("COMPLETE", "PROTOTYPE", "ACTIVE_DEV"),
+  type: text, role: text, year: text, status: oneOf("COMPLETE", "PROTOTYPE", "ACTIVE_DEV", "IN_DEVELOPMENT", "ARCHIVED", "PAUSED_PROTOTYPE" ),
   image: optional(image), coverImage: optional(image), galleryMedia: optional(list(image)), ogImage: optional(imagePath),
   githubUrl: optional(url), liveUrl: optional(url), repoVisibility: optional(oneOf("public", "private", "unavailable")),
   category: optional(oneOf("featured", "client", "freelance", "learning", "fun", "lab", "fork")),

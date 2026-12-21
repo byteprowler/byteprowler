@@ -7,7 +7,7 @@ export interface ProjectVersion {
   status: string;
 }
 
-export type ProjectStatus = "COMPLETE" | "PROTOTYPE" | "ACTIVE_DEV";
+export type ProjectStatus = "COMPLETE" | "PROTOTYPE" | "ACTIVE_DEV" | "IN_DEVELOPMENT" | "ARCHIVED" | "PAUSED_PROTOTYPE";
 export type RepoVisibility = "public" | "private" | "unavailable";
 export type ProjectCategory = "featured" | "client" | "freelance" | "learning" | "fun" | "lab" | "fork";
 
@@ -216,6 +216,67 @@ export const projects: Project[] = [
       "Integrated kinetic typography, a fine-pointer context-aware custom cursor, reduced-motion support, and dev-only inspection gating for a clean customer-facing experience.",
     ],
   },
+  {
+  slug: "the-maybe-files",
+  title: "THE MAYBE FILES",
+  description:
+    "An immersive fictional conspiracy investigation experience featuring cinematic scroll choreography, interconnected narrative systems, interactive evidence, and a classified subject registry.",
+  longDescription:
+    "The Maybe Files (TMF) is an experimental narrative-driven web experience presented through the fictional institutional identity of T-BUE — The Bureau of Unverified Events. Blending occult intelligence archives, analog horror, conspiracy parody, and investigative gameplay, the experience invites visitors to examine classified dossiers, inspect evidence, solve puzzles, and explore interconnected fictional records. Built around a modular canonical narrative architecture, TMF features a cinematic GSAP-driven homepage, an interactive eight-case archive, a playable investigation, and a searchable subject registry with individual dossiers and visibility-aware narrative relationships. Its bespoke Bureau design system combines archival typography, tarnished-gold accents, atmospheric textures, custom interface controls, and restrained cinematic motion. A centralized interaction governance system coordinates scroll isolation, overlay ownership, focus management, and responsive navigation across desktop, tablet, and mobile experiences.",
+  stack: [
+    "React",
+    "Vite",
+    "TypeScript",
+    "React Router",
+    "GSAP",
+    "ScrollTrigger",
+    "Motion",
+    "Lenis",
+    "CSS",
+    "SVG",
+    "Lucide",
+    "GitHub",
+    "Git",
+  ],
+  type: "Immersive Narrative & Investigative Web Experience",
+  status: "IN_DEVELOPMENT",
+  role: "Creative Frontend Developer & Narrative Systems Architect",
+  year: "2026",
+  category: "lab",
+  isFeatured: true,
+  showOnHome: true,
+  repoVisibility: "public",
+  previewVideo: {
+    sources: [
+      {
+        src: "/projects/the-maybe-files/preview.webm",
+        type: "video/webm",
+      },
+    ],
+    loop: true,
+  },
+    githubUrl: "https://github.com/byteprowler/tmf",
+    liveUrl: "https://the-mf.vercel.app",
+    highlights: [
+    "Designed an immersive fictional intelligence archive combining occult institutional aesthetics, analog horror, conspiracy parody, and interactive investigative storytelling.",
+
+    "Engineered cinematic GSAP and ScrollTrigger choreography with Lenis smooth scrolling, animated archival transitions, and configurable motion preferences.",
+
+    "Developed a playable investigation featuring interactive evidence examination, puzzle-solving mechanics, classified dossiers, and interconnected narrative references.",
+
+    "Architected a modular canonical narrative system encompassing entities, historical events, evidence, relationships, discovery definitions, and visibility-aware data projections.",
+
+      "Implemented an extensible, visibility-aware Subject Index featuring canonical subject records, multi-classification search, URL-synchronized filtering, responsive dossier previews, and interconnected narrative relationships.",
+
+    "Established a bespoke Bureau design system featuring reusable interface components, institutional classification stamps, custom reticles, archival typography, and atmospheric visual treatments.",
+
+    "Built a centralized interaction governance system coordinating ownership-based scroll locking, overlay isolation, focus restoration, background inertness, and cross-viewport navigation.",
+
+    "Created an authoring-only Narrative Incubation Registry with structured canon promotion workflows, epistemic classifications, historical-fictional boundaries, and production leak-prevention validation.",
+
+    "Implemented responsive layouts, keyboard-accessible interactions, reduced-motion support, and automated browser regression testing across 13 viewport widths.",
+  ],
+},
   {
     slug: "byteprowler-portfolio",
     coverImage: { src: "/png/byteprowler.png", alt: "An earlier ByteProwler portfolio shown on laptop and phone screens." },
