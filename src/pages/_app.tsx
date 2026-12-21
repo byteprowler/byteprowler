@@ -48,7 +48,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
     if (typeof window === "undefined") return;
 
     const syncTimer = window.setTimeout(() => {
-      if (!isHomePage) {
+      if (!isHomePage || !window.CSS?.supports("color", "color-mix(in srgb, red, blue)")) {
         setIsBootComplete(true);
         return;
       }

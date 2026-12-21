@@ -46,7 +46,7 @@ export default function GlitchBrandTitle() {
   return (
     <motion.h1
       aria-label="Byteprowler"
-      initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95 }}
+      initial={shouldReduceMotion ? false : { opacity: 1, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: shouldReduceMotion ? 0.01 : 0.6, ease: "easeOut" }}
       onMouseEnter={triggerGlitch}

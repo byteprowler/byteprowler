@@ -36,7 +36,7 @@ export default function Certifications() {
                     {certifications.map((cert) => (
                         <motion.div
                             key={cert.id}
-                            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                            initial={shouldReduceMotion ? false : { opacity: 1, y: 10 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: "-40px" }}
                             transition={{ duration: shouldReduceMotion ? 0.01 : 0.4 }}

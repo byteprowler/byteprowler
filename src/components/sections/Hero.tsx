@@ -10,7 +10,7 @@ import GlitchBrandTitle from "../ui/GlitchBrandTitle";
 
 
 export default function Hero() {
-  const [typedTagline, setTypedTagline] = useState("");
+  const [typedTagline, setTypedTagline] = useState(profile.tagline);
   const [isResumeProtocolOpen, setIsResumeProtocolOpen] = useState(false);
 
   const taglineText = profile.tagline;
@@ -25,7 +25,7 @@ export default function Hero() {
 
   // Typing effect for the tagline
   useEffect(() => {
-    if (isBooted) {
+    if (isBooted && window.CSS?.supports("color", "color-mix(in srgb, red, blue)") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       let index = 0;
       const interval = setInterval(() => {
         if (index <= taglineText.length) {
@@ -81,8 +81,8 @@ export default function Hero() {
 
               {/* Built by Real Name label */}
               <motion.div
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: isBooted ? 1 : 0, y: isBooted ? 0 : 5 }}
+                initial={{ opacity: 1, y: 5 }}
+                animate={{ opacity: 1, y: isBooted ? 0 : 5 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
                 className="font-mono text-xs sm:text-sm text-gray-300 mt-1 uppercase tracking-widest flex items-center gap-2 select-none"
               >
@@ -105,8 +105,8 @@ export default function Hero() {
 
           {/* Developer Tagline / Short Introduction */}
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: isBooted ? 1 : 0, y: isBooted ? 0 : 15 }}
+            initial={{ opacity: 1, y: 15 }}
+            animate={{ opacity: 1, y: isBooted ? 0 : 15 }}
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-base sm:text-lg text-gray-300 max-w-xl font-sans leading-relaxed border-l-2 border-neon-purple/40 pl-4 py-1"
           >
@@ -118,8 +118,8 @@ export default function Hero() {
 
           {/* Terminal Identity Status Card */}
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: isBooted ? 1 : 0, y: isBooted ? 0 : 15 }}
+            initial={{ opacity: 1, y: 15 }}
+            animate={{ opacity: 1, y: isBooted ? 0 : 15 }}
             transition={{ duration: 0.5, delay: 0.3 }}
             className="max-w-xl border border-neon-blue/20 bg-black/60 p-4 rounded-sm font-mono text-xs flex flex-col gap-2.5 relative hover:border-neon-blue/45 transition-colors duration-300 shadow-glow-blue/5"
           >
@@ -162,8 +162,8 @@ export default function Hero() {
 
           {/* Action CTAs mapped directly from requirements */}
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: isBooted ? 1 : 0, y: isBooted ? 0 : 15 }}
+            initial={{ opacity: 1, y: 15 }}
+            animate={{ opacity: 1, y: isBooted ? 0 : 15 }}
             transition={{ duration: 0.5, delay: 0.4 }}
             className="flex flex-wrap gap-4 items-center mt-2 z-10"
           >
