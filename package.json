@@ -1,6 +1,6 @@
 {
   "name": "ByteProwler",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "author": {
     "name": "Joshua Ogo",
@@ -14,6 +14,12 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
+  "browserslist": [
+    "chrome 111",
+    "edge 111",
+    "firefox 111",
+    "safari 16.4"
+  ],
   "dependencies": {
     "@supabase/supabase-js": "^2.114.0",
     "@tanstack/react-query": "^5.102.8",

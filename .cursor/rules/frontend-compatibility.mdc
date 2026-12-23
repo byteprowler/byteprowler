@@ -1,0 +1,16 @@
+---
+description: Cross-browser, responsive, and defensive engineering requirements for frontend work
+globs: src/**/*
+alwaysApply: false
+---
+
+# Frontend Compatibility and Defensive Engineering
+
+- The supported browser/version baseline is documented in `BROWSER-SUPPORT.md` and targeted in `package.json` Browserslist. Keep both aligned when changing the baseline; do not claim compatibility based only on Chromium.
+- Build a functional baseline first. Use feature detection, progressive enhancement, and CSS/JavaScript fallbacks; unsupported animation, WebGL, or other enhancements must not block content, navigation, or essential interactions.
+- Preserve accessibility, keyboard and touch interactions, user zoom, and reduced-motion preferences. Treat overlays, scrolling, forms, and focus behavior defensively across mobile browsers.
+- Keep CSS and JavaScript breakpoints aligned. Use intrinsic sizing and defensive Grid/Flexbox constraints (including `min-width: 0` where needed) to prevent clipped content, destructive wrapping, horizontal overflow, or compressed layouts.
+- Validate the actual production build and its emitted assets against the support baseline when compatibility-relevant code or build configuration changes. Check that transpilation, minification, optimization, and caching preserve required fallbacks.
+- Test representative narrow-mobile, mobile, tablet, desktop, and short-landscape layouts and essential interactions in Chromium, WebKit, and Firefox where available. Use real devices when available; do not equate emulation with physical-device testing.
+- Report browser engines/versions and viewports actually tested, limitations, unsupported features, fallbacks, and outstanding physical-device checks. Never imply unperformed coverage.
+- Add focused regression tests for confirmed compatibility defects, and verify deployment routing and cache behavior when they affect production parity.
