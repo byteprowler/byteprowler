@@ -1,3 +1,4 @@
+import EditorialWords from "@/components/v3/EditorialWords";
 import { Button, Feedback } from "@/components/v3/Controls";
 import PortfolioIndex from "@/components/layout/PortfolioIndex";
 import Link from "next/link";
@@ -84,7 +85,7 @@ export default function ProjectArchivePage({ projects }: ArchiveProps) {
         </header>
         <div className={styles.container}>
           <header className={styles.archiveTitle}>
-            <h1>Project archive</h1>
+            <h1 id="archive-title" data-editorial="parts"><EditorialWords>Project archive</EditorialWords></h1>
             <span>{filtered.length} / {projects.length} projects</span>
           </header>
           <div className={styles.filters} role="group" aria-label="Project archive filters">

@@ -2,8 +2,20 @@ import { useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "
 import { Button } from "./Controls";
 import styles from "@/styles/controls.module.css";
 
-export function Accordion({ title, children, ...props }: Omit<ComponentPropsWithoutRef<"details">, "title"> & { title: ReactNode }) {
-  return <details {...props} className={`${styles.disclosure} ${props.className ?? ""}`}><summary>{title}</summary>{children}</details>;
+type DisclosureProps = Omit<ComponentPropsWithoutRef<"details">, "title"> & { title: ReactNode };
+
+// The browser owns open, keyboard activation and exclusive name groups.
+export function NativeDisclosure({ title, children, className, summaryProps, ...props }: DisclosureProps & {
+  summaryProps?: ComponentPropsWithoutRef<"summary"> & { "data-variant"?: string };
+}) {
+  return <details {...props} className={`${styles.fold} ${className ?? ""}`}>
+    <summary {...summaryProps}>{title}</summary>
+    <div className={styles.foldBody}>{children}</div>
+  </details>;
+}
+
+export function Accordion({ className, ...props }: DisclosureProps) {
+  return <NativeDisclosure {...props} className={`${styles.disclosure} ${className ?? ""}`} />;
 }
 
 export function Tabs({ label, entries }: { label: string; entries: readonly { label: string; content: ReactNode }[] }) {

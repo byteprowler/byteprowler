@@ -36,8 +36,10 @@ export interface ProjectMediaFit {
   video?: ProjectMediaLayer;
   /** Frame width divided by height. */
   aspectRatio?: number;
-  /** Hex color for exposed frame space. */
+  /** Solid color or CSS gradient behind the poster. */
   background?: string;
+  /** Matte for a recording with a different aspect ratio from its poster. */
+  videoBackground?: string;
 }
 
 export interface Project {
@@ -88,10 +90,9 @@ export const projects: Project[] = [
     slug: "prowlerpos",
     title: "ProwlerPOS",
     mediaFit: {
-      poster: {
-        fit: "contain"
-      },
-      background: "#101523"
+      aspectRatio: 1600 / 1200,
+      poster: { fit: "contain" },
+      background: "radial-gradient(ellipse at top left, #5b4bff, #1b1240 65%)",
     },
     coverImage: {
       src: "/projects/prowlerpos/preview.webp",
@@ -122,10 +123,9 @@ export const projects: Project[] = [
     slug: "email-template",
     title: "Email Template",
     mediaFit: {
-      poster: {
-        fit: "contain",
-      },
-      background: "linear-gradient(135deg, #2d3032 0%, #1b1d1e 100%)"
+      aspectRatio: 1600 / 1200,
+      poster: { fit: "contain" },
+      background: "radial-gradient(ellipse at bottom left, #2d3032 0%, #1b1d1e 55%, #404244 85%)",
     },
     coverImage: {
       src: "/projects/email-template/preview.webp",
@@ -154,7 +154,12 @@ export const projects: Project[] = [
   },
   {
     slug: "ignis",
-    mediaFit: { poster: { fit: "contain" }, background: "#101523" },
+    mediaFit: {
+      aspectRatio: 1600 / 1200,
+      poster: { fit: "contain" },
+      background: "linear-gradient(135deg, #f6373d, #ee0878 65%)",
+      videoBackground: "#090b0c",
+    },
     title: "IGNIS",
     coverImage: {
       src: "/projects/ignis/poster.webp",
@@ -193,6 +198,14 @@ export const projects: Project[] = [
   {
     slug: "prowlx",
     title: "ProwlX",
+    mediaFit: {
+      aspectRatio: 1600 / 1200,
+      background: "linear-gradient(155deg, #302c62, #22223e 65%)",
+    },
+    coverImage: {
+      src: "/projects/prowlx/poster.webp",
+      alt: "ProwlX exchange homepage on a laptop and phone, with floating cryptocurrency coins.",
+    },
     description:
       "An interactive 3D WebGL cryptocurrency and digital gift card exchange interface combining spatial asset exploration, live market charts, and personal WhatsApp trade confirmation.",
     longDescription:

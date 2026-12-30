@@ -1,3 +1,4 @@
+import EditorialWords from "@/components/v3/EditorialWords";
 import Link from "next/link";
 import { exhibitionOrder, projectImage, statusText } from "./catalogue";
 import { getProjectBySlug } from "../../lib/content/projects";
@@ -19,12 +20,14 @@ export default function FeaturedWork() {
               <span>{statusText[project.status]}</span>
             </header>
             <div className={styles.featureCopy}>
-              <h3 id={`feature-${slug}`}>{project.title}</h3>
+              <h3 id={`feature-${slug}`} data-editorial="parts">
+                <EditorialWords>{project.title}</EditorialWords>
+              </h3>
               <p>{project.description}</p>
               <CaseLink project={project} className={styles.textLink}>Read case study <span aria-hidden="true">↗</span></CaseLink>
             </div>
             {projectImage(project)
-              ? <ProjectMedia project={project} />
+              ? <ProjectMedia project={project} editorial />
               : <ol className={styles.featureHighlights}>{project.highlights.slice(0, 3).map((highlight) => <li key={highlight}>{highlight}</li>)}</ol>}
           </article>
         );

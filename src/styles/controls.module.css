@@ -68,7 +68,18 @@
 .modal,.popover { background: var(--control-bg); color: var(--control-text); border: 1px solid var(--control-border); margin: auto; }
 .modal { width: min(42rem,calc(100% - 2rem)); max-height: min(90vh, 58rem); max-height: min(90dvh, 58rem); padding: 0; }
 .modal[open] { animation: open-edge var(--bp-route) var(--bp-settle) both; }
-.popover:popover-open { animation: open-edge var(--bp-route) var(--bp-settle) both; }
+@media (prefers-reduced-motion: no-preference) {
+  .popover[popover] {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transition: opacity 260ms ease, clip-path 300ms var(--bp-settle),
+      display 300ms allow-discrete, overlay 300ms allow-discrete;
+  }
+  .popover:popover-open { opacity: 1; clip-path: inset(0); }
+  @starting-style {
+    .popover:popover-open { opacity: 0; clip-path: inset(0 0 100% 0); }
+  }
+}
 .modal::backdrop { background: #111528ac; }
 .modal[data-variant="drawer"] { margin: 0 0 0 auto; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; }
 .modalBody,.popover { padding: clamp(1rem,3vw,1.65rem); }
@@ -79,8 +90,66 @@
 .tooltip [role="tooltip"] { display: none; color: var(--control-text); background: var(--control-surface); padding: .25rem .5rem; }
 .tooltip[data-dismissed="false"]:is(:focus-within,:hover) [role="tooltip"] { display: inline; }
 .notification { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+/* Native summaries remain operable with no scripting and no motion support. */
+.fold > summary {
+  position: relative;
+  padding-inline-end: 1.9rem;
+  list-style: none;
+  cursor: pointer;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before,
+.fold > summary::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: .35rem;
+  top: 50%;
+  width: .85rem;
+  border-top: 2px solid currentColor;
+  pointer-events: none;
+}
+.fold:not([open]) > summary::after { transform: rotate(90deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fold > summary::after { transition: transform 280ms var(--bp-settle); }
+}
+
+/* One auto-sized grid track follows the actual content, including late images.
+   Keep the native content box paintable until the closing track reaches zero. */
+@supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fold::details-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      overflow: hidden;
+      overflow: clip;
+      transition: grid-template-rows 300ms var(--bp-settle), content-visibility 300ms allow-discrete;
+    }
+    .fold[open]::details-content {
+      grid-template-rows: 1fr;
+      /* Only defer hiding on exit. Expose links to Tab at the start of entry. */
+      transition-property: grid-template-rows;
+    }
+    .foldBody {
+      min-height: 0;
+      min-width: 0;
+      opacity: 0;
+      transition: opacity 260ms ease;
+    }
+    .fold[open] > .foldBody { opacity: 1; }
+    .fold:not([open]) > .foldBody { pointer-events: none; }
+
+    /* Tabbing straight to a PDF or a button must expose the full focus ring. */
+    .fold[open]:has(> .foldBody:focus-within)::details-content {
+      transition: none;
+      overflow: visible;
+    }
+    .fold[open] > .foldBody:focus-within { transition: none; }
+  }
+}
+
 .disclosure { border-block-start: 1px solid var(--control-border); }
-.disclosure summary { min-height: var(--control-target); align-content: center; cursor: pointer; font-weight: 700; }
+.disclosure summary { display: grid; min-height: var(--control-target); align-content: center; overflow-wrap: anywhere; cursor: pointer; font-weight: 700; }
 .tabs [role="tablist"] { display: flex; flex-wrap: wrap; gap: .3rem; border-bottom: 1px solid var(--control-border); }
 .tabs [role="tabpanel"]:not([hidden]) { padding: .8rem .1rem; animation: open-edge var(--bp-response) var(--bp-settle) both; }
 .button:focus-visible,.input:focus-visible,.choice input:focus-visible,.range:focus-visible,.disclosure summary:focus-visible,.tabs [role="tabpanel"]:focus-visible {
@@ -90,7 +159,6 @@
 @media (prefers-reduced-motion: reduce) {
   .button:active:not(:disabled) { transform: none; }
   .modal[open],.feedback:not(:empty),.tabs [role="tabpanel"]:not([hidden]) { animation: none; }
-  .popover:popover-open { animation: none; }
 }
 
 /* Registration details for interactive states. */

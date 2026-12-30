@@ -1,3 +1,4 @@
+import EditorialWords from "@/components/v3/EditorialWords";
 import { ActionLink, Button as EditorialButton, Feedback, Field, Input as EditorialInput, Textarea as EditorialTextarea } from "@/components/v3/Controls";
 import React, { useRef, useState, FormEvent, ChangeEvent } from "react";
 import { capturePortfolioEvent } from "../../lib/posthog";
@@ -194,7 +195,7 @@ export default function Contact({ creative = false }: { creative?: boolean }) {
     <section data-private id="contact" data-control-palette="ink" className={correspondence.contact} aria-labelledby="identity-contact">
       <div>
         <p className={styles.eyebrow}>Contact / Resume</p>
-        <h2 id="identity-contact">Let’s talk.</h2>
+        <h2 data-editorial="parts" id="identity-contact"><EditorialWords>Let’s talk.</EditorialWords></h2>
         <svg className={correspondence.addressLines} viewBox="0 0 390 108" aria-hidden="true">
           <path d="M1 8h91c64 0 74 88 149 88h148M1 31h164c54 0 64 42 124 42h100M1 54h388" fill="none" stroke="currentColor" />
           <circle cx="388" cy="54" r="2" fill="currentColor" />

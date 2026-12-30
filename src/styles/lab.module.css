@@ -24,7 +24,7 @@
 .mast > a span { width: 36px; height: 24px; background: currentColor; mask: url("/png/logo.png") center / contain no-repeat; }
 .landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); align-items: center; padding-block: clamp(2rem, 4.5vw, 4.5rem); position: relative; }
 .landing h1, .roomHeader h1 { font-size: clamp(3.15rem, 10vw, 9rem); font-weight: 900; line-height: .86; letter-spacing: -.087em; margin: .16em 0 .26em; }
-.landing h1 span { color: #9c342a; }
+.landing h1 span[aria-hidden] { color: #9c342a; }
 .label { font: 700 .72rem/1.4 var(--label); text-transform: uppercase; letter-spacing: .1em; }
 .emblem { width: min(100%, 420px); margin-inline: auto; color: #a64b36; }
 .orbitHandle { cursor: grab; }
@@ -69,7 +69,8 @@
   .switchboard a { min-height: 70px; }
   .switchboard a + a { border-inline-start: 0; border-top: 1px solid currentColor; }
   .landing { grid-template-columns: minmax(0, 1fr) 33%; }
-  .landing h1 { font-size: clamp(3rem, 12vw, 5rem); }
+  .landing h1 { font-size: clamp(2.25rem, 12vw, 5rem); }
+  .roomHeader h1 { font-size: clamp(2.25rem, 13vw, 3.15rem); }
   .emblem { width: 135%; max-width: none; margin-left: -35%; opacity: .68; }
   .material { height: clamp(235px, 80vw, 365px); }
   .controls .specimen { margin-inline-start: 0; }

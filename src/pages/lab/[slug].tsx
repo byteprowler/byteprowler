@@ -1,3 +1,4 @@
+import EditorialWords from "@/components/v3/EditorialWords";
 import dynamic from "next/dynamic";
 import type { GetStaticPaths, GetStaticProps } from "next";
 import SEO from "@/components/seo/SEO";
@@ -17,7 +18,7 @@ export default function Room({ entry }: { entry: Experiment }) {
   return <>
     <SEO title={`${entry.name} | ByteProwler Lab`} description={entry.description} url={`/lab/${entry.slug}`} />
     <Studio entry={entry}>
-      <header className={styles.roomHeader}><p className={styles.label}>{entry.medium}</p><h1>{entry.name}</h1><p>{entry.description}</p></header>
+      <header className={styles.roomHeader}><p className={styles.label}>{entry.medium}</p><h1 id="experiment-title" data-editorial="parts"><EditorialWords>{entry.name}</EditorialWords></h1><p>{entry.description}</p></header>
       <ExperimentView key={entry.slug} />
     </Studio>
   </>;

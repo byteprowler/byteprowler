@@ -15,20 +15,25 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Custom Base Scrollbar Styling */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-::-webkit-scrollbar-track {
-  background: #050507;
-}
-::-webkit-scrollbar-thumb {
-  background: #c5ff00;
-  border-radius: 2px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #00ff66;
+/* Only the document scrollbar. Menus, dialogs and form fields keep native scrolling. */
+@media not all and (forced-colors: active) {
+  html {
+    --scroll-ink: #203fc5;
+    --scroll-paper: #ece9df;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-ink) var(--scroll-paper);
+  }
+  body { scrollbar-color: auto; }
+
+  /* Chromium gives non-auto standard properties priority over these parts. */
+  @supports selector(::-webkit-scrollbar) {
+    html { scrollbar-width: auto; scrollbar-color: auto; }
+    html::-webkit-scrollbar { width: 8px; height: 8px; }
+    html::-webkit-scrollbar-track { background: var(--scroll-paper); }
+    html::-webkit-scrollbar-thumb { background: var(--scroll-ink); border-radius: 3px; }
+    html::-webkit-scrollbar-thumb:hover { background: #183398; }
+    html::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  }
 }
 
 /* Custom Animations & CRT effects */

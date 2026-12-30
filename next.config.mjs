@@ -9,6 +9,7 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  allowedDevOrigins: ["127.0.0.1"],
   async redirects() {
     return [{ source: "/v3", destination: "/", permanent: false }];
   },

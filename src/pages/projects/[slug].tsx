@@ -1,3 +1,4 @@
+import EditorialWords from "@/components/v3/EditorialWords";
 import PortfolioIndex from "@/components/layout/PortfolioIndex";
 import type { GetStaticPaths, GetStaticProps } from "next";
 import Link from "next/link";
@@ -63,24 +64,24 @@ export default function ProjectDetail({ slug, onBack }: ProjectDetailProps) {
         <article className={styles.caseFile} data-room={exhibitionOrder.indexOf(project.slug)} data-media={hasMedia}>
           <header className={styles.caseIntro}>
             <span className={styles.caseNo}>{String(position + 1).padStart(2, "0")} / {projects.length}</span>
-            <div><p>{project.type} · {project.year}</p><h1>{project.title}</h1></div>
+            <div><p>{project.type} · {project.year}</p><h1 id="case-title" data-editorial="parts"><EditorialWords>{project.title}</EditorialWords></h1></div>
             <p className={styles.caseDeck}>{project.description}</p>
           </header>
           {hasMedia && <div className={styles.caseMedia}>
-            <ProjectMedia key={project.slug} project={project} eager sizes="(max-width: 760px) 92vw, 92vw" />
+            <ProjectMedia key={project.slug} project={project} editorial eager sizes="(max-width: 760px) 92vw, 92vw" />
           </div>}
           <div className={styles.caseBody}>
             <div className={styles.caseStory}>
-              <section aria-labelledby="overview"><h2 id="overview">Project overview</h2><p>{project.longDescription}</p></section>
-              {project.caseStudy?.objective && <section aria-labelledby="objective"><h2 id="objective">Objective</h2><p>{project.caseStudy.objective}</p></section>}
-              {(project.highlights.length > 0 || project.caseStudy?.approach) && <section aria-labelledby="development"><h2 id="development">Development approach</h2>
+              <section aria-labelledby="overview"><h2 data-editorial="label" id="overview"><span data-line=""><span data-word="">Project overview</span></span></h2><p>{project.longDescription}</p></section>
+              {project.caseStudy?.objective && <section aria-labelledby="objective"><h2 data-editorial="label" id="objective"><span data-line=""><span data-word="">Objective</span></span></h2><p>{project.caseStudy.objective}</p></section>}
+              {(project.highlights.length > 0 || project.caseStudy?.approach) && <section aria-labelledby="development"><h2 data-editorial="label" id="development"><span data-line=""><span data-word="">Development approach</span></span></h2>
                 {project.caseStudy?.approach && <p>{project.caseStudy.approach}</p>}
                 {project.highlights.length > 0 && <ol>{project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ol>}
               </section>}
-              {project.caseStudy?.challenges?.length ? <section aria-labelledby="challenges"><h2 id="challenges">Challenges and solutions</h2>
+              {project.caseStudy?.challenges?.length ? <section aria-labelledby="challenges"><h2 data-editorial="label" id="challenges"><span data-line=""><span data-word="">Challenges and solutions</span></span></h2>
                 {project.caseStudy.challenges.map(({ challenge, solution }) => <div key={challenge} className={styles.version}><h3>{challenge}</h3><p>{solution}</p></div>)}
               </section> : null}
-              {project.versions?.length ? <section aria-labelledby="versions"><h2 id="versions">Versions</h2>
+              {project.versions?.length ? <section aria-labelledby="versions"><h2 data-editorial="label" id="versions"><span data-line=""><span data-word="">Versions</span></span></h2>
                 {project.versions.map((version) => <div key={version.label} className={styles.version}>
                   <p>{version.label} · {version.status}</p><h3>{version.title}</h3><p>{version.description}</p>
                   {version.liveUrl && <a href={version.liveUrl} onClick={() => trackProjectLink("live", project, version.liveUrl!)}>Open version ↗</a>}

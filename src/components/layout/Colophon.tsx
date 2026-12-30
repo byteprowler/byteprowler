@@ -95,7 +95,7 @@ export default function Colophon() {
           event.currentTarget.style.removeProperty("--registration-x");
           event.currentTarget.style.removeProperty("--registration-y");
         }}>
-        <span className={styles.impression}>
+        <span className={styles.impression} id="footer-impression" data-editorial="print">
           <span aria-hidden="true">BYTEPROWLER</span>
           <span aria-hidden="true">BYTEPROWLER</span>
           <span>BYTEPROWLER</span>

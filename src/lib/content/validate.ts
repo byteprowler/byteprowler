@@ -9,6 +9,8 @@ function isValidCssGradient(value: string): boolean {
   );
   if (!match) return false;
 
+  // An angle can direct a linear gradient, but a radial gradient needs a shape or origin.
+  if (/^(?:repeating-)?radial-gradient\(\s*[+-]?[\d.]+(?:deg|turn|rad|grad)\b/i.test(trimmed)) return false;
   // Ensure every opening "(" has a matching close ")" and never drops below 0
   let depth = 0;
   for (const char of match[1]) {
@@ -54,6 +56,17 @@ const optionalText = optional((v, p) => { if (typeof v !== "string") fail(p, "ex
 const strings = list(text);
 const category = oneOf("ALL_SYSTEMS", "FRONTEND_CORE", "FRAMEWORKS", "STYLING_AND_MOTION", "THREE_AND_WEBGL", "BACKEND_AND_DATA",
   "SCRIPTING", "DEVELOPMENT_TOOLS", "ALL", "CORE", "STYLING", "BACKEND", "TOOLS");
+const framePaint = optional((v, p) => {
+  if (typeof v !== "string") {
+    fail(p, "expected a hex color or css gradient");
+    return;
+  }
+  const trimmed = v.trim();
+  const isHex = /^#(?:[0-9a-f]{3}){1,2}$/i.test(trimmed);
+  if (!isHex && !isValidCssGradient(trimmed)) {
+    fail(p, "expected a hex color or CSS gradient");
+  }
+});
 const mediaLayer = optional(shape({
   fit: optional(oneOf("contain", "cover")),
   position: optional(oneOf("center", "top", "right", "bottom", "left",
@@ -76,17 +89,8 @@ const project = shape({
     aspectRatio: optional((v, p) => {
       if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) fail(p, "expected a positive finite frame ratio");
     }),
-    background: optional((v, p) => {
-      if (typeof v !== "string") {
-        fail(p, "expected a hex color or css gradient");
-        return;
-      }
-      const trimmed = v.trim();
-      const isHex = /^#(?:[0-9a-f]{3}){1,2}$/i.test(trimmed)
-      if (!isHex && !isValidCssGradient(trimmed)) {
-        fail(p, "expected a hex color or CSS gradient");
-      }
-    })
+    background: framePaint,
+    videoBackground: framePaint,
   })),
   previewVideo: optional(shape({
     sources: list(shape({ src: asset("webm|mp4"), type: oneOf("video/webm", "video/mp4") })),

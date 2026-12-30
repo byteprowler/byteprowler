@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 import { Button } from "./Controls";
+import { NativeDisclosure } from "./Disclosure";
 import styles from "@/styles/controls.module.css";
 
 export function Modal({ open, onClose, title, labelledBy, describedBy, children, variant = "dialog", contentRef, className, palette, lockScroll = true }: {
@@ -52,10 +53,10 @@ const serverPopoverSupport = () => false;
 export function Popover({ label, children }: { label: string; children: ReactNode }) {
   const id = useId();
   const nativePopover = useSyncExternalStore(subscribePopoverSupport, supportsPopover, serverPopoverSupport);
-  if (!nativePopover) return <details className={styles.popoverHost}>
-    <summary className={styles.button} data-variant="secondary">{label}</summary>
+  if (!nativePopover) return <NativeDisclosure className={styles.popoverHost} title={label}
+    summaryProps={{ className: styles.button, "data-variant": "secondary" }}>
     <div className={styles.popover} role="group" aria-label={label}>{children}</div>
-  </details>;
+  </NativeDisclosure>;
   return <div className={styles.popoverHost}>
     <Button popoverTarget={id}>{label}</Button>
     <div id={id} popover="auto" className={styles.popover} role="group" aria-label={label}>

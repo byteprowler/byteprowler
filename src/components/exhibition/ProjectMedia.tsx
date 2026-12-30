@@ -7,9 +7,10 @@ import styles from "../../styles/exhibition.module.css";
 
 const playbackEvent = "byteprowler:project-play";
 
-export default function ProjectMedia({ project, shared = true, eager = false, sizes = "(max-width: 760px) 92vw, 66vw" }: {
+export default function ProjectMedia({ project, shared = true, editorial = false, eager = false, sizes = "(max-width: 760px) 92vw, 66vw" }: {
   project: Project;
   shared?: boolean;
+  editorial?: boolean;
   eager?: boolean;
   sizes?: string;
 }) {
@@ -101,11 +102,13 @@ export default function ProjectMedia({ project, shared = true, eager = false, si
 
   return (
     <figure className={styles.mediaFigure}>
-      <div ref={frame} className={styles.mediaFrame} data-playing={playing} data-shared-project={shared ? project.slug : undefined}
+      <div ref={frame} className={styles.mediaFrame}
+        id={editorial ? `plate-${project.slug}` : undefined} data-editorial={editorial ? "plate" : undefined}
+        data-playing={playing} data-shared-project={shared ? project.slug : undefined}
         style={{
           viewTransitionName: shared ? mediaName(project) : undefined,
           aspectRatio: fitting?.aspectRatio,
-          backgroundColor: fitting?.background,
+          background: fitting?.background,
         }}
         onPointerEnter={(event) => { if (event.pointerType === "mouse") start("pointer"); }}
         onPointerLeave={() => { if (pointerPlayback.current) pause(); }}>
@@ -115,7 +118,7 @@ export default function ProjectMedia({ project, shared = true, eager = false, si
         {recording?.sources.length && loaded ? (
           <video ref={video} muted playsInline preload="none" loop={recording.loop}
             aria-label={`${project.title} screen recording`}
-            style={{ objectFit: fitting?.video?.fit, objectPosition: fitting?.video?.position }}
+            style={{ background: fitting?.videoBackground, objectFit: fitting?.video?.fit, objectPosition: fitting?.video?.position }}
             onPlaying={() => { if (intent.current && visible.current) { setPlaying(true); setPending(false); } else pause(); }}
             onPause={() => setPlaying(false)}
             onEnded={pause}

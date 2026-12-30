@@ -1,6 +1,7 @@
 import { capturePortfolioEvent } from "@/lib/posthog";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import styles from "../../styles/v3.module.css";
+import SeasonalPrint from "./SeasonalPrint";
 
 const plates = [
   { name: "I", ink: "Key", color: "#f5efe3", offset: -1, drift: -.6 },
@@ -106,6 +107,7 @@ export default function RegistrationPress() {
   return (
     <figure className={styles.press} aria-label="Three-plate press">
       <div className={styles.artwork} data-aligned={aligned} data-dragging={dragging} data-reverse={reverse}>
+        <SeasonalPrint />
         <div className={styles.artLabel} aria-hidden="true"><span>FIG. 01</span><span>{reverse ? "REVERSE IMPRESSION" : "THREE-PLATE REGISTER"}</span></div>
         <svg
           aria-hidden="true"

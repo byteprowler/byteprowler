@@ -59,6 +59,7 @@ describe("published content foundation", () => {
     ["bad URL", (data: ReturnType<typeof localContent>) => { data.projects[0].liveUrl = "javascript:alert(1)"; }],
     ["bad status", (data: ReturnType<typeof localContent>) => { Object.assign(data.projects[0], { status: "DRAFT" }); }],
     ["invalid media fit", (data: ReturnType<typeof localContent>) => { data.projects[0].mediaFit = { aspectRatio: 0 }; }],
+    ["angle in a radial gradient", (data: ReturnType<typeof localContent>) => { data.projects[0].mediaFit = { background: "radial-gradient(135deg, #fff, #000)" }; }],
     ["bad asset", (data: ReturnType<typeof localContent>) => { data.profile.resumeUrl = "/../private.pdf"; }],
     ["bad version", (data: ReturnType<typeof localContent>) => { Object.assign(data, { schemaVersion: 99 }); }],
   ] as const)("rejects %s", (_, corrupt) => {

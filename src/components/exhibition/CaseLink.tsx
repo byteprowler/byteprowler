@@ -20,14 +20,9 @@ export default function CaseLink({ project, children, className, label }: {
           || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         if (!document.querySelector(`[data-shared-project="${CSS.escape(project.slug)}"]`)) return;
         event.preventDefault();
-        const root = document.documentElement;
-        root.setAttribute("data-project-transition", "");
         try {
-          const transition = document.startViewTransition(async () => { await router.push(href); });
-          void Promise.allSettled([transition.ready, transition.updateCallbackDone, transition.finished])
-            .then(() => root.removeAttribute("data-project-transition"));
+          document.startViewTransition(async () => { await router.push(href); });
         } catch {
-          root.removeAttribute("data-project-transition");
           void router.push(href);
         }
       }}>

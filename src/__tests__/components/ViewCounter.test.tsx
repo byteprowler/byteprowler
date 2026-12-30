@@ -2,42 +2,67 @@ import React from "react";
 import { render, screen, waitFor, cleanup } from "@testing-library/react";
 import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
 import ViewCounter from "../../components/ui/ViewCounter";
-import { saveConsent } from "../../lib/privacyConsent";
+import { clearLegacyAnalyticsStorage, saveConsent, visitKey } from "../../lib/privacyConsent";
 vi.mock("next/router", () => ({ useRouter: () => ({ pathname: "/" }) }));
-describe("view visit lifecycle", () => {
-  beforeEach(() => { localStorage.clear(); saveConsent({ analytics: true, sessionReplay: false }); });
+const day = "2027-01-01";
+function response(count: number | null) {
+  return { ok: true, json: async () => ({ day, count }) };
+}
+
+describe("V3 homepage counter", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    saveConsent({ analytics: true, sessionReplay: false });
+  });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-  it("reads the public count without creating a visitor token when analytics is off", async () => {
+
+  it("reads without tracking when analytics is off", async () => {
     saveConsent({ analytics: false, sessionReplay: false });
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ count: 10 }) });
+    const fetchMock = vi.fn().mockResolvedValue(response(309));
     vi.stubGlobal("fetch", fetchMock);
     render(<ViewCounter variant="print" />);
-    await screen.findByText("10 visits");
-    expect(fetchMock.mock.calls[0][1].method).toBe("GET");
-    expect(localStorage.getItem("byteprowler_anon_visitor_id")).toBeNull();
+    await screen.findByText("309 V3 homepage visits");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(visitKey)).toBeNull();
   });
-  it("records a first visit then reads on refresh without another increment", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ count: 10, counted: true }) });
+
+  it("keeps a disabled preview free of identifiers and writes", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response(null));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ViewCounter variant="print" />);
+    await screen.findByText("Homepage visits unavailable");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(visitKey)).toBeNull();
+  });
+
+  it("survives strict hydration and reads on navigation, remount or refresh", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response(1));
+    vi.stubGlobal("fetch", fetchMock);
+    const view = render(<React.StrictMode><ViewCounter variant="print" /></React.StrictMode>);
+    await screen.findByText("1 V3 homepage visit");
+    await waitFor(() => expect(localStorage.getItem(visitKey + "_counted")).toBe(day));
+    view.unmount();
+    render(<ViewCounter />);
+    await screen.findByText("000001");
+    expect(fetchMock.mock.calls.filter(([, options]) => options.method === "POST")).toHaveLength(1);
+    saveConsent({ analytics: false, sessionReplay: false });
+    clearLegacyAnalyticsStorage();
+    expect(localStorage.getItem(visitKey)).toBeNull();
+    expect(localStorage.getItem(visitKey + "_counted")).toBeNull();
+  });
+
+  it("retains the read and reuses the receipt after a failed write", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(response(10)).mockRejectedValueOnce(new Error("lost reply"))
+      .mockResolvedValueOnce(response(11)).mockResolvedValueOnce(response(11));
     vi.stubGlobal("fetch", fetchMock);
     const view = render(<ViewCounter />);
     await screen.findByText("000010");
-    expect(fetchMock.mock.calls[0][1].method).toBe("POST");
-    const token = JSON.parse(fetchMock.mock.calls[0][1].body).visitorId;
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     view.unmount();
     render(<ViewCounter />);
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    expect(fetchMock.mock.calls[1][1].method).toBe("GET");
-    expect(localStorage.getItem("byteprowler_anon_visitor_id")).toBe(token);
-  });
-  it("keeps the retry token when a request fails and shows unavailable", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: false });
-    vi.stubGlobal("fetch", fetchMock);
-    const view = render(<ViewCounter />);
-    await screen.findByText("LINK_ERR");
-    const token = JSON.parse(fetchMock.mock.calls[0][1].body).visitorId;
-    view.unmount();
-    render(<ViewCounter />);
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body).visitorId).toBe(token);
+    await screen.findByText("000011");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).token).toMatch(/^[a-f0-9]{32}$/);
+    expect(fetchMock.mock.calls[3][1].body).toBe(fetchMock.mock.calls[1][1].body);
   });
 });

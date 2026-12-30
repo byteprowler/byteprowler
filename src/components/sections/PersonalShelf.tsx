@@ -1,3 +1,4 @@
+import EditorialWords from "@/components/v3/EditorialWords";
 import { Button, Feedback } from "@/components/v3/Controls";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -75,7 +76,7 @@ export default function PersonalShelf() {
     retry: false,
   });
   return <section id="anime" className={`${styles.section} ${styles.shelf}`} aria-labelledby="shelf-title">
-    <div><p className={styles.eyebrow}>Interests</p><h2 id="shelf-title">Off the clock</h2>
+    <div><p className={styles.eyebrow}>Interests</p><h2 data-editorial="parts" id="shelf-title"><EditorialWords>Off the clock</EditorialWords></h2>
       <div role="group" aria-label="Personal shelf sources" className={styles.shelfChoices}>
         {sources.map(source => <Button key={source} aria-pressed={active === source} aria-controls="shelf-reading" onClick={() => setActive(current => current === source ? null : source)}>{source}</Button>)}
       </div>

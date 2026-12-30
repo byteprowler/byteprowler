@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 export const consentKey = "byteprowler_privacy_v1";
+export const visitKey = "byteprowler_v3_home";
 export const consentVersion = 1;
 export const consentLifetime = 180 * 24 * 60 * 60 * 1000;
 export type Permission = { analytics: boolean; sessionReplay: boolean };
@@ -51,7 +52,7 @@ export function usePrivacyConsent() {
 }
 export function clearLegacyAnalyticsStorage() {
   if (typeof document === "undefined") return;
-  const owned = (key: string) => key.startsWith("ph_byteprowler-portfolio") ||
+  const owned = (key: string) => key === visitKey || key === visitKey + "_counted" || key.startsWith("ph_byteprowler-portfolio") ||
     key.startsWith("__ph_opt_in_out_byteprowler-portfolio") ||
     /^byteprowler_(anon_visitor_id(_expires)?|view_cooldown_until)$/.test(key);
   for (const resolve of [() => localStorage, () => sessionStorage]) {

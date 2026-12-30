@@ -61,7 +61,7 @@ export default function TechArsenalPage() {
       <section className={styles.atlas} aria-labelledby="atlas-title">
         <header className={styles.atlasHeader}>
           <p className={styles.eyebrow}>Capabilities</p>
-          <h1 id="atlas-title">Tool<br />atlas<span aria-hidden="true">.</span></h1>
+          <h1 id="atlas-title" data-editorial="parts"><span data-line=""><span data-word="">Tool</span></span><br /><span data-line=""><span data-word="">atlas<span aria-hidden="true">.</span></span></span></h1>
           <p>Follow a tool into the projects where it appears and see what it works alongside.</p>
         </header>
         <div className={styles.filters}>

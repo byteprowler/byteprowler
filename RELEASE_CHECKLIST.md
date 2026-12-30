@@ -4,6 +4,8 @@ V3 is a candidate for the planned 2027 release and represents Joshua Ogo's third
 
 ## Release blockers and ownership
 
+**Hold · 26 December 2026.** Follow the [owner handoff](docs/milestones/v3-owner-launch.md) and [source manifest](docs/milestones/v3-candidate.json). The target is an owner squash of a dedicated protected promotion PR on 31 December 2026 at 23:00 UTC. Keep infrastructure PR #2 draft and authority paused. Confirm V1 publish protection and isolation of the current main publisher first. A prior rehearsal covers an older revision.
+
 1. Confirm the official HTTPS origin, whether V3 will take over the current V2 hostname, and the matching Search Console property. The local canonical fallback is the existing public origin. Configure `NEXT_PUBLIC_SITE_URL` with the approved canonical origin before compiling the release.
 2. Confirm the policy's formal operator identity and privacy contact, hosting region, retention periods, actual processors and jurisdiction-specific wording. Review the public policy against the approved production configuration. The technical consent checks provide no regulatory determination.
 3. Run the manual accessibility and physical-device release gates below. Resolve task-blocking issues and complete a hosted preview smoke check before assigning the public domain.
@@ -20,7 +22,7 @@ Confirm the official profile, timeline wording, employment descriptions, project
 | --- | --- |
 | SEO and preview | `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_VERCEL_ENV`. Confirm canonical and paired sitemap entries, preview noindex, production indexing and valid TLS. |
 | PostHog | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`. Confirm project and ingestion origin, project recording configuration, and the boundary test below. |
-| Visit counter | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BYTEPROWLER_VIEW_KEY`. Verify the count read and an opted-in write, deduplication and cooldown. Check the expected RPC and migrations before touching production data. |
+| Visit counter | Follow the [V3 launch and exclusion procedure](docs/milestones/v3-homepage-visits.md). Confirm a zero V3 total in isolation, production-only server credentials, origin and time gates, and opted-in daily deduplication. Preserve the V2 key, tables and procedure. |
 | Contact | `NEXT_PUBLIC_CONTACT_API_URL`, `CONTACT_TO_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_TO_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_TO`. Verify a synthetic delivery to an approved inbox, duplicate handling, unavailable delivery feedback and retention. The browser route has client validation and a submission guard. The local API validates input and returns separate method and unavailable responses. |
 | Signals | `GITHUB_USERNAME`, `NEXT_PUBLIC_DISCORD_USER_ID`, `NEXT_PUBLIC_ANILIST_USERNAME`. Exercise success, rate limits or timeouts, unavailable states and cache behaviour. GitHub profile and repo have five-second server limits and safe fallback responses. Check other integrations on demand through the personal shelf. |
 | Resume and links | Open the public résumé PDF and credential documents, test the role-based fallback, and verify external project links against the intended destinations. Actual external projects and private provider settings require separate verification. |

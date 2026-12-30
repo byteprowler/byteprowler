@@ -52,7 +52,7 @@ export default function Home() {
           <section className={styles.handoff} id="projects" aria-labelledby="work-entry-title" tabIndex={-1}>
             <WorkImpression />
             <div className={styles.handoffContent}>
-              <h2 id="work-entry-title">Selected<br />work</h2>
+              <h2 id="work-entry-title" data-editorial="parts"><span data-line=""><span data-word="">Selected</span></span><br /><span data-line=""><span data-word="">work</span></span></h2>
               <div className={styles.archiveAccess}>
                 <Link href="/projects" prefetch={false} data-route-focus="project-archive">Open the project archive <span aria-hidden="true">↗</span></Link>
                 <ViewCounter variant="print" />

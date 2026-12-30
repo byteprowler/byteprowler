@@ -54,13 +54,10 @@
 .chapters h3 span { color: var(--blue); }
 .entry { border-top: 1px solid var(--rule); }
 .entry:last-child { border-bottom: 1px solid var(--rule); }
-.entry summary { display: grid; position: relative; min-height: 64px; align-content: center; padding: .75rem 1.75rem .75rem 0; font-weight: 700; list-style: none; }
-.entry summary::-webkit-details-marker { display: none; }
-.entry summary::after { content: "+"; position: absolute; right: .25rem; top: .7rem; font-size: 1.4rem; }
-.entry[open] summary::after { content: "−"; }
+.entry summary { display: grid; position: relative; min-height: 64px; align-content: center; padding: .75rem 1.75rem .75rem 0; font-weight: 700; overflow-wrap: anywhere; }
 .entry small { font: .75rem/1.5 var(--mono); }
 .entry[open] summary { color: var(--blue); }
-.entry > div { padding-bottom: 1rem; line-height: 1.5; }
+.entryBody { padding-bottom: 1rem; line-height: 1.5; }
 .entry p + p { margin-top: .75rem; }
 .entry a, .activity a, .shelfReading > a { text-decoration: underline; }
 .atlasTeaser { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; background: var(--blue); color: white; }
@@ -68,9 +65,10 @@
 .atlasTeaser a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; text-decoration: underline; }
 .credentials { max-width: 62rem; margin-inline-start: auto; }
 .credentials summary { grid-template-columns: minmax(9rem, .4fr) 1fr; align-items: center; gap: .3rem 1rem; }
-.credentialBody { display: grid; grid-template-columns: 1fr minmax(0, 330px); gap: 1.25rem; }
+.credentialBody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); gap: 1.25rem; }
 .credentialBody a { display: inline-flex; align-items: center; min-height: 44px; }
-.credentialBody img { width: 100%; height: auto; }
+/* Keep the thumbnail slot stable as the landscape and portrait files decode. */
+.credentialBody img { width: 100%; height: auto; aspect-ratio: 330 / 230; object-fit: contain; }
 .shelf, .contact { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 2rem; }
 .shelf { background: #d9e2c1; }
 .shelfChoices { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -103,7 +101,7 @@
 .atlasHeader { display: grid; grid-template-columns: 1fr 1fr; align-items: end; column-gap: 2rem; margin-bottom: clamp(2rem, 6vw, 5rem); }
 .atlasHeader .eyebrow { grid-column: 1 / -1; }
 .atlasHeader h1 { margin-bottom: 0; }
-.atlasHeader h1 span { color: var(--blue); }
+.atlasHeader h1 span[aria-hidden] { color: var(--blue); }
 .filters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; margin-bottom: 1.5rem; }
 .filters button { min-height: 44px; padding-inline: .75rem; border: 1px solid var(--rule); }
 .atlasGrid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: clamp(1rem, 5vw, 5rem); }
