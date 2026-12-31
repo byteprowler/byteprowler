@@ -3,6 +3,7 @@ import {
   ContactValidationError,
   DuplicateSubmissionError,
   processContactSubmission,
+  validateContactPayload,
 } from "../../lib/contactEmail";
 
 interface ContactApiResponse {
@@ -23,6 +24,10 @@ export default async function handler(
   }
 
   try {
+    if (process.env.NEXT_PUBLIC_V2_TRIAL === "1") {
+      validateContactPayload(req.body);
+      return res.status(503).json({ success: false, message: "Email delivery is disabled during this trial." });
+    }
     const result = await processContactSubmission(req.body);
     return res.status(200).json(result);
   } catch (error) {

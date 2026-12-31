@@ -40,7 +40,8 @@ interface ContactApiResponse {
   message?: string;
 }
 
-const contactApiBaseUrl = process.env.NEXT_PUBLIC_CONTACT_API_URL;
+const trial = process.env.NEXT_PUBLIC_V2_TRIAL === "1";
+const contactApiBaseUrl = trial ? undefined : process.env.NEXT_PUBLIC_CONTACT_API_URL;
 
 function getContactEndpoint() {
   if (!contactApiBaseUrl) {
@@ -105,6 +106,7 @@ export default function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (trial) return;
     if (isSubmitting) {
       return;
     }
@@ -262,12 +264,14 @@ export default function Contact() {
                 />                {/* Submit Trigger control */}
                 <Button
                   type="submit"
+                  disabled={trial}
                   isLoading={isSubmitting}
                   variant={isSubmitting ? "secondary" : "primary"}
                   className="w-full tracking-widest"
                 >
                   <Send className={`w-4 h-4 ${isSubmitting ? "animate-pulse" : ""}`} />
-                  <span className="min-w-0 wrap-break-word">{isSubmitting ? "TRANSMITTING_ENCRYPTED_SIGNAL..." : "EXECUTE_SECURE_TRANSMIT"}</span>
+                  <span className="min-w-0 wrap-break-word">{trial ? "Email disabled for this trial" :
+                    isSubmitting ? "TRANSMITTING_ENCRYPTED_SIGNAL..." : "EXECUTE_SECURE_TRANSMIT"}</span>
                 </Button>
 
               </form>

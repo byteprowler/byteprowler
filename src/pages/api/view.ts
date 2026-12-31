@@ -7,6 +7,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ message: "METHOD_NOT_ALLOWED" });
   }
+  if (process.env.NEXT_PUBLIC_V2_TRIAL === "1") {
+    return res.status(503).json({ message: "VIEW_SIGNAL_UNAVAILABLE" });
+  }
   const supabase = getSupabaseAdmin();
   if (!supabase) return res.status(503).json({ message: "VIEW_SIGNAL_UNAVAILABLE" });
   const viewKey = process.env.BYTEPROWLER_VIEW_KEY || "byteprowler:portfolio:views";

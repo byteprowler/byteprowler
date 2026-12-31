@@ -2,6 +2,12 @@
 
 # dependencies
 /node_modules
+/.open-next/
+/.wrangler/
+/.local-dry-run/
+/.dev.vars*
+/.wrangler-logs/
+/*.tsbuildinfo
 /.pnp
 .pnp.*
 .yarn/*
