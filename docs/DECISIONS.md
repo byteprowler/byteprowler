@@ -1,5 +1,17 @@
 # Architectural decisions
 
+## Counter deferred in the proposed V3 source
+
+Use a shared, unconditional off switch for the homepage and API. The date, consent and inherited credentials cannot enable counting. Preserve the daily counter code and migration for independent review. The dormant source requires another reviewed change before activation.
+
+## V3 visits · retry and privilege boundaries
+
+The primary key on Lagos date and browser digest arbitrates competing submissions. A receipt insert wins before any network budget can be charged. The limit applies to 60 fresh browser receipts per address per Lagos clock hour. An exhausted quota releases the uncounted insertion, while an accepted browser can always retrieve the total. Keep the definer inside the private schema with a pinned empty search path. Expose a service-only invoker in public. [Deployment and fallback](milestones/v3-homepage-visits.md#migration-audit-and-stop-conditions).
+
+## V3 project posters
+
+Size each shared media frame from the published artwork before the image loads. The painted background accepts a solid or a validated gradient, with a separate matte for a wider recording. Preserve the poster while playback starts and fade the video in place. The home and case entrance belongs to the still once on arrival. Returning from playback must not restart it.
+
 ## V3 document scrollbar and homepage visits
 
 Use the root scrollbar with platform-native page scrolling. Stop scrollbar color inheritance at the body. Keep the control palette independent in nested lists. The consent-gated homepage counts one browser token per Lagos day with a transactional receipt, a separate source quota and a V3-only aggregate. The legacy key never selects a V3 row. [Audit and activation gates](milestones/v3-homepage-visits.md).

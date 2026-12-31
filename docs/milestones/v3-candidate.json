@@ -1,103 +1,88 @@
 {
   "branch": "v3",
-  "base": "ec2fffd53343f685eec0a3e07417b01a73912053",
-  "sourceInventorySHA256": "bd6caf2307e744fd50780a27523c4cf2e493f3f282e57158fb07095028650bfd",
-  "entries": 256,
-  "format": "Sorted by UTF-8 path bytes. Each record: mode SP Git-object-ID TAB path LF. Base plus the following additions and replacements.",
+  "base": "46983a6388b446597f8747c1b8688c26519dc20c",
+  "sourceInventorySHA256": "1b3f74b5d151fed1b39db50af105f314732967f10f0afbd938ea34164c907b92",
+  "entries": 261,
+  "format": "UTF-8 path byte order, mode SP Git blob ID TAB path LF, from base with omissions and changed blobs below.",
   "excluded": [
-    "next.config.mjs (use base blob)",
-    "docs/milestones/v3-candidate.json"
+    "docs/milestones/v3-candidate.json",
+    "supabase/migrations/20261230000000_v3_homepage_visits.sql"
   ],
   "changes": [
     {
-      "path": ".github/workflows/generation-caller.yml",
-      "mode": "100644",
-      "oid": "499bb78029900b711762651b1e71f3af5277641b"
-    },
-    {
       "path": "RELEASE_CHECKLIST.md",
       "mode": "100644",
-      "oid": "e3aee786bed6191a8a92b18b6815419d0112950b"
+      "oid": "9952da943fa9ea06f0ff02de2dd4f78bbad59cf3"
     },
     {
       "path": "docs/DECISIONS.md",
       "mode": "100644",
-      "oid": "a57ed166681a8ae4a0e9d5554925e463464991d3"
+      "oid": "3189b8060890c216859f7112d13637baa047f4a9"
     },
     {
       "path": "docs/LEARNING.md",
       "mode": "100644",
-      "oid": "a4a34e10bd0f6b69adcb25d7589b5062acd79990"
-    },
-    {
-      "path": "docs/ROADMAP.md",
-      "mode": "100644",
-      "oid": "43c7ecde93f8564f72834778a097c0d50f684087"
+      "oid": "32a39bdb8431589e157b1bf2db4e39c5820eec71"
     },
     {
       "path": "docs/STATUS.md",
       "mode": "100644",
-      "oid": "a6d6416d8f1669472be5fa363751679c8e5c8798"
+      "oid": "ea84ab540a104487a731d22bf1ef40db3b846dd2"
     },
     {
       "path": "docs/VERIFICATION.md",
       "mode": "100644",
-      "oid": "e5960d5c1c8618ee139ae8b91be4ea0307818052"
+      "oid": "67ffa3a4d459f0643d7364a23e0031f479361b2f"
     },
     {
       "path": "docs/milestones/README.md",
       "mode": "100644",
-      "oid": "4e8cb02425a4c76a79a634ce584c6888006b316e"
+      "oid": "457b2096a0a706b4a3df7dbc8f3c825f48302f96"
     },
     {
-      "path": "docs/milestones/seasonal-print.md",
+      "path": "docs/milestones/v3-homepage-visits.md",
       "mode": "100644",
-      "oid": "2d952c438a1927a2e0e8767601541f7f2cfd6dd3"
+      "oid": "2a2aa4907f9666c750b8d622bba1a2a4a4bfed98"
     },
     {
       "path": "docs/milestones/v3-owner-launch.md",
       "mode": "100644",
-      "oid": "6485a5a43cb7991447165f67dae749389d8e3efd"
+      "oid": "fb98d3fc366d57d8015ebe3a65a0e1c488e2c408"
     },
     {
       "path": "e2e/compatibility.spec.ts",
       "mode": "100644",
-      "oid": "4d8e9c3f998fe693fdc31d7897c7160f03cf8f35"
+      "oid": "4beec436f3e0fdadfcd1f120fb9a7ed70754bc7a"
     },
     {
-      "path": "pnpm-lock.yaml",
+      "path": "src/__tests__/unit/view-api.test.ts",
       "mode": "100644",
-      "oid": "d845f8d2a214d14ad0f87988739c8e53b87d5ba9"
+      "oid": "63214b48378fcbb656047cd9a78dae2abb093546"
     },
     {
-      "path": "src/__tests__/unit/season.test.ts",
+      "path": "src/components/layout/Privacy.tsx",
       "mode": "100644",
-      "oid": "bbcdb5acf130235afb9c2091d7e8c9bf55de7f87"
+      "oid": "ed4b61332bb5940cfb5dedc7c10be467b7ebdf64"
     },
     {
-      "path": "src/components/sections/RegistrationPress.tsx",
+      "path": "src/lib/site.ts",
       "mode": "100644",
-      "oid": "cc7ad0f8c698a1ac6593da1432132238d6f3a50e"
+      "oid": "8fbb3f30992f1d6e5db18ff188b3f04ea1bd9875"
     },
     {
-      "path": "src/components/sections/SeasonalPrint.tsx",
+      "path": "src/pages/api/view.ts",
       "mode": "100644",
-      "oid": "9b52a74e289b4e4f0fcd96e9b7a58433d76ecad2"
+      "oid": "c312c487acce1e41b6062eba17602891a6ce39a8"
     },
     {
-      "path": "src/lib/season.ts",
+      "path": "src/pages/index.tsx",
       "mode": "100644",
-      "oid": "f761e070504de35db7869346a721eccbe3b63a9f"
+      "oid": "4bf4f81bf5456fcdd2e4cdbc579572a32da5a7e8"
     },
     {
-      "path": "src/styles/season.module.css",
+      "path": "src/pages/privacy.tsx",
       "mode": "100644",
-      "oid": "1c51d5db3330653bda8911dade41806b2baa0ef7"
-    },
-    {
-      "path": "src/styles/v3.module.css",
-      "mode": "100644",
-      "oid": "68c5950bc610d643bd58bd4b9a53a4b24a00ad1f"
+      "oid": "cd7532427bc6345aefd1b03d0ec9df918de98c55"
     }
   ]
 }

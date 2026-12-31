@@ -235,6 +235,21 @@ test("each heading line contains moving ink without displacing its neighbours", 
   }
 });
 
+test("launch hold keeps the homepage counter silent even with analytics consent", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("byteprowler_privacy_v1", JSON.stringify({
+    version: 1, updatedAt: new Date().toISOString(), analytics: true, sessionReplay: false,
+  })));
+  const requests: string[] = [];
+  page.on("request", request => {
+    if (new URL(request.url()).pathname === "/api/view") requests.push(request.method());
+  });
+  await page.goto("/");
+  await expect(page.locator('[data-route-focus="project-archive"]').first()).toBeVisible();
+  await expect(page.getByText(/V3 homepage visits?|Homepage visits unavailable/)).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("byteprowler_v3_home"))).toBeNull();
+  expect(requests).toEqual([]);
+});
+
 test("project posters keep their artwork ratio in the archive and case studies", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [width, height] of [[390, 844], [1440, 900]]) {
@@ -243,10 +258,16 @@ test("project posters keep their artwork ratio in the archive and case studies",
       await page.goto(path);
       const frame = page.locator("[data-shared-project]").first();
       const image = frame.locator("img");
-      await image.evaluate(element => element.decode());
-      const ratio = await image.evaluate(element => element.naturalWidth / element.naturalHeight);
-      const box = await frame.boundingBox();
-      expect(Math.abs(box!.width - box!.height * ratio)).toBeLessThan(2);
+      await image.scrollIntoViewIfNeeded();
+      const gap = await image.evaluate(async element => {
+        if (!(element instanceof HTMLImageElement)) {
+          throw new Error(`Expected an HTML project poster, received <${element.localName}>`);
+        }
+        await element.decode();
+        const { width, height } = element.getBoundingClientRect();
+        return Math.abs(width - height * element.naturalWidth / element.naturalHeight);
+      });
+      expect(gap, path).toBeLessThan(2);
       await expect(image).toHaveCSS("object-fit", "contain");
       await expect(frame).not.toHaveCSS("background-image", "none");
     }

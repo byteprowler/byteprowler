@@ -1,5 +1,11 @@
 # Engineering learning and handoff notes
 
+A release with a deferred migration needs a server guard as well as a hidden widget. Exercise GET and POST with eligible production inputs and verify the database mock receives no calls. Use the complete working tree for review when staged and unstaged changes overlap.
+
+A single increment can conceal a retry bug. In the original database fixture, 80 identical submissions produced the correct count but exhausted the shared network budget. Assert the replies, quota and subsequent unrelated visit too. For Playwright, an img selector resolves at runtime. Check instanceof HTMLImageElement inside the browser callback before using image-specific methods or dimensions.
+
+Compare the source aspect ratio with the element's rendered width and height before changing object fitting. Containment exposes the frame when ratios differ. A valid gradient needs a background image or the background shorthand. Radial gradients take an origin or shape where a linear gradient can take an angle.
+
 A client cooldown alone cannot tell whether a timed-out write committed. Persist the random token before sending and let an atomic receipt resolve retries. Scope Vitest to src in this workspace. A filename filter alone also matches historical copies. Compare computed scrollbar width with a plain native control when testing headless Firefox.
 
 Record the first readable frame before releasing hydration scripts. A check that waits for an animation class, or restarts it for a geometry sample, misses a full-opacity frame followed by a reset. Sample computed opacity and transform through observer delivery and check the compositor recording. Test a slow approach and an instant jump separately.

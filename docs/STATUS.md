@@ -1,5 +1,21 @@
 # Current development handoff
 
+## Owner hold · 31 December 2026
+
+v3 at 46983a6388b446597f8747c1b8688c26519dc20c. Five existing staged files retain additional working edits. The local corrections include poster test narrowing, disabled homepage counting, privacy copy, tests and handoff. Revised migration and untracked SQL fixture stay separate. The [candidate inventory](milestones/v3-candidate.json) describes an uncommitted tree. Local production build and 37 focused tests passed. The previous hosted failure still needs fresh CI on the corrected commit. Keep draft #2 and production on hold. Next review the separate infrastructure-only delta, legacy publisher isolation and V1 lock. [Owner exception pending](milestones/v3-owner-launch.md).
+
+## V3 homepage visit audit and poster CI
+
+Local v3 at 46983a6388b446597f8747c1b8688c26519dc20c. Five existing staged paths and their unstaged edits were preserved. The current worktree includes the retry and hourly limit fix, service-only invoker with private worker, production environment validation, SQL and API regressions, and a browser-side image type check with a descriptive failure. The reviewed copy includes unstaged changes and the untracked SQL test. HEAD alone does not include the full fix.
+
+Local counter validation passed against the earlier migrations and seeded history. [Owner inventory, staging and reversal](milestones/v3-homepage-visits.md) · [Results](VERIFICATION.md#v3-homepage-visit-audit-and-poster-ci). Hold production. The owner must compare hosted metadata and grants, verify the RPC through PostgREST on a clone and approve a new complete candidate and hosted checks before rollout. Keep PR #2 in draft and the existing schedule paused.
+
+## V3 · Project posters
+
+Local v3 at ec2fffd. The index was empty at entry and 62 paths were staged externally during review. Keep the current working tree and index intact. The poster code and the earlier work are in that snapshot. The corrected Playwright image type guard and this handoff are newer. Review the complete working copy before preparing a candidate.
+
+The archive, homepage and case studies share poster geometry and full artwork. See [poster verification](VERIFICATION.md#v3-project-posters). Next, review the comparisons and check the supplied WebM on native Safari and the physical iPhone 7. The earlier release inventory is stale. Production remains paused pending owner approval and fresh candidate verification.
+
 ## V3 · Document scrollbar and homepage visits
 
 Local v3 at ec2fffd53343f685eec0a3e07417b01a73912053. Index empty. Earlier owner, editorial, seasonal, disclosure, V4 and release changes remain alongside the unstaged styles, API, counter, permission cleanup, privacy copy, tests, additive SQL and handoff docs. Root scrolling uses native cobalt and cream controls. The V3 homepage now counts opted-in browser days in Lagos from a separate zero total. Local and Preview builds stay offline for counting. See [audit, preview and owner instructions](milestones/v3-homepage-visits.md) and [production-build evidence](VERIFICATION.md#v3-document-scrolling-and-homepage-counter).
