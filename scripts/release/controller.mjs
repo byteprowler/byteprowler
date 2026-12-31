@@ -96,7 +96,7 @@ export function planPromotion(cwd, manifest, { sourceBranch, commit, tree, basel
     const difference = (against, paths) => git(cwd, ['diff','--no-renames','--name-only',against,result,'--',...paths]);
     require(!difference(tree, ['.', ...manifest.infrastructure.map(path => ':(exclude)' + path)]) &&
       !difference(baseline, manifest.infrastructure), 'Promotion tree verification failed');
-    return { tree: result, parents: [...new Set([baseline, commit])] };
+    return { tree: result, parents: [baseline], sourceCommit: commit };
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }

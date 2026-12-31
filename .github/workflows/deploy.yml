@@ -1,10 +1,7 @@
 name: Deploy to Vercel
 
 on:
-  workflow_run:
-    workflows: [CI]
-    branches: [main]
-    types: [completed]
+  workflow_dispatch:
 
 permissions: {}
 concurrency:
@@ -14,15 +11,15 @@ concurrency:
 jobs:
   authorize:
     if: >
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
       github.event.repository.default_branch == 'main' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_repository.id == github.event.repository.id
+      github.event.sender.id == github.event.repository.owner.id && github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       actions: read
       contents: read
+      pull-requests: read
     outputs:
       deploy: ${{ steps.gate.outputs.deploy }}
       commit: ${{ steps.gate.outputs.commit }}
@@ -37,19 +34,26 @@ jobs:
         with:
           node-version: 26
           package-manager-cache: false
-      - name: Authorize CI and classify application changes
+      - name: Check owner dispatch and classify application changes
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
           BP_PRODUCTION_AUTHORITY: ${{ secrets.BP_PRODUCTION_AUTHORITY }}
           BP_PRODUCTION_BASELINE_SHA: ${{ secrets.BP_PRODUCTION_BASELINE_SHA }}
-          BP_V3_APPROVED_SHA: ${{ vars.BP_V3_APPROVED_SHA }}
           BP_LAUNCH_MAIN_SHA: ${{ vars.BP_LAUNCH_MAIN_SHA }}
+          BP_V3_APPROVED_SHA: ${{ vars.BP_V3_APPROVED_SHA }}
+          BP_LAUNCH_PR: ${{ vars.BP_LAUNCH_PR }}
+          BP_LAUNCH_PR_HEAD_SHA: ${{ vars.BP_LAUNCH_PR_HEAD_SHA }}
+          BP_NETLIFY_V1_GUARD_SHA: ${{ vars.BP_NETLIFY_V1_GUARD_SHA }}
+          BP_NETLIFY_SITE_ID: ${{ vars.BP_NETLIFY_SITE_ID }}
+          BP_NETLIFY_V1_DEPLOYMENT: ${{ vars.BP_NETLIFY_V1_DEPLOYMENT }}
+          BP_NETLIFY_V1_SHA: ${{ vars.BP_NETLIFY_V1_SHA }}
+          BP_NETLIFY_READ_TOKEN: ${{ secrets.BP_NETLIFY_READ_TOKEN }}
+          BP_VERCEL_CLI_VERSION: ${{ vars.BP_VERCEL_CLI_VERSION }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml" > "$RUNNER_TEMP/ci-workflow.json"
           main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          node scripts/release/production-gate.mjs "$main" "$RUNNER_TEMP/ci-workflow.json" "$GITHUB_REPOSITORY"
+          node scripts/release/production-gate.mjs "$main" "$GITHUB_REPOSITORY"
 
   deploy:
     name: Deploy authorized main commit
@@ -58,12 +62,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
+      actions: read
       contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           ref: ${{ github.sha }}
           path: orchestration
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
@@ -90,7 +97,18 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           BP_PRODUCTION_VERCEL_PROJECT: ${{ vars.BP_PRODUCTION_VERCEL_PROJECT }}
           BP_PRODUCTION_BASELINE_DEPLOYMENT: ${{ secrets.BP_PRODUCTION_BASELINE_DEPLOYMENT }}
+          BP_PRODUCTION_AUTHORITY: ${{ secrets.BP_PRODUCTION_AUTHORITY }}
           BP_PRODUCTION_BASELINE_SHA: ${{ secrets.BP_PRODUCTION_BASELINE_SHA }}
+          BP_LAUNCH_MAIN_SHA: ${{ vars.BP_LAUNCH_MAIN_SHA }}
+          BP_V3_APPROVED_SHA: ${{ vars.BP_V3_APPROVED_SHA }}
+          BP_LAUNCH_PR: ${{ vars.BP_LAUNCH_PR }}
+          BP_LAUNCH_PR_HEAD_SHA: ${{ vars.BP_LAUNCH_PR_HEAD_SHA }}
+          BP_NETLIFY_V1_GUARD_SHA: ${{ vars.BP_NETLIFY_V1_GUARD_SHA }}
+          BP_NETLIFY_SITE_ID: ${{ vars.BP_NETLIFY_SITE_ID }}
+          BP_NETLIFY_V1_DEPLOYMENT: ${{ vars.BP_NETLIFY_V1_DEPLOYMENT }}
+          BP_NETLIFY_V1_SHA: ${{ vars.BP_NETLIFY_V1_SHA }}
+          BP_NETLIFY_READ_TOKEN: ${{ secrets.BP_NETLIFY_READ_TOKEN }}
+          BP_VERCEL_CLI_VERSION: ${{ vars.BP_VERCEL_CLI_VERSION }}
           BP_SOURCE_COMMIT: ${{ needs.authorize.outputs.commit }}
           BP_V3_LAUNCH: ${{ needs.authorize.outputs.launch }}
         run: |
@@ -101,24 +119,27 @@ jobs:
             test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BP_SOURCE_COMMIT"
           }
 
-          check_main
-          node "$check" baseline
+          check_launch() {
+            check_main
+            (cd "$GITHUB_WORKSPACE/orchestration" && node scripts/release/owner-launch.mjs verify "$BP_SOURCE_COMMIT")
+            node "$check" baseline
+          }
+
+          check_launch
           vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           vercel build --prod --token="$VERCEL_TOKEN"
           export BP_OPERATION="gha-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           BP_ARTIFACT_DIGEST=$(tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - -C .vercel output | sha256sum | cut -d ' ' -f 1)
           export BP_ARTIFACT_DIGEST
 
-          check_main
-          node "$check" baseline
+          check_launch
           url=$(vercel deploy --prebuilt --prod --skip-domain --token="$VERCEL_TOKEN" \
             --meta "bpSourceCommit=$BP_SOURCE_COMMIT" --meta "bpArtifactDigest=$BP_ARTIFACT_DIGEST" \
             --meta "bpOperation=$BP_OPERATION")
           [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]]
           node "$check" staged "${url#https://}"
 
-          check_main
-          node "$check" baseline
+          check_launch
           vercel promote "$url" --token="$VERCEL_TOKEN" --yes
           node "$check" live "${url#https://}"
           if [[ "$BP_V3_LAUNCH" == true ]]; then
