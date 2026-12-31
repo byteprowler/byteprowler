@@ -1,5 +1,9 @@
 # Infrastructure verification
 
+## Local dispatch revision · draft #2 base d33f7a4
+
+25 release tests, manifest validation and parsing of five workflow definitions passed locally. Offline production-gate fixtures rejected push, schedule, workflow completion and another user's dispatch. Owner dispatch for the infrastructure delta from origin/main to the draft HEAD returned deploy=false under both paused and launch modes. Local workflow edits were inspected separately. Hosted checks, provider configuration, live approvals and publication were outside this exercise.
+
 Record exact commit, dirty state, command, result, environment and limitations. Do not include secret values.
 
 Historical evidence from prior reviews: 19 release-engineering Node tests passed after the local safeguard, including preservation in promotion and rollback fixtures, manifest and diff checks, both Netlify shell exit codes, synthetic local route verification and matching production project rejection. GitHub CI and GitGuardian passed on 4fbf984, before the current unstaged changes. Real Preview build, hosted guard recognition and provider write behavior remain unverified.
@@ -22,3 +26,7 @@ Provisional rehearsal 6a2385c73ef915369653f8e49d9d025e17682d4e: clean detached c
 Local provisional Preview rehearsal PASS at 6a2385c73ef915369653f8e49d9d025e17682d4e: Vercel CLI 65.8.0, Node 26.15.1, pnpm 12.30.1, Next.js 16.4.6. Explicit Preview pull/build; status ok target preview, TypeScript 39.1s, compilation 33.9s, static pages 25/25. Four loopback routes HTTP 200 and verification content exact; process exit 0. Guard checks 4/4 pass. No deployment or production changes.
 
 Scheduled-release local implementation: 24/24 Node release tests passed, including five new scheduled launch gate/CI/Netlify/atomic push/workflow-context cases. Atomic operations executed on disposable bare Git repositories only; no remote writes. Manifest validation, JavaScript syntax and YAML parse (ci, generation-ci, deploy, release-control) and diff checks passed. Live GitHub confirmed draft PR #2 at 4fbf984 with CI and GitGuardian success; main 1eac563; three production repository secret names present (values unknown); 0 non-completed in each recent deploy/main CI listing; main protected by PR/linear-history rules and an always-bypass repository role. Future release credential eligibility remains unverified.
+
+## Protected owner launch · local only
+
+[Evidence and blockers](milestones/owner-launch.md). The hosted draft predates this verification.

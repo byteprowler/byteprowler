@@ -36,7 +36,7 @@ try {
       const tree = verifySource(process.cwd(), 'v3', commit);
       result = { ...planPromotion(process.cwd(), manifest, {
         sourceBranch: 'v3', commit, tree, baseline,
-      }), vercel: 'merge-triggered', cloudflare: 'blocked: no verified Pages-compatible build or project' };
+      }), vercel: 'owner-reviewed squash then main CI', cloudflare: 'blocked: no verified Pages-compatible build or project' };
       break;
     }
     case 'release-plan':

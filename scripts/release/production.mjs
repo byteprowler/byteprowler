@@ -14,18 +14,18 @@ export function permitsProductionAuthority(value, operation) {
   return ['legacy', 'controller', 'launch'].includes(operation) && deploymentAuthority(value) === operation;
 }
 
-export function authorizeProductionRun(event, workflow, main) {
-  const { repository, workflow_run: run } = event;
-  validateDefaultBranch(repository);
-  if (event.action !== 'completed' || !Number.isSafeInteger(repository.id) ||
-      workflow?.path !== '.github/workflows/ci.yml' || workflow.state !== 'active' ||
-      !Number.isSafeInteger(workflow.id) || run?.workflow_id !== workflow.id ||
-      run.repository?.id !== repository.id || run.head_repository?.id !== repository.id ||
-      run.event !== 'push' || run.status !== 'completed' || run.conclusion !== 'success' ||
-      run.head_branch !== 'main' || !sha.test(run.head_sha) || run.head_sha !== main) {
-    throw new Error('Production CI provenance or current main did not match');
+export function authorizeProductionRun(event, env, main) {
+  const repo = event.repository;
+  validateDefaultBranch(repo);
+  if (env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || env.GITHUB_RUN_ATTEMPT !== '1' ||
+      env.GITHUB_REF !== 'refs/heads/main' || event.ref !== env.GITHUB_REF ||
+      !sha.test(main) || env.GITHUB_SHA !== main ||
+      repo.owner?.type !== 'User' || !Number.isSafeInteger(repo.owner.id) ||
+      event.sender?.type !== 'User' || event.sender.id !== repo.owner.id ||
+      String(repo.owner.id) !== env.GITHUB_ACTOR_ID) {
+    throw new Error('Expected a first-attempt owner dispatch on the current main SHA');
   }
-  return run.head_sha;
+  return main;
 }
 
 function git(cwd, ...args) {
@@ -48,19 +48,22 @@ export function classifyProductionChange(cwd, manifest, deployed, candidate) {
     owned.endsWith('/') ? path.startsWith(owned) : path === owned)) ? 'infrastructure' : 'application';
 }
 
-export function verifyLaunchMerge(cwd, manifest, candidate, approved, attempts) {
-  if (!sha.test(candidate) || !sha.test(approved) || attempts.ci !== 1 || attempts.deploy !== '1') {
-    throw new Error('Launch requires a pinned V3 commit and a first execution');
+// GitHub squash merges preserve one reviewed main parent. The source is
+// authenticated separately: it cannot be a second parent on linear main.
+export function verifyLaunchMerge(cwd, manifest, candidate, approved, baseline) {
+  if (![candidate, approved, baseline].every(id => sha.test(id ?? ''))) {
+    throw new Error('Launch requires full commit pins');
   }
-  git(cwd, 'merge-base', '--is-ancestor', approved, 'refs/remotes/origin/v3');
-  const [, firstParent, secondParent, extraParent] =
-    git(cwd, 'rev-list', '--parents', '-n', '1', candidate).trim().split(' ');
-  if (!firstParent || secondParent !== approved || extraParent) {
-    throw new Error('Main must contain the approved two-parent V3 promotion');
+  if (git(cwd, 'rev-parse', 'refs/remotes/origin/v3').trim() !== approved) {
+    throw new Error('Approved V3 head moved');
+  }
+  const parents = git(cwd, 'rev-list', '--parents', '-n', '1', candidate).trim().split(' ');
+  if (parents.length !== 2 || parents[1] !== baseline) {
+    throw new Error('Expected a single parent at reviewed main');
   }
   const application = ['.', ...manifest.infrastructure.map(path => ':(exclude)' + path)];
   const differences = (base, paths) => git(cwd, 'diff', '--name-only', '--no-renames', base, candidate, '--', ...paths);
-  if (differences(approved, application) || differences(firstParent, manifest.infrastructure)) {
+  if (differences(approved, application) || differences(baseline, manifest.infrastructure)) {
     throw new Error('Launch tree differs from approved application or central infrastructure');
   }
   requireGitDeploymentDisabled(cwd, candidate);

@@ -9,20 +9,27 @@ import { authorizeProductionRun, classifyProductionChange, deploymentAuthority, 
   planVercelRollback } from './production.mjs';
 
 const commit = 'a'.repeat(40);
-const workflow = { id: 2, path: '.github/workflows/ci.yml', state: 'active' };
-const event = {
-  action: 'completed', repository: { id: 1, default_branch: 'main' },
-  workflow_run: { workflow_id: 2, repository: { id: 1 }, head_repository: { id: 1 },
-    status: 'completed', event: 'push', conclusion: 'success', head_branch: 'main', head_sha: commit },
+const dispatch = {
+  ref: 'refs/heads/main', sender: { id: 7, type: 'User' },
+  repository: { id: 1, default_branch: 'main', owner: { id: 7, type: 'User' } },
 };
-test('only the exact current main SHA from registered same-repository push CI is authorized', () => {
-  assert.equal(authorizeProductionRun(event, workflow, commit), commit);
-  for (const patch of [{ workflow_id: 3 }, { event: 'pull_request' }, { head_repository: { id: 2 } },
-    { repository: { id: 2 } }, { head_branch: 'v3' }, { conclusion: 'failure' }, { head_sha: 'main' }]) {
-    assert.throws(() => authorizeProductionRun({ ...event, workflow_run: { ...event.workflow_run, ...patch } }, workflow, commit));
+const env = { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_SHA: commit,
+  GITHUB_REF: dispatch.ref, GITHUB_RUN_ATTEMPT: '1', GITHUB_ACTOR_ID: '7' };
+
+test('only the owner can request production on current main, even with launch authority', () => {
+  assert.equal(authorizeProductionRun(dispatch, env, commit), commit);
+  for (const name of ['push', 'schedule', 'pull_request', 'workflow_run', 'repository_dispatch']) {
+    assert.throws(() => authorizeProductionRun(dispatch, { ...env, GITHUB_EVENT_NAME: name }, commit));
   }
-  assert.throws(() => authorizeProductionRun(event, workflow, 'b'.repeat(40)), /provenance/);
-  assert.throws(() => authorizeProductionRun(event, { ...workflow, path: '.github/workflows/copy.yml' }, commit));
+  for (const change of [{ GITHUB_ACTOR_ID: '8' }, { GITHUB_RUN_ATTEMPT: '2' }, { GITHUB_REF: 'refs/heads/v3' },
+    { GITHUB_SHA: 'b'.repeat(40) }]) {
+    assert.throws(() => authorizeProductionRun(dispatch, { ...env, ...change }, commit));
+  }
+  for (const change of [{ sender: { id: 8, type: 'User' } }, { sender: { id: 7, type: 'Bot' } },
+    { ref: 'refs/tags/main' }, { repository: { ...dispatch.repository, default_branch: 'v3' } }]) {
+    assert.throws(() => authorizeProductionRun({ ...dispatch, ...change }, env, commit));
+  }
+  assert.throws(() => authorizeProductionRun(dispatch, env, 'b'.repeat(40)));
 });
 
 test('production authority is exclusive and defaults to paused', () => {
