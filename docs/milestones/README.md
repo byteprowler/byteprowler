@@ -1,5 +1,7 @@
 # Milestone archive index
 
+[Counter-disabled candidate and pending owner exception](v3-owner-launch.md) · supersedes the earlier launch manifest and automatic publication instructions.
+
 [V3 homepage visits and document scrolling](v3-homepage-visits.md) · Legacy audit, counting policy, isolated preview, browser exclusion and owner launch steps.
 
 [V3 disclosures](disclosures.md) · All accordion rows, navigation and the development-only fallback.

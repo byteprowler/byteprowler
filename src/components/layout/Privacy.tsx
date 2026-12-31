@@ -99,7 +99,7 @@ export default function Privacy({ router }: { router: NextRouter }) {
       <div className={styles.preferences}>
         <Accordion title="Necessary storage">This site stores your choice on this browser. It expires after 180 days and contains only the permissions, policy version, and choice date.</Accordion>
         <Choice kind="switch" label="Usage analytics" checked={analytics}
-          description="Allows selected page and feature events and a temporary browser identifier for the public visit counter."
+          description="Allows selected page and feature events."
           onChange={event => { setAnalytics(event.target.checked); if (!event.target.checked) setReplay(false); }} />
         <Choice kind="switch" label="Session replay" checked={replay} disabled={!analytics}
           description="Requires usage analytics. May reconstruct supported interactions on the opening page. Inputs and text are masked, and Contact and search are outside the recording scope."

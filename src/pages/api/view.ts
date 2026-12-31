@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import type { NextApiRequest, NextApiResponse } from "next";
-import { SITE_URL } from "../../lib/site";
+import { isHomepageCountingEnabled, SITE_URL } from "../../lib/site";
 import { getSupabaseAdmin } from "../../lib/supabaseAdmin";
 
 const launch = Date.parse("2026-12-31T23:00:00Z");
@@ -35,9 +35,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ message: "METHOD_NOT_ALLOWED" });
   }
 
+  if (!isHomepageCountingEnabled()) return res.status(200).json({ count: null });
+
   const secret = process.env.V3_VISIT_SECRET;
   const now = Date.now();
-  if (process.env.VERCEL !== "1" || process.env.VERCEL_ENV !== "production" ||
+  const origin = process.env.NEXT_PUBLIC_SITE_URL;
+  if (process.env.NODE_ENV !== "production" || process.env.VERCEL !== "1" || process.env.VERCEL_ENV !== "production" ||
+      (process.env.VERCEL_TARGET_ENV && process.env.VERCEL_TARGET_ENV !== "production") ||
+      !origin || origin !== SITE_URL ||
       req.headers.host !== new URL(SITE_URL).host || now < launch || !secret || secret.length < 32) {
     return res.status(200).json({ count: null });
   }
