@@ -7,7 +7,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ message: "METHOD_NOT_ALLOWED" });
   }
-  if (process.env.NEXT_PUBLIC_V2_TRIAL === "1") {
+  if (process.env.NEXT_PUBLIC_V2_COUNTER_ENABLED === "0") {
     return res.status(503).json({ message: "VIEW_SIGNAL_UNAVAILABLE" });
   }
   const supabase = getSupabaseAdmin();

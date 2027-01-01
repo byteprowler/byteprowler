@@ -28,8 +28,8 @@ export function getSupabaseAdmin(): SupabaseClient | null {
             },
         });
         return supabaseInstance;
-    } catch (error) {
-        console.error("Failed to initialize system-level Supabase client:", error);
+    } catch {
+        console.error("Failed to initialize system-level Supabase client");
         return null;
     }
 }

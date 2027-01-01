@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const page = await readFile(".next/server/pages/index.html", "utf8");
 const build = (await readFile(".next/BUILD_ID", "utf8")).trim();
-if (!page.includes(build) || !page.includes("Email disabled for this trial")) {
-  throw new Error("Expected a trial prerender from the current Next.js build");
+if (!page.includes(build) || !page.includes('id="contact"')) {
+  throw new Error("Expected the contact section in the current Next.js prerender");
 }
 await writeFile(".open-next/assets/index.html", page, { flag: "wx" });

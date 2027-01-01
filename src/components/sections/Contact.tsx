@@ -40,16 +40,8 @@ interface ContactApiResponse {
   message?: string;
 }
 
-const trial = process.env.NEXT_PUBLIC_V2_TRIAL === "1";
-const contactApiBaseUrl = trial ? undefined : process.env.NEXT_PUBLIC_CONTACT_API_URL;
-
-function getContactEndpoint() {
-  if (!contactApiBaseUrl) {
-    return "/api/contact";
-  }
-
-  return `${contactApiBaseUrl.replace(/\/$/, "")}/api/contact/send/`;
-}
+const contactApiBaseUrl = process.env.NEXT_PUBLIC_CONTACT_API_URL?.trim().replace(/\/+$/, "");
+const contactEnabled = process.env.NEXT_PUBLIC_V2_CONTACT_ENABLED !== "0" && Boolean(contactApiBaseUrl);
 
 export default function Contact() {
   const contactStarted = useRef(false);
@@ -106,7 +98,7 @@ export default function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (trial) return;
+    if (!contactEnabled) return;
     if (isSubmitting) {
       return;
     }
@@ -120,10 +112,7 @@ export default function Contact() {
     setActiveConsoleLog("[SYS_PROC] Securing transport layer tunnels... Establishing handshake.");
 
     try {
-      const contactEndpoint = getContactEndpoint();
-
-      // Future ProwlerLabs idea: build a private CRM/admin dashboard for leads and project inquiries.
-      const response = await fetch(contactEndpoint, {
+      const response = await fetch(`${contactApiBaseUrl}/api/contact/send/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -264,13 +253,13 @@ export default function Contact() {
                 />                {/* Submit Trigger control */}
                 <Button
                   type="submit"
-                  disabled={trial}
+                  disabled={!contactEnabled}
                   isLoading={isSubmitting}
                   variant={isSubmitting ? "secondary" : "primary"}
                   className="w-full tracking-widest"
                 >
                   <Send className={`w-4 h-4 ${isSubmitting ? "animate-pulse" : ""}`} />
-                  <span className="min-w-0 wrap-break-word">{trial ? "Email disabled for this trial" :
+                  <span className="min-w-0 wrap-break-word">{!contactEnabled ? "Email delivery unavailable" :
                     isSubmitting ? "TRANSMITTING_ENCRYPTED_SIGNAL..." : "EXECUTE_SECURE_TRANSMIT"}</span>
                 </Button>
 

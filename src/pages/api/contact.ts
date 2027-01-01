@@ -24,9 +24,9 @@ export default async function handler(
   }
 
   try {
-    if (process.env.NEXT_PUBLIC_V2_TRIAL === "1") {
+    if (process.env.NEXT_PUBLIC_V2_CONTACT_ENABLED === "0") {
       validateContactPayload(req.body);
-      return res.status(503).json({ success: false, message: "Email delivery is disabled during this trial." });
+      return res.status(503).json({ success: false, message: "Email delivery unavailable." });
     }
     const result = await processContactSubmission(req.body);
     return res.status(200).json(result);
@@ -35,6 +35,9 @@ export default async function handler(
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
 
+    if (error instanceof Error && error.message === "CONTACT_DELIVERY_UNCONFIGURED") {
+      return res.status(503).json({ success: false, message: "Email delivery unavailable." });
+    }
     console.error("[CONTACT_API_ERROR]");
     return res.status(500).json({
       success: false,

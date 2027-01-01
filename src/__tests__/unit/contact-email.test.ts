@@ -59,9 +59,9 @@ describe("contact email flow", () => {
     expect(() => validateContactPayload({ ...validPayload, message: "" })).toThrow(ContactValidationError);
   });
 
-  it("builds the owner notification with Reply-To set to the visitor email", () => {
+  it("builds the owner notification with Reply-To set to the visitor email", async () => {
     const cleanPayload = validateContactPayload(validPayload);
-    const email = buildOwnerNotificationEmail(cleanPayload, "ByteProwler <contact@example.com>", "owner@example.com");
+    const email = await buildOwnerNotificationEmail(cleanPayload, "ByteProwler <contact@example.com>", "owner@example.com");
 
     expect(email.to).toBe("owner@example.com");
     expect(email.replyTo).toBe("visitor@example.com");
@@ -69,9 +69,9 @@ describe("contact email flow", () => {
     expect(email.html).toContain("Portfolio contact received");
   });
 
-  it("builds a visitor acknowledgement without including the full message body", () => {
+  it("builds a visitor acknowledgement without including the full message body", async () => {
     const cleanPayload = validateContactPayload(validPayload);
-    const email = buildAcknowledgementEmail(cleanPayload, "ByteProwler <contact@example.com>", "https://byteprowler.dev");
+    const email = await buildAcknowledgementEmail(cleanPayload, "ByteProwler <contact@example.com>", "https://byteprowler.dev");
 
     expect(email.to).toBe("visitor@example.com");
     expect(email.subject).toContain("Signal received");

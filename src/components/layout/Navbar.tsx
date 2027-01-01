@@ -69,7 +69,7 @@ export default function Navbar() {
       <div className="flex shrink-0 items-center gap-2 sm:gap-4 font-mono text-xs text-right">
         {/* Responsive View Counter */}
         <div className="hidden sm:flex items-center">
-          {process.env.NEXT_PUBLIC_V2_TRIAL !== "1" && <ViewCounter />}
+          {process.env.NEXT_PUBLIC_V2_COUNTER_ENABLED !== "0" && <ViewCounter />}
         </div>
 
         <div className="hidden md:flex flex-col items-end">

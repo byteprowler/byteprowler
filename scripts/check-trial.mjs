@@ -79,7 +79,7 @@ try {
   const home = await get("/", 200, /ByteProwler/i);
   headers(home, "/");
   assert.ok(home.content.includes('rel="canonical"') && home.content.includes(canonical));
-  assert.ok(home.content.includes("Email disabled for this trial"));
+  assert.ok(home.content.includes("EXECUTE_SECURE_TRANSMIT"));
   assert.ok(!home.content.includes("LINK_ERR") && !home.content.includes("CONNECTING..."));
   assert.ok(home.content === readFileSync(".next/server/pages/index.html", "utf8"), "wrong homepage build");
   const chunks = [...new Set([...home.content.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map(m => m[1]))];
@@ -104,17 +104,12 @@ try {
   await get("/projects/no-such-v2-project", 404);
   await get("/api/contact", 405);
   await get("/api/contact", 400, /"success":false/, "POST", {});
-  await get("/api/contact", 503, /disabled during this trial/, "POST", {
-    name: "Local Trial", email: "test@example.invalid", subject: "No delivery",
-    message: "Synthetic form test with no live recipient.",
-  });
+  // Never send a valid submission from a smoke check. Mock both messages in unit tests.
   await get("/api/view", 405, null, "PUT");
   const signal = await get("/api/view", 503, /VIEW_SIGNAL_UNAVAILABLE/);
   assert.equal(signal.headers.get("cache-control"), "no-store");
   headers(signal, "/api/view");
-  await get("/api/view", 503, /VIEW_SIGNAL_UNAVAILABLE/, "POST", {
-    visitorId: "local-synthetic-token-23456", pagePath: "/",
-  });
+  // A real visitor POST is covered only by isolated mocks.
   await get("/api/github/repo", 400, /INVALID_REPO_QUERY/);
   for (const name of ["github/activity", "github/profile", "discord/presence", "lastfm/recent", "music/recent"]) {
     await get("/api/" + name, 200, /"configured":false/);

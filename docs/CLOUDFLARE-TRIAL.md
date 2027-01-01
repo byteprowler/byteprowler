@@ -1,35 +1,50 @@
 # V2 Cloudflare Workers • hosted trial
 
-**LOCAL HOLD.** The separate trial Worker is **byteprowler-v2**. No hosted trial, connection, changed credential, SQL operation, branch push or production move has been authorized. Keep Netlify V1 on `v1`, leave Vercel serving the existing V2 and keep the V3/main handoff separate.
+**Current hosting branch — https://byteprowler-v2.byteprowler.workers.dev.** This guide supersedes the original isolated trial for email and views only. The hosted Worker still needs a separately authorized release of these edits. No changes to the V3 counter, SQL or hosted configuration are part of this patch.
 
 Branch: `hosting/v2-cloudflare`, based on the live V2 source `1eac563eb5121e7807a984c473af5f27c1737b82`. This is the deployment-linked source. The older origin/v2 tip differs. The trial preparation is local and uncommitted. **HEAD alone still points to the old source.** Verify the local files before authorizing a commit or transfer. No V3 or infrastructure files belong here.
 
-## What is isolated
+## Contact and visitor counter on the V2 Worker
 
-- The branch includes the seven reviewed overlay files. Before edits, the ZIP (SHA-256 `416114FA3B97450EE064E7EEB881055901EE6814F89D405BAE9AFA094CB27620`) and all seven entries matched. API behavior is deliberately different for a hosted rehearsal. Use the **trial** command for every rehearsal. A regular production build is not trial-safe.
-- `NEXT_PUBLIC_V2_TRIAL=1` is **compiled into the application by the trial build script**. The counter is absent from the navbar. GET and POST /api/view return 503 with no-store before obtaining the Supabase client. A 503 is an explicit unavailable state. The production view key or any shared database must never be present. Normal V2 uses browser-local cooldown and a server RPC. This is separate from V3’s deferred visits feature.
-- The trial disables PostHog even if the public configuration and production hostname otherwise match. There is no analytics project, key or Vercel environment to copy. Keep Cloudflare Web Analytics auto-injection off. Worker request metrics are sufficient for hosting performance checks.
-- Email submission is disabled in the UI, the external contact base is ignored, and the API validates input but refuses valid delivery with HTTP 503. The normal code preserves Resend HTTP and Nodemailer. The tests substitute a transport or mock HTTP and use reserved invalid domains. The trial intentionally blocks notifications and acknowledgements. No delivery to owners or visitors.
-- Preserve OpenNext Pages Router support for eight APIs, robot rules and a sitemap generated on demand. Static Pages export failed on the image optimizer. Uploading only the asset directory would omit the APIs. `worker-entry.mjs` forwards the adapter exports and restores four response headers for the image route. `public/_headers` restores those headers on direct assets.
-- The trial asset step checks that the homepage is the same Next build, contains the trial contact label and has no stale destination. It copies the immutable homepage to the static asset root. Keep client bundles and HTML together, refresh on every build, and never copy a prior production index.html. Keep asset-first routing. No global Worker-first flag, catch-all SPA rewrite, R2 or KV cache is needed.
+Use `pnpm run build:trial` on Linux. It still sets `NEXT_PUBLIC_V2_TRIAL=1` to hold PostHog. That flag no longer controls contact or visits. The form posts JSON directly to the original Django backend. The navbar counter uses the V2 Worker independently. The optional build switches NEXT_PUBLIC_V2_CONTACT_ENABLED and NEXT_PUBLIC_V2_COUNTER_ENABLED default to enabled. Set either to 0 and rebuild to disable that feature.
 
-## Local reproduction
+In Cloudflare Workers Builds, open byteprowler-v2 → Settings → Build → Build variables and secrets. Set **NEXT_PUBLIC_CONTACT_API_URL** to the existing V2 Django HTTPS base URL, preserving any base path and omitting /api/contact/send/. For manual builds, export the same variable in the shell before pnpm run build:trial. Next.js requires it at production build time and embeds it in the browser bundle. A runtime-only binding cannot change that bundle. Keep credentials out of this public URL. The form appends /api/contact/send/ and needs no Worker mail credentials.
 
-Run on Linux with the working files from this branch, including untracked source files. Linux verification used Debian 13.5 x86-64 under WSL2, Node v24.24.0, pnpm 12.30.1, next 16.4.6, @opennextjs/cloudflare 1.21.0 and wrangler 4.177.0. Windows-only adapter workarounds are absent. Use a clean Linux filesystem. Keep .env files, .dev.vars, account tokens and production environment values outside it. The dry run packages locally only. For this sample, `v2.example.invalid` deliberately has no public destination.
+**Backend CORS.** If needed, add https://byteprowler-v2.byteprowler.workers.dev (no trailing slash) to Django's CORS_ALLOWED_ORIGINS. At /api/contact/send/ answer the OPTIONS preflight without redirects or authentication. Allow POST and Content-Type for the JSON request. Return Access-Control-Allow-Origin matching that origin on preflight, success and error responses. The form sends no cross-origin cookies. Check with OPTIONS only before any live submission. The hosted allowlist has not been verified.
+
+Cloudflare dashboard → Workers & Pages → **byteprowler-v2** → Settings → Variables and Secrets. Check existing names without revealing their values. Preserve unrelated bindings. The Node-compatible Worker exposes runtime bindings to the server via process.env. The image header wrapper and the analytics/preview settings require no changes.
+
+| Worker setting | Type | Purpose |
+| --- | --- | --- |
+| SUPABASE_URL | Server text or secret | URL of the existing V2 Supabase project. |
+| SUPABASE_SERVICE_ROLE_KEY | Secret | The V2 project's privileged server credential. Never use in client code. |
+| BYTEPROWLER_VIEW_KEY | Optional server text | Match the former V2 identifier exactly. If the old V2 deployment used the built-in default, keep it unset. |
+| NEXT_PUBLIC_SITE_URL | Public build setting | Use the existing HTTPS V2 Worker origin at build time for canonical links and metadata. Keep its runtime value in sync. |
+
+The view API reads `portfolio_views` and calls the existing `record_portfolio_visit` RPC. Use the same Supabase project, row key and existing function to share V2's historic total. The Worker cannot prove which live project or customized key was used. A fresh origin has independent browser storage. The six-hour first-party token and cooldown plus the RPC's repeat-visit result still govern counts. Refreshes and internal routes read without incrementing during cooldown. Missing bindings or provider failures return 503 rather than an invented count. No database migration or SQL command is required here.
+
+### Affected checks only
+
+Start in a clean Linux copy without provider settings, .env or .dev.vars. The local smoke script expects an unconfigured counter and last.fm/GitHub etc. It sends no valid form and no counter increment. Check provider success with mocks only. The local runtime binding tests use a separate workerd fixture for the counter. No fixture, runtime credentials or generated Worker output belongs in a commit.
 
 ```sh
-export NEXT_PUBLIC_SITE_URL=https://v2.example.invalid
-export WRANGLER_SEND_METRICS=false NEXT_TELEMETRY_DISABLED=1
+export NEXT_PUBLIC_SITE_URL='https://byteprowler-v2.byteprowler.workers.dev'
+export NEXT_PUBLIC_CONTACT_API_URL=https://mail.example.invalid/backend/  # offline mock build only
 pnpm install --frozen-lockfile --ignore-scripts
-pnpm exec vitest run --maxWorkers=2
-pnpm lint
-pnpm exec tsc --noEmit --incremental false
+pnpm exec vitest run src/__tests__/unit/hosting-trial.test.ts src/__tests__/components/ContactAnalytics.test.tsx src/__tests__/unit/view-api.test.ts src/__tests__/components/ViewCounter.test.tsx --maxWorkers=2
 pnpm run build:trial
 pnpm run check:trial
-pnpm run smoke:trial
 ```
 
-The smoke script starts Wrangler on loopback port 8798 with inspector port 9487, makes local HTTP requests and stops its own process. It expects blank provider settings, a trial-compiled bundle, all static assets and the same canonical origin used at build time. It deliberately refuses to take a remote test URL. The original frozen lock was used including Linux native optional packages. Install scripts were disabled. If changing pnpm versions, repeat the frozen installation before relying on a build.
+The form tests mock the external POST. The local /api/contact route is outside the form delivery path. Keep live provider settings out of this rehearsal.
+
+## Original isolation record (superseded for contact and views)
+
+- The branch includes the seven reviewed overlay files. Before edits, the ZIP (SHA-256 `416114FA3B97450EE064E7EEB881055901EE6814F89D405BAE9AFA094CB27620`) and all seven entries matched. API behavior is deliberately different for a hosted rehearsal. Use the **trial** command for every rehearsal. A regular production build is not trial-safe.
+- The original hosted rehearsal disabled email delivery and database access. Its test outcomes below describe that earlier package. Use the current activation section above when configuring those two features.
+- The trial disables PostHog even if the public configuration and production hostname otherwise match. There is no analytics project, key or Vercel environment to copy. Keep Cloudflare Web Analytics auto-injection off. Worker request metrics are sufficient for hosting performance checks.
+- Preserve OpenNext Pages Router support for eight APIs, robot rules and a sitemap generated on demand. Static Pages export failed on the image optimizer. Uploading only the asset directory would omit the APIs. `worker-entry.mjs` forwards the adapter exports and restores four response headers for the image route. `public/_headers` restores those headers on direct assets.
+- The trial homepage is regenerated alongside client assets. Its guard now checks the build ID and contact section independently of the release switches. Keep static asset routing first.
 
 ## Linux observation record
 
@@ -43,50 +58,10 @@ The smoke script starts Wrangler on loopback port 8798 with inspector port 9487,
 - The final warm run measured 13 ms for /, 3 ms for /robots.txt, 3.5 ms for /api/view, 3.5 ms for /api/contact (GET rejected), 7 ms for the original avatar and 6 ms for its optimized version. The probe used 20 requests per warm path except the optimizer (five). First isolated tests used the hosted-trial code paths with external integrations unconfigured.
 - A second Linux Webpack production build, OpenNext build and dry run from the final source passed with 55 asset files. Wrangler accepted the exact Worker name and public runtime origin argument in dry-run mode. ASSETS, IMAGES and the self-reference were reported. The dry-run Worker JS SHA-256 was `2adf8266e67dae015addee4827a2fc306c9b455b9b7687ca7e87e6efeca76590`. The authorized trial will need a clean rebuild with the new public origin. This is local QA evidence, not a provider version identifier.
 
-## Cloudflare Free — what remains after a separate trial approval
+## Historical account preparation
 
-**Nothing in this section has been executed against a provider.** The preferred trial path is a one-off CLI upload of the reviewed Linux build to a new Worker. This can be done from the local branch without any push. Do not create a Pages project. Do not connect the existing repository’s default branch, import Vercel settings, select a template that deploys immediately or connect automatic Git builds.
-
-### Dashboard preflight
-
-1. Open **Cloudflare dashboard → Workers & Pages → Overview** in the intended account. Confirm the Workers plan is **Free**. Read the account’s existing workers.dev subdomain and remaining daily request budget. Check Workers & Pages for the exact name `byteprowler-v2`. Stop if a Worker with that name already exists or if the expected name is unavailable. The later CLI command creates the new Worker. Do not overwrite an existing service. If a workers.dev account subdomain has never been set up, the owner must choose and enable it before this later trial. No Vercel alias or custom route is required.
-2. Check **Images → Transformations** or the account’s Images usage panel for the Free allowance and confirm the Worker can bind Images without a paid upgrade. Do not accept a billing prompt. The isolated trial requires no stored Cloudflare Images library. An unconfigured Images service that fails in the account is a hold for image parity.
-3. Use `https://byteprowler-v2.<your-account-subdomain>.workers.dev` as the exact HTTPS origin. Replace the placeholder locally with the real subdomain. Use no trailing slash or extra path. Never reuse the original canonical URL. Confirm the owner accepts a **public** workers.dev site. This config disables version previews, not internet access. If a private audience is necessary, agree a separate Access-protected route before the first upload. Access is not preconfigured. Do not enable automatic analytics, custom domains, production route patterns or Preview builds.
-4. **Worker → Settings → Variables and Secrets:** the isolated trial needs zero secrets. Do not add integrations. Build with NEXT_PUBLIC_SITE_URL set to the new origin and pass the same public value as a runtime text variable with the later CLI command. Build-time values are baked into the client; changing a dashboard variable later requires a rebuild for site metadata. Leave NEXT_PUBLIC_CONTACT_API_URL unset. The local evidence used a placeholder and does not certify your real origin.
-5. **Worker → Settings → Runtime and Bindings:** the local candidate configuration, when approved, is the source of truth. Compatibility date 2026-10-01, flags nodejs_compat and global_fetch_strictly_public; entry worker-entry.mjs; ASSETS from .open-next/assets, IMAGES, and WORKER_SELF_REFERENCE pointing back to byteprowler-v2. Do not add production databases, a cache store, a shared service binding or a route on an existing hostname. No Pages output directory is involved.
-
-### Exact manual command, reserved for later authorization
-
-Use an authorized Linux shell on the reviewed trial worktree, with the intended Cloudflare account already authenticated locally. Keep the credentials out of this repo and build shell. The last command publishes a real Worker. Stop before it until hosted-trial approval. No Git push is necessary for this option.
-
-```sh
-# Replace YOUR-SUBDOMAIN with the account's actual workers.dev label.
-export NEXT_PUBLIC_SITE_URL='https://byteprowler-v2.YOUR-SUBDOMAIN.workers.dev'
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm run build:trial
-pnpm run check:trial
-pnpm run smoke:trial
-# AUTHORIZATION BOUNDARY — the next command uploads and serves the trial.
-pnpm exec wrangler deploy --config wrangler.jsonc --name byteprowler-v2 --var "NEXT_PUBLIC_SITE_URL:$NEXT_PUBLIC_SITE_URL"
-```
-
-In the dashboard after the authorized upload, select **Workers & Pages → byteprowler-v2**. Confirm **Settings → Domains & Routes** contains only the intended workers.dev hostname. Confirm preview URLs are off. Check the three bindings and trial origin. Verify the served page, CSS/JS, project deep links, crawl files and image variants. Check that no view API request or PostHog request originates from the browser, the counter stays absent and the form states that delivery is disabled. Avoid submitting real contact information. Do not run the local write simulator against any other host.
-
-Check **Metrics → CPU time** for warm and cold visits, SSR crawl routes, request failures and CPU-limit errors (including 1102). Inspect p50, p95, p99 when available and account-wide requests and Images use. If Free cannot serve the portfolio reliably, stop the trial and investigate before accepting any plan change. To withdraw, disable only this Worker’s workers.dev route. A disposable trial needs no change to Netlify, Vercel, production branch settings or SQL.
-
-For a separately approved Git integration later, use **Settings → Builds**, repository root, Linux Node 24, pnpm 12.30.1, production branch `hosting/v2-cloudflare` only, trial origin in build settings, build command `pnpm run build:trial`, and the pinned Wrangler command above with the exact HTTPS origin. Turn off previews and non-production builds. Do not connect this by default; connecting a repository can trigger immediate publication. Do not run ordinary next build for a trial.
-
-## Secret inventory — names only for a later independent integration rehearsal
-
-| System | What a later isolated test would require |
-| --- | --- |
-| Email | Server secret RESEND_API_KEY. RESEND_FROM_EMAIL and CONTACT_TO_EMAIL or RESEND_TO_EMAIL are server configuration. Prefer the existing HTTPS route over SMTP. SMTP fallback uses SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_TO. Keep usernames, passwords and addresses private. Verify SMTP compatibility independently. No trial production secrets. |
-| Counter | Server SUPABASE_URL and secret SUPABASE_SERVICE_ROLE_KEY for a completely separate, disposable V2 project. Use a separate BYTEPROWLER_VIEW_KEY. A different view key in the production project is insufficient isolation. The V2 backend uses portfolio_views and record_portfolio_visit. Six hours of browser cooldown and origin-local storage can cause a returning user to be counted again on a new hostname. Neither hosted writes nor a SQL migration are needed for this trial. |
-| Public feeds | GITHUB_USERNAME, LASTFM_USERNAME and secret LASTFM_API_KEY, LISTENBRAINZ_USERNAME, NEXT_PUBLIC_ANILIST_USERNAME and NEXT_PUBLIC_DISCORD_USER_ID are optional. Their unconfigured responses were checked. The trial requires none. |
+The Worker already exists. Use its V2 settings above. Original first-upload instructions have been retired. Analytics remains isolated, no custom domains or other provider routes need changes, and no live tests were performed here.
 | Analytics | Do not supply NEXT_PUBLIC_POSTHOG_KEY or NEXT_PUBLIC_POSTHOG_HOST, and do not copy NEXT_PUBLIC_VERCEL_ENV. The Vercel hostname allowlist is still production-specific. Keep the trial gate enabled regardless of these values. |
-| Public origin | NEXT_PUBLIC_SITE_URL is a public HTTPS URL, not a secret. Use the trial build script. NEXT_PUBLIC_CONTACT_API_URL stays blank to avoid bypassing the same-origin contact policy. Never supply a real API token using NEXT_PUBLIC_ variables. |
-
-Even if secrets appear in a dashboard later, a trial-compiled bundle still blocks mail and visitor access. A future live integration requires explicit separate approval, isolated service providers and a different reviewed configuration. Neither the Cloudflare account nor free tier has been proven by a local Worker test.
 
 ## Published Free limits and references
 
