@@ -26,6 +26,56 @@ describe("GitHub developer telemetry", () => {
       process.env.GITHUB_USERNAME = originalUsername;
     }
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("uses anonymous Workers-compatible requests for both GitHub endpoints", async () => {
+    process.env.GITHUB_USERNAME = "byteprowler";
+    const fetchMock = vi.fn().mockResolvedValueOnce(Response.json({ public_repos: 0, followers: 0 }))
+      .mockResolvedValueOnce(Response.json([]));
+    vi.stubGlobal("fetch", fetchMock);
+    await request().run();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const [url, options] of fetchMock.mock.calls) {
+      expect(new URL(url).origin).toBe("https://api.github.com");
+      expect(options.redirect).toBe("manual");
+      const headers = new Headers(options.headers);
+      expect(headers.get("User-Agent")).toMatch(/^ByteProwler-V2\//);
+      expect(headers.has("Authorization")).toBe(false);
+    }
+  });
+
+  it("distinguishes forbidden requests from quota exhaustion without disclosing upstream data", async () => {
+    process.env.GITHUB_USERNAME = "byteprowler";
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(new Response("private body", { status: 403, headers: { "X-RateLimit-Remaining": "42" } }))
+      .mockRejectedValueOnce(new TypeError("private transport detail")));
+
+    const { run, response } = request();
+    await run();
+    expect(warn.mock.calls).toEqual([
+      ["github.telemetry", { endpoint: "profile", status: 403, reason: "http_error" }],
+      ["github.telemetry", { endpoint: "repos", reason: "fetch_failed" }],
+    ]);
+    expect(response.json).toHaveBeenCalledWith({
+      configured: true, ok: false, message: "GITHUB_SIGNAL_OFFLINE",
+    });
+  });
+
+  it("recognizes exhausted anonymous quota and refuses to follow upstream redirects", async () => {
+    process.env.GITHUB_USERNAME = "byteprowler";
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 403, headers: { "X-RateLimit-Remaining": "0" } }))
+      .mockResolvedValueOnce(Response.redirect("https://example.invalid/"));
+    vi.stubGlobal("fetch", fetchMock);
+    const { run, response } = request();
+    await run();
+    expect(response.json).toHaveBeenCalledWith(expect.objectContaining({ message: "GITHUB_RATE_LIMITED" }));
+    expect(warn).toHaveBeenCalledWith("github.telemetry", { endpoint: "profile", status: 403, reason: "rate_limit" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("returns complete telemetry and preserves zero-valued profile stats", async () => {

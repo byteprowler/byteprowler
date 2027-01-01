@@ -77,6 +77,20 @@ export interface GithubActivity {
 }
 
 
+// GitHub requires an explicit user agent. Return 3xx responses to the caller
+// so Workers never follow redirects to a different origin.
+export function githubRequestOptions(): RequestInit {
+  return {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "ByteProwler-V2/2.0",
+    },
+    redirect: "manual",
+    signal: AbortSignal.timeout(5000),
+  };
+}
+
 export async function fetchGithubActivity(
   username: string,
   limit = 5
@@ -90,11 +104,7 @@ export async function fetchGithubActivity(
   const response = await fetch(
     `https://api.github.com/users/${encodeURIComponent(username)}/events/public`,
     {
-      headers: {
-        Accept: "application/vnd.github+json",
-      },
-      signal: AbortSignal.timeout(5000),
-      redirect: "error",
+      ...githubRequestOptions(),
       next: {
         revalidate: 120,
       }

@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import type { GithubRepoMetadataResponse } from "../../../lib/github";
+import { githubRequestOptions, type GithubRepoMetadataResponse } from "../../../lib/github";
 import { projects } from "../../../lib/projects";
 
 const repoSegmentPattern = /^[A-Za-z0-9_.-]+$/;
@@ -27,14 +27,7 @@ export default async function handler(
   }
 
   try {
-    const headers: HeadersInit = {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-    };
-
-    const response = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
-      headers, redirect: "error", signal: AbortSignal.timeout(5000),
-    });
+    const response = await fetch(`https://api.github.com/repos/${owner}/${repo}`, githubRequestOptions());
 
     if (!response.ok) {
       res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");

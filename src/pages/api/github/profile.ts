@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import type { GithubDeveloperTelemetryResponse } from "../../../lib/github";
+import { githubRequestOptions, type GithubDeveloperTelemetryResponse } from "../../../lib/github";
 
 interface GithubUserPayload {
   public_repos?: number;
@@ -82,13 +82,18 @@ function retryDelaySeconds(responses: (Response | undefined)[]): number {
   return Math.min(86400, Math.max(60, ...delays));
 }
 
-function getHeaders(): HeadersInit {
-  const headers: HeadersInit = {
-    Accept: "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-  };
+// Log only controlled labels and upstream status. Never log request data or GitHub bodies.
+function warnGithubFailure(endpoint: "profile" | "repos", result: PromiseSettledResult<Response>, limited: boolean) {
+  if (result.status === "rejected") {
+    const name = result.reason?.name;
+    const reason = name === "TimeoutError" || name === "AbortError" ? "timeout" : "fetch_failed";
+    console.warn("github.telemetry", { endpoint, reason });
+    return;
+  }
 
-  return headers;
+  const { status, ok } = result.value;
+  const reason = limited ? "rate_limit" : ok ? "invalid_payload" : "http_error";
+  console.warn("github.telemetry", { endpoint, status, reason });
 }
 
 function buildPrimaryLanguages(repos: GithubRepoPayload[]) {
@@ -121,11 +126,7 @@ export default async function handler(
     return res.status(200).json({ configured: false, ok: false, message: "GITHUB_CONFIG_MISSING" });
   }
 
-  const options = {
-    headers: getHeaders(),
-    signal: AbortSignal.timeout(5000),
-    redirect: "error" as const,
-  };
+  const options = githubRequestOptions();
   const [userResult, reposResult] = await Promise.allSettled([
     fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, options),
     fetch(
@@ -144,6 +145,13 @@ export default async function handler(
     ? reposPayload.filter((repo) => repo.private === false && !repo.fork)
     : undefined;
 
+  const rateLimited = await Promise.all([
+    isRateLimited(userResponse),
+    isRateLimited(reposResponse),
+  ]);
+  if (!user) warnGithubFailure("profile", userResult, rateLimited[0]);
+  if (!repos) warnGithubFailure("repos", reposResult, rateLimited[1]);
+
   if (!user && !repos) {
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
     if (userResponse?.status === 404) {
@@ -154,10 +162,6 @@ export default async function handler(
       });
     }
 
-    const rateLimited = await Promise.all([
-      isRateLimited(userResponse),
-      isRateLimited(reposResponse),
-    ]);
     if (rateLimited.some(Boolean)) {
       return res.status(200).json({
         configured: true,
@@ -211,11 +215,6 @@ export default async function handler(
   } else {
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
   }
-
-  const rateLimited = await Promise.all([
-    isRateLimited(userResponse),
-    isRateLimited(reposResponse),
-  ]);
 
   return res.status(200).json({
     configured: true,
