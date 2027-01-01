@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "version",
+    "id",
+    "sourceBranch",
+    "commit",
+    "tree",
+    "destination",
+    "checks",
+    "status",
+    "notBefore",
+    "expiresAt"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "pattern": "^[a-z0-9-]{3,80}$",
+      "type": "string"
+    },
+    "sourceBranch": {
+      "pattern": "^v[1-9][0-9]*$",
+      "type": "string"
+    },
+    "commit": {
+      "$ref": "#/$defs/sha"
+    },
+    "tree": {
+      "$ref": "#/$defs/sha"
+    },
+    "baseline": {
+      "$ref": "#/$defs/sha"
+    },
+    "destination": {
+      "type": "string",
+      "pattern": "^(main|v[1-9][0-9]*)$"
+    },
+    "status": {
+      "enum": [
+        "approved",
+        "cancelled",
+        "pending"
+      ]
+    },
+    "notBefore": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "checks": {
+      "type": "object",
+      "required": [
+        "commit",
+        "result",
+        "run"
+      ],
+      "properties": {
+        "commit": {
+          "$ref": "#/$defs/sha"
+        },
+        "result": {
+          "const": "success"
+        },
+        "run": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "destination": {
+        "const": "main"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "baseline"
+    ]
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    }
+  }
+}

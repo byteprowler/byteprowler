@@ -1,0 +1,11 @@
+name: Generation CI
+on:
+  push:
+    branches: [v3]
+  pull_request:
+    branches: [v3]
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: byteprowler/bytepr0wler/.github/workflows/generation-ci.yml@REPLACE_WITH_APPROVED_INFRASTRUCTURE_COMMIT
