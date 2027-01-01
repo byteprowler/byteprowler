@@ -9,8 +9,8 @@ describe("production discovery", () => {
     expect(canonicalUrl("https://preview.example/projects/?filter=x#top")).toBe(`${SITE_URL}/projects`);
   });
   it("has an available social fallback and absolute image URL", () => {
-    expect(existsSync("public/og-byteprowler.jpg")).toBe(true);
-    expect(absoluteImage()).toBe(`${SITE_URL}/og-byteprowler.jpg`);
+    expect(existsSync("public/og-byteprowler-v3.jpg")).toBe(true);
+    expect(absoluteImage()).toBe(`${SITE_URL}/og-byteprowler-v3.jpg`);
   });
   it("adds ProwlerPOS with honest prototype data without extending the homepage", () => {
     const project = getProjectBySlug("prowlerpos");

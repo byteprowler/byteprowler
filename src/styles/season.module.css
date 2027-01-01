@@ -1,0 +1,63 @@
+.layer {
+  visibility: hidden;
+  position: absolute;
+  /* Keep the caption and the Turn sheet focus ring clear. */
+  inset: 12% 0 max(16%, 4rem);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer[data-running="true"] { visibility: visible; }
+  .layer:not([data-running="true"]) > * { animation-play-state: paused; }
+
+  /* Each narrow track spans the print, so percentage travel scales with the sheet. */
+  .flake {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 5px;
+    opacity: 0;
+    animation: drift 5s linear;
+  }
+  .flake::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 5px;
+    border-radius: 60% 45% 65% 40%;
+    background: white;
+  }
+  .flake:nth-child(even) { --sway: -10px; animation-duration: 4.6s; }
+  .flake:nth-child(3n) { width: 3px; animation-duration: 4.2s; }
+  .flake:nth-child(3n)::before { height: 3px; }
+  .flake:nth-child(4n) { --sway: 7px; width: 4px; }
+
+  .burst {
+    position: absolute;
+    left: 18%;
+    top: 37%;
+    width: clamp(44px, 10vw, 110px);
+    height: clamp(44px, 10vw, 110px);
+    background: repeating-conic-gradient(#edff84 0deg 2deg, transparent 2deg 24deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 34%, black 36% 57%, transparent 59%);
+    mask-image: radial-gradient(circle, transparent 34%, black 36% 57%, transparent 59%);
+    opacity: 0;
+    animation: bloom 1.6s ease-out .35s;
+  }
+  .burst + .burst { left: 71%; top: 18%; animation-delay: 1.55s; }
+}
+
+@keyframes drift {
+  from { transform: translate(0, -3%); opacity: 0; }
+  12%, 84% { opacity: .86; }
+  35% { transform: translate(var(--sway, 14px), 33%); }
+  70% { transform: translate(2px, 69%); }
+  to { transform: translate(var(--sway, 14px), 100%); opacity: 0; }
+}
+
+@keyframes bloom {
+  from { transform: scale(.12); opacity: 0; }
+  28% { opacity: .75; }
+  to { transform: translateY(6px) scale(1); opacity: 0; }
+}

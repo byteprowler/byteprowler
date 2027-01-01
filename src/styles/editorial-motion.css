@@ -1,0 +1,90 @@
+:root {
+  --bp-response: 150ms;
+  --bp-fold: 460ms;
+  --bp-route: 360ms;
+  --bp-image: 420ms;
+  --bp-stagger: 40ms;
+  --bp-settle: cubic-bezier(.2,.75,.22,1);
+  --bp-release: cubic-bezier(.55,.08,.86,.45);
+  --bp-spring: cubic-bezier(.23,1.18,.42,1);
+}
+::view-transition-group(*) { animation-duration: var(--bp-image); animation-timing-function: var(--bp-settle); }
+::view-transition-group(privacy-notice),
+::view-transition-old(privacy-notice),
+::view-transition-new(privacy-notice) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --bp-response: 0ms; --bp-fold: 0ms; --bp-route: 0ms; --bp-image: 0ms; --bp-stagger: 0ms; }
+}
+
+
+/* Reserve the same baseline and descender space before, during and after entry.
+   The masks never transform. Only their contents do. */
+[data-lines], [data-line] {
+  display: block;
+  line-height: 1.12;
+  /* Allow for the left edge of an A and negative tracking on the final letter. */
+  padding-inline: .05em .09em;
+}
+[data-editorial="label"] [data-line] { line-height: inherit; }
+[data-line] {
+  overflow: hidden;
+  overflow: clip;
+}
+[data-line] + br { display: none; }
+[data-lines] [data-line] { display: contents; }
+[data-entered] [data-lines]:not([data-measuring]) [data-line] {
+  display: block;
+  margin-inline: -.05em -.09em;
+}
+[data-line]:nth-of-type(2) { --word-index: 1; }
+[data-word] {
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  /* Leave real space below the baseline even when the type moves. */
+  line-height: 1;
+  padding-bottom: .12em;
+  transform-origin: center top;
+}
+[data-editorial="label"] [data-word] { line-height: inherit; padding-bottom: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-entered] [data-word]:not([data-static] *) {
+    animation: settle-type 680ms cubic-bezier(.17,.78,.21,1) backwards;
+    animation-delay: min(calc(var(--word-index, 0) * 90ms), 240ms);
+  }
+  [data-entered][data-editorial="label"] [data-word] {
+    animation: set-label 540ms var(--bp-settle);
+  }
+  [data-entered][data-editorial="plate"] > img {
+    animation: set-plate 900ms var(--bp-settle);
+  }
+  [data-entered][data-editorial="print"] > span[aria-hidden] {
+    animation: register-ink 780ms var(--bp-settle);
+  }
+  [data-entered][data-editorial="print"] > span:nth-child(2) {
+    --ink-offset: -.22em;
+  }
+}
+
+@keyframes settle-type {
+  from { transform: translateY(min(.15em, 16px)) scaleY(.86); opacity: .24; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes set-label {
+  from { transform: translateX(-.65em); opacity: .35; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Keep the frame, shared-image geometry and video controls stationary. */
+@keyframes set-plate {
+  from { transform: scale(1.14) translateY(4%); }
+  to { transform: none; }
+}
+
+@keyframes register-ink {
+  from { translate: var(--ink-offset, .22em) .1em; }
+  to { translate: 0 0; }
+}

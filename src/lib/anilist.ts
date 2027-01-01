@@ -224,7 +224,7 @@ export interface AniListActivityNode {
   };
 }
 
-async function requestAniList<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+async function requestAniList<T>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
   const response = await fetch(ANILIST_API_URL, {
     method: "POST",
     headers: {
@@ -232,6 +232,7 @@ async function requestAniList<T>(query: string, variables: Record<string, unknow
       Accept: "application/json",
     },
     body: JSON.stringify({ query, variables }),
+    signal,
   });
 
   if (!response.ok) {
@@ -282,13 +283,15 @@ export function normalizeActivity(node: AniListActivityNode): AniListActivityIte
   };
 }
 
-export async function fetchFavoriteAnime(username: string): Promise<AniListAnime[]> {
+export async function fetchFavoriteAnime(username: string, options: { limit?: number; signal?: AbortSignal } = {}): Promise<AniListAnime[]> {
   const cleanUsername = username.trim();
   if (!cleanUsername) {
     return [];
   }
 
   const favorites: AniListAnime[] = [];
+  const perPage = Math.min(FAVORITES_PER_PAGE, options.limit ?? FAVORITES_PER_PAGE);
+  if (perPage < 1) return favorites;
 
   for (let page = 1; page <= MAX_FAVORITES_PAGES; page += 1) {
     const data = await requestAniList<{
@@ -303,8 +306,8 @@ export async function fetchFavoriteAnime(username: string): Promise<AniListAnime
     }>(GET_USER_FAVOURITES_QUERY, {
       username: cleanUsername,
       page,
-      perPage: FAVORITES_PER_PAGE,
-    });
+      perPage,
+    }, options.signal);
 
     const animePage = data?.User?.favourites?.anime;
     const nodes = animePage?.nodes;
@@ -312,7 +315,8 @@ export async function fetchFavoriteAnime(username: string): Promise<AniListAnime
       favorites.push(...nodes);
     }
 
-    if (!animePage?.pageInfo?.hasNextPage) {
+    if (options.limit !== undefined && favorites.length >= options.limit) return favorites.slice(0, options.limit);
+    if (!animePage?.pageInfo?.hasNextPage || perPage < FAVORITES_PER_PAGE) {
       break;
     }
   }
@@ -325,7 +329,8 @@ export const fetchUserFavourites = fetchFavoriteAnime;
 export async function fetchAniListActivity(
   username: string,
   limit = 5,
-  requestLimit = Math.max(limit * 2, 10)
+  requestLimit = Math.max(limit * 2, 10),
+  signal?: AbortSignal,
 ): Promise<AniListActivityItem[]> {
   const cleanUsername = username.trim();
   if (!cleanUsername) return [];
@@ -334,14 +339,15 @@ export async function fetchAniListActivity(
   const safeRequestLimit = Math.min(Math.max(requestLimit, safeLimit), 20);
   const userData = await requestAniList<{ User?: { id?: number } }>(GET_USER_ID_QUERY, {
     username: cleanUsername,
-  });
+  }, signal);
   const userId = userData.User?.id;
 
   if (!userId) return [];
 
   const activityData = await requestAniList<{ Page?: { activities?: AniListActivityNode[] } }>(
     GET_USER_ACTIVITY_BY_ID_QUERY,
-    { userId, limit: safeRequestLimit }
+    { userId, limit: safeRequestLimit },
+    signal,
   );
 
   return (activityData.Page?.activities || [])

@@ -7,7 +7,13 @@ function productionOrigin(value: string) {
   return "https://byteprowler.vercel.app";
 }
 export const SITE_URL = productionOrigin(configuredOrigin);
-export const DEFAULT_OG_IMAGE = "/og-byteprowler.jpg";
+
+// The release stays offline even if the host already has counter credentials.
+// Revisit this switch only with the independent hosted counter rollout.
+export function isHomepageCountingEnabled(): boolean {
+  return false;
+}
+export const DEFAULT_OG_IMAGE = "/og-byteprowler-v3.jpg";
 export function canonicalUrl(path = "/") {
   const pathname = new URL(path, SITE_URL).pathname.replace(/\/+$/, "") || "/";
   return `${SITE_URL}${pathname}`;

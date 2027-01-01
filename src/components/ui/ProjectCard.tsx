@@ -25,10 +25,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
     });
     const githubRepo = githubSignal?.repo;
     const githubHref = isPublicRepo ? githubRepo?.url || project.githubUrl : undefined;
-    const statusColors = {
+    const statusColors: Record<Project["status"], string> = {
         COMPLETE: "bg-neon-green/10 text-neon-green border-neon-green/30",
         PROTOTYPE: "bg-neon-blue/10 text-neon-blue border-neon-blue/30",
         ACTIVE_DEV: "bg-neon-purple/10 text-neon-purple border-neon-purple/30",
+        IN_DEVELOPMENT: "bg-neon-purple/10 text-neon-purple border-neon-purple/30",
+        ARCHIVED: "bg-gray-500/10 text-gray-300 border-gray-500/30",
+        PAUSED_PROTOTYPE: "bg-amber-500/10 text-amber-300 border-amber-500/30",
     };
 
     return (
@@ -123,8 +126,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 {/* Core Case Study Router Action */}
                 <Link
                     href={`/projects/${project.slug}`}
+                    prefetch={false}
+                    data-route-focus={`project-${project.slug}`}
                     aria-label={`View ${project.title} case study`}
-                    className="text-xs font-mono font-bold text-neon-lime hover:text-white flex items-center gap-1 group/btn transition-colors duration-200 cursor-pointer"
+                    className="scroll-mt-28 text-xs font-mono font-bold text-neon-lime hover:text-white flex items-center gap-1 group/btn transition-colors duration-200 cursor-pointer"
                 >
                     <span>VIEW CASE STUDY</span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-neon-lime group-hover/btn:text-white transition-colors duration-200" />

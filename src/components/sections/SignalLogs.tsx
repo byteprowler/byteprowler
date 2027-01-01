@@ -3,9 +3,8 @@ import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, MessageCircle, Radio, RefreshCw, ShieldAlert, Signal, Tv } from "lucide-react";
 import { fetchAniListActivity, type AniListActivityItem } from "../../lib/anilist";
-import { fetchMusicActivity } from "../../lib/music";
+import { fetchMusicActivity, listeningNote } from "../../lib/music";
 import { siteSettings } from "../../lib/content/siteSettings";
-import TrackCard from "../ui/TrackCard";
 import DiscordPresence from "./DiscordPresence";
 import { capturePortfolioEvent } from "../../lib/posthog";
 
@@ -14,8 +13,6 @@ type SignalTab = "anilist" | "music" | "discord";
 const SIGNAL_ACTIVITY_LIMIT = 6;
 const ANILIST_ACTIVITY_REQUEST_LIMIT = 10;
 const ANILIST_ACTIVITY_STALE_TIME = 1000 * 60 * 45;
-const MUSIC_STALE_TIME = 1000 * 60;
-const MUSIC_BACKGROUND_REFRESH_INTERVAL = 1000 * 60 * 5;
 
 function formatActivityDate(createdAt: number) {
   if (!createdAt) return "RECENT";
@@ -156,75 +153,26 @@ function AniListActivityPanel() {
 function MusicLogPanel() {
   const [refreshNonce, setRefreshNonce] = useState(0);
   const { data, isLoading, isFetching, error, dataUpdatedAt } = useQuery({
-    queryKey: ["musicRecentTracks", refreshNonce],
+    queryKey: ["musicActivity", refreshNonce],
     queryFn: ({ signal }) => fetchMusicActivity(signal, refreshNonce),
-    staleTime: MUSIC_STALE_TIME,
-    refetchInterval: MUSIC_BACKGROUND_REFRESH_INTERVAL,
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
+    refetchInterval: 300_000,
+    staleTime: 60_000,
+    retry: false,
   });
+  const tracks = data?.tracks ?? [];
 
-  const tracks = (data?.tracks || []).slice(0, SIGNAL_ACTIVITY_LIMIT);
-  const nowPlaying = tracks.find((track) => track.isPlaying);
-  const recentTracks = (nowPlaying ? tracks.filter((track) => !track.isPlaying) : tracks).slice(
-    0,
-    nowPlaying ? SIGNAL_ACTIVITY_LIMIT - 1 : SIGNAL_ACTIVITY_LIMIT
-  );
-  const displayTracks = nowPlaying ? [nowPlaying, ...recentTracks] : recentTracks;
-  const providerName = data?.provider === "listenbrainz" ? "ListenBrainz" : "Last.fm";
-  const isUnconfigured = data?.configured === false || data?.message === "MUSIC_CONFIG_MISSING";
-  const isOffline = !!error || data?.message === "MUSIC_SIGNAL_OFFLINE";
-  const header = (
-    <SignalPanelHeader
-      signal="MUSIC_LOG"
-      lastSyncedAt={dataUpdatedAt}
-      isFetching={isFetching}
-      onRefresh={() => {
-        capturePortfolioEvent("portfolio_activity_refreshed", { activity_type: "music" });
-        setRefreshNonce(Date.now());
-      }}
-      disabled={false}
-      ariaLabel="Refresh music signal"
-    />
-  );
-
-  if (isLoading) {
-    return <div className="flex flex-col gap-4">{header}<SignalSkeleton label="SYNCING_MUSIC_SIGNAL" /></div>;
-  }
-
-  if (isUnconfigured) {
-    return <div className="flex flex-col gap-4">{header}<SignalState tone="purple" label="MUSIC_CONFIG_MISSING" copy="Set LISTENBRAINZ_USERNAME or LASTFM_API_KEY and LASTFM_USERNAME to show listening history." /></div>;
-  }
-
-  if (isOffline) {
-    return <div className="flex flex-col gap-4">{header}<SignalState tone="red" label="MUSIC_SIGNAL_OFFLINE" copy={`${providerName} activity is temporarily unavailable. No playback is loaded.`} /></div>;
-  }
-
-  if (tracks.length === 0) {
-    return <div className="flex flex-col gap-4">{header}<SignalState tone="neutral" label="NO_RECENT_TRACKS" copy={`No recent ${providerName} tracks were detected.`} /></div>;
-  }
-
-  return (
-    <div className="flex flex-col gap-4">
-      {header}
-      <div>
-        <div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-neon-blue">
-          <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{nowPlaying ? "NOW_PLAYING + RECENT_SIGNALS" : "RECENT_SIGNALS"}</span>
-        </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {displayTracks.map((track) => (
-            <TrackCard
-              key={track.id}
-              track={track}
-              provider={data?.provider ?? "lastfm"}
-              profileUrl={data?.profileUrl}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  return <div className="flex flex-col gap-4">
+    <SignalPanelHeader signal="MUSIC_LOG" lastSyncedAt={dataUpdatedAt} isFetching={isFetching}
+      onRefresh={() => setRefreshNonce(value => value + 1)} ariaLabel="Refresh public listening activity" />
+    {isLoading && <SignalSkeleton label="SYNCING_MUSIC_ACTIVITY" />}
+    {(error || data?.configured === false) && <SignalState tone="red" label="MUSIC_UNAVAILABLE" copy="Public listening activity is temporarily unavailable." />}
+    {data?.configured && !error && (tracks.length ? <ul className="divide-y divide-white/10">
+      {tracks.map(track => <li key={track.id} className="py-2">
+        {track.trackUrl ? <a href={track.trackUrl}>{track.title} ↗</a> : <strong>{track.title}</strong>}
+        <p>{listeningNote(track)}</p>
+      </li>)}
+    </ul> : <SignalState tone="neutral" label="NO_RECENT_TRACKS" copy="No recent public listens." />)}
+  </div>;
 }
 
 function SignalState({ label, copy, tone }: { label: string; copy: string; tone: "purple" | "red" | "neutral" }) {
@@ -309,7 +257,7 @@ export default function SignalLogs() {
           <div className="flex flex-col gap-1.5">
             <h3 className="text-2xl font-black uppercase leading-tight text-white sm:text-3xl">Signal Logs</h3>
             <p className="text-sm uppercase text-gray-400">
-              {"// Recent AniList activity, Last.fm scrobbling, and public Discord presence signals."}
+              {"// Recent AniList activity, ListenBrainz history, and public Discord presence signals."}
             </p>
           </div>
 

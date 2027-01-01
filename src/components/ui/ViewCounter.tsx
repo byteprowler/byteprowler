@@ -1,112 +1,84 @@
+import { getConsent, usePrivacyConsent, visitKey } from "@/lib/privacyConsent";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { Eye } from "lucide-react";
 
-const VISITOR_ID_KEY = "byteprowler_anon_visitor_id";
-const VIEW_COOLDOWN_KEY = "byteprowler_view_cooldown_until";
-const VIEW_COOLDOWN_MS = 1000 * 60 * 60 * 6;
-
-function createVisitorId() {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-
-  return `visitor_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+function visitToken(day: string) {
+  const stored = localStorage.getItem(visitKey);
+  if (stored?.startsWith(day + ":") && /^[a-f0-9]{32}$/.test(stored.slice(11))) return stored.slice(11);
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+  localStorage.setItem(visitKey, day + ":" + token);
+  return token;
 }
 
-function getAnonymousVisitorId() {
-  try {
-    const existingId = localStorage.getItem(VISITOR_ID_KEY);
-    const expires = Number(localStorage.getItem(`${VISITOR_ID_KEY}_expires`) || 0);
-    if (existingId && expires > Date.now()) return existingId;
-
-    const nextId = createVisitorId();
-    localStorage.setItem(VISITOR_ID_KEY, nextId);
-    localStorage.setItem(`${VISITOR_ID_KEY}_expires`, String(Date.now() + VIEW_COOLDOWN_MS));
-    return nextId;
-  } catch {
-    return "";
-  }
-}
-
-function isCooldownActive() {
-  try {
-    const cooldownUntil = Number(localStorage.getItem(VIEW_COOLDOWN_KEY) || 0);
-    return Number.isFinite(cooldownUntil) && cooldownUntil > Date.now();
-  } catch {
-    return false;
-  }
-}
-
-function setViewCooldown() {
-  try {
-    localStorage.setItem(VIEW_COOLDOWN_KEY, String(Date.now() + VIEW_COOLDOWN_MS));
-  } catch {
-    // localStorage can be unavailable in hardened browsers; server-side safeguards still apply.
-  }
-}
-
-/**
- * ViewCounter displays the public portfolio count without storing personal data.
- * It sends only an anonymous browser-generated visitor id and the current path.
- */
-export default function ViewCounter() {
+export default function ViewCounter({ variant = "terminal" }: { variant?: "terminal" | "print" }) {
   const [views, setViews] = useState<number | null>(null);
   const [hasError, setHasError] = useState(false);
   const { pathname } = useRouter();
+  const { consent, ready } = usePrivacyConsent();
+  const mayCount = consent?.analytics === true;
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    let active = true;
+    if (!ready) return;
+    const controller = new AbortController();
+    const { signal } = controller;
 
-    const syncCounter = async () => {
+    async function syncCounter() {
       try {
-        const wasCoolingDown = isCooldownActive();
-        const visitorId = getAnonymousVisitorId();
-        const shouldIncrement = pathname === "/" && Boolean(visitorId) && !wasCoolingDown;
-        const response = await fetch("/api/view", {
-          method: shouldIncrement ? "POST" : "GET",
-          headers: { "Content-Type": "application/json" },
-          body: shouldIncrement
-            ? JSON.stringify({
-                visitorId,
-                pagePath: "/",
-              })
-            : undefined,
-        });
+        const response = await fetch("/api/view", { method: "GET", signal });
+        if (!response.ok) throw new Error();
+        const { count, day } = await response.json();
+        if (signal.aborted) return;
+        if (!Number.isSafeInteger(count) || count < 0) throw new Error();
+        setViews(count);
+        setHasError(false);
+        if (!mayCount || pathname !== "/" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
 
-        if (!response.ok) {
-          throw new Error("HTTP response link terminal error");
-        }
-
-        const data = await response.json();
-
-        if (typeof data.count === "number" && Number.isFinite(data.count)) {
-          if (active) { setViews(data.count); setHasError(false); }
-          if (shouldIncrement && (data.counted || data.cooldownActive)) {
-            setViewCooldown();
+        async function record() {
+          if (signal.aborted || !getConsent()?.analytics || document.visibilityState !== "visible") return;
+          if (localStorage.getItem(visitKey + "_counted") === day) return;
+          const token = visitToken(day);
+          const result = await fetch("/api/view", {
+            method: "POST", signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ day, token, pagePath: "/", analytics: true }),
+          });
+          if (!result.ok) return;
+          const update = await result.json();
+          if (signal.aborted || !getConsent()?.analytics) return;
+          if (Number.isSafeInteger(update.count) && update.count >= count) {
+            setViews(update.count);
+            localStorage.setItem(visitKey + "_counted", day);
           }
-        } else {
-          throw new Error("Stream integrity error: count missing from data object");
         }
-      } catch (error) {
-        try { localStorage.removeItem(VIEW_COOLDOWN_KEY); } catch { /* Storage is optional. */ }
-        console.error("ViewCounter synchronization failed:", error);
-        if (active) setHasError(true);
+        // Serialize first visits across tabs where available. Postgres owns deduplication.
+        if (navigator.locks) await navigator.locks.request(visitKey, record);
+        else await record();
+      } catch {
+        // A failed write or blocked storage leaves the last successful read intact.
+        if (!signal.aborted) setHasError(true);
       }
-    };
+    }
 
     void syncCounter();
-    return () => { active = false; };
-  }, [pathname]);
+    return () => controller.abort();
+  }, [ready, mayCount, pathname]);
 
   const padViews = views !== null ? String(views).padStart(6, "0") : "------";
+
+  if (variant === "print") {
+    if (views === null) return <span>{hasError ? "Homepage visits unavailable" : "V3 homepage visits"}</span>;
+    return <span>
+      {views.toLocaleString("en-US")} V3 homepage {views === 1 ? "visit" : "visits"}<br />
+      <small>Opted-in browsers · once per day</small>
+    </span>;
+  }
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2 border border-neon-lime/15 bg-black/60 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-sm font-mono text-[10px] sm:text-[11px] uppercase select-none transition-all duration-300 neon-border-lime">
       <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-neon-lime animate-pulse shrink-0" />
-      <span className="text-gray-400 font-bold tracking-widest text-[10px] sm:text-[10px] max-[440px]:hidden">VIEWS:</span>
-      {hasError ? (
+      <span className="text-gray-400 font-bold tracking-widest text-[10px] sm:text-[10px] max-[440px]:hidden">V3 HOME:</span>
+      {hasError && views === null ? (
         <span className="text-red-500 font-black tracking-wider text-[10px] sm:text-[11px] bg-red-950/20 px-1 rounded-sm">
           LINK_ERR
         </span>

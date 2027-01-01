@@ -3,9 +3,9 @@ import { createMusicService } from "../../../lib/listenbrainz";
 import type { ListeningTrack, MusicActivity, MusicSettings } from "../../../lib/music";
 import { fetchRecentLastFmTracks } from "../../../lib/lastfm";
 
-type MusicResponse = MusicActivity;
+import { siteSettings } from "@/lib/content/siteSettings";
 
-const listenBrainzUsername = process.env.LISTENBRAINZ_USERNAME?.trim() ?? "";
+const listenBrainzUsername = process.env.LISTENBRAINZ_USERNAME?.trim() || (siteSettings.music.enabled && siteSettings.music.provider === "listenbrainz" ? siteSettings.music.username.trim() : "");
 const listenBrainzSettings: MusicSettings = {
   provider: "listenbrainz",
   enabled: Boolean(listenBrainzUsername),
@@ -13,8 +13,8 @@ const listenBrainzSettings: MusicSettings = {
   profileUrl: listenBrainzUsername
     ? `https://listenbrainz.org/user/${encodeURIComponent(listenBrainzUsername)}/`
     : "https://listenbrainz.org/",
-  recentLimit: 5,
-  showNowPlaying: true,
+  recentLimit: siteSettings.music.recentLimit,
+  showNowPlaying: siteSettings.music.showNowPlaying,
 };
 const getListenBrainzActivity = createMusicService(listenBrainzSettings);
 
@@ -60,7 +60,8 @@ async function getLastFmActivity(settings: MusicSettings, cacheBust?: string): P
   };
 }
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse<MusicResponse>) {
+export default async function handler(req: NextApiRequest, res: NextApiResponse<MusicActivity>) {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({
@@ -74,10 +75,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
 
   const refresh = typeof req.query.refresh === "string" ? req.query.refresh : undefined;
   const settings = listenBrainzSettings.enabled ? listenBrainzSettings : getLastFmSettings();
-  res.setHeader(
-    "Cache-Control",
-    refresh ? "no-store, max-age=0" : "s-maxage=60, stale-while-revalidate=240",
-  );
 
   if (!settings.enabled) {
     return res.status(200).json({
@@ -89,20 +86,26 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
     });
   }
 
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  res.once("close", cancel);
   try {
     const activity = settings.provider === "listenbrainz"
-      ? await getListenBrainzActivity(AbortSignal.timeout(10_000), Boolean(refresh))
+      ? await getListenBrainzActivity(controller.signal, Boolean(refresh))
       : await getLastFmActivity(settings, refresh);
-    return res.status(200).json(activity);
+    if (!controller.signal.aborted) res.status(200).json(activity);
   } catch {
-    console.error("MUSIC_SIGNAL_OFFLINE");
-    return res.status(200).json({
+    if (controller.signal.aborted) return;
+    res.setHeader("Retry-After", "60");
+    return res.status(503).json({
       configured: true,
       provider: settings.provider,
       profileUrl: settings.profileUrl,
       tracks: [],
       message: "MUSIC_SIGNAL_OFFLINE",
     });
+  } finally {
+    res.removeListener("close", cancel);
   }
 }
 

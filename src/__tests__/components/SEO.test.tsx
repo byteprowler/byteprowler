@@ -25,4 +25,14 @@ describe("SEO head", () => {
     expect(html).toContain("noindex, follow");
     expect(html).not.toContain('rel="canonical"');
   });
+  it("keeps the production canonical while preventing preview indexing", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
+    try {
+      const html = renderToStaticMarkup(<SEO title="Preview" description="Fixture" url="/lab" />);
+      expect(html).toContain("noindex, nofollow");
+      expect(html).toContain(`rel="canonical" href="${SITE_URL}/lab"`);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

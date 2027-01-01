@@ -1,0 +1,88 @@
+{
+  "branch": "v3",
+  "base": "46983a6388b446597f8747c1b8688c26519dc20c",
+  "sourceInventorySHA256": "1b3f74b5d151fed1b39db50af105f314732967f10f0afbd938ea34164c907b92",
+  "entries": 261,
+  "format": "UTF-8 path byte order, mode SP Git blob ID TAB path LF, from base with omissions and changed blobs below.",
+  "excluded": [
+    "docs/milestones/v3-candidate.json",
+    "supabase/migrations/20261230000000_v3_homepage_visits.sql"
+  ],
+  "changes": [
+    {
+      "path": "RELEASE_CHECKLIST.md",
+      "mode": "100644",
+      "oid": "9952da943fa9ea06f0ff02de2dd4f78bbad59cf3"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "mode": "100644",
+      "oid": "3189b8060890c216859f7112d13637baa047f4a9"
+    },
+    {
+      "path": "docs/LEARNING.md",
+      "mode": "100644",
+      "oid": "32a39bdb8431589e157b1bf2db4e39c5820eec71"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "mode": "100644",
+      "oid": "ea84ab540a104487a731d22bf1ef40db3b846dd2"
+    },
+    {
+      "path": "docs/VERIFICATION.md",
+      "mode": "100644",
+      "oid": "67ffa3a4d459f0643d7364a23e0031f479361b2f"
+    },
+    {
+      "path": "docs/milestones/README.md",
+      "mode": "100644",
+      "oid": "457b2096a0a706b4a3df7dbc8f3c825f48302f96"
+    },
+    {
+      "path": "docs/milestones/v3-homepage-visits.md",
+      "mode": "100644",
+      "oid": "2a2aa4907f9666c750b8d622bba1a2a4a4bfed98"
+    },
+    {
+      "path": "docs/milestones/v3-owner-launch.md",
+      "mode": "100644",
+      "oid": "fb98d3fc366d57d8015ebe3a65a0e1c488e2c408"
+    },
+    {
+      "path": "e2e/compatibility.spec.ts",
+      "mode": "100644",
+      "oid": "4beec436f3e0fdadfcd1f120fb9a7ed70754bc7a"
+    },
+    {
+      "path": "src/__tests__/unit/view-api.test.ts",
+      "mode": "100644",
+      "oid": "63214b48378fcbb656047cd9a78dae2abb093546"
+    },
+    {
+      "path": "src/components/layout/Privacy.tsx",
+      "mode": "100644",
+      "oid": "ed4b61332bb5940cfb5dedc7c10be467b7ebdf64"
+    },
+    {
+      "path": "src/lib/site.ts",
+      "mode": "100644",
+      "oid": "8fbb3f30992f1d6e5db18ff188b3f04ea1bd9875"
+    },
+    {
+      "path": "src/pages/api/view.ts",
+      "mode": "100644",
+      "oid": "c312c487acce1e41b6062eba17602891a6ce39a8"
+    },
+    {
+      "path": "src/pages/index.tsx",
+      "mode": "100644",
+      "oid": "4bf4f81bf5456fcdd2e4cdbc579572a32da5a7e8"
+    },
+    {
+      "path": "src/pages/privacy.tsx",
+      "mode": "100644",
+      "oid": "cd7532427bc6345aefd1b03d0ec9df918de98c55"
+    }
+  ]
+}
