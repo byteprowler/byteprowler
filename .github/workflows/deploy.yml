@@ -2,6 +2,11 @@ name: Deploy to Vercel
 
 on:
   workflow_dispatch:
+    inputs:
+      approval:
+        description: 'Confirm the full main SHA, UTC start and UTC end separated by single spaces'
+        type: string
+        required: true
 
 permissions: {}
 concurrency:
@@ -44,6 +49,12 @@ jobs:
           BP_V3_APPROVED_SHA: ${{ vars.BP_V3_APPROVED_SHA }}
           BP_LAUNCH_PR: ${{ vars.BP_LAUNCH_PR }}
           BP_LAUNCH_PR_HEAD_SHA: ${{ vars.BP_LAUNCH_PR_HEAD_SHA }}
+          BP_LAUNCH_MERGE_SHA: ${{ vars.BP_LAUNCH_MERGE_SHA }}
+          BP_RELEASE_PR: ${{ vars.BP_RELEASE_PR }}
+          BP_RELEASE_PR_HEAD_SHA: ${{ vars.BP_RELEASE_PR_HEAD_SHA }}
+          BP_RELEASE_SHA: ${{ vars.BP_RELEASE_SHA }}
+          BP_RELEASE_WINDOW_START: ${{ vars.BP_RELEASE_WINDOW_START }}
+          BP_RELEASE_WINDOW_END: ${{ vars.BP_RELEASE_WINDOW_END }}
           BP_NETLIFY_V1_GUARD_SHA: ${{ vars.BP_NETLIFY_V1_GUARD_SHA }}
           BP_NETLIFY_SITE_ID: ${{ vars.BP_NETLIFY_SITE_ID }}
           BP_NETLIFY_V1_DEPLOYMENT: ${{ vars.BP_NETLIFY_V1_DEPLOYMENT }}
@@ -103,6 +114,12 @@ jobs:
           BP_V3_APPROVED_SHA: ${{ vars.BP_V3_APPROVED_SHA }}
           BP_LAUNCH_PR: ${{ vars.BP_LAUNCH_PR }}
           BP_LAUNCH_PR_HEAD_SHA: ${{ vars.BP_LAUNCH_PR_HEAD_SHA }}
+          BP_LAUNCH_MERGE_SHA: ${{ vars.BP_LAUNCH_MERGE_SHA }}
+          BP_RELEASE_PR: ${{ vars.BP_RELEASE_PR }}
+          BP_RELEASE_PR_HEAD_SHA: ${{ vars.BP_RELEASE_PR_HEAD_SHA }}
+          BP_RELEASE_SHA: ${{ vars.BP_RELEASE_SHA }}
+          BP_RELEASE_WINDOW_START: ${{ vars.BP_RELEASE_WINDOW_START }}
+          BP_RELEASE_WINDOW_END: ${{ vars.BP_RELEASE_WINDOW_END }}
           BP_NETLIFY_V1_GUARD_SHA: ${{ vars.BP_NETLIFY_V1_GUARD_SHA }}
           BP_NETLIFY_SITE_ID: ${{ vars.BP_NETLIFY_SITE_ID }}
           BP_NETLIFY_V1_DEPLOYMENT: ${{ vars.BP_NETLIFY_V1_DEPLOYMENT }}
@@ -123,6 +140,7 @@ jobs:
             check_main
             (cd "$GITHUB_WORKSPACE/orchestration" && node scripts/release/owner-launch.mjs verify "$BP_SOURCE_COMMIT")
             node "$check" baseline
+            node "$GITHUB_WORKSPACE/orchestration/scripts/release/owner-launch.mjs" window
           }
 
           check_launch

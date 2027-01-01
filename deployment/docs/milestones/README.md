@@ -1,5 +1,7 @@
 # Release milestone archive
 
+[Merged V3 owner window](merged-v3.md) supersedes the expired New Year procedure and records all owner inputs.
+
 [Owner-only infrastructure revision and merge checklist](owner-launch.md) · local only, production held.
 
 The full operational and historical record is [deployment/README.md](../../README.md). See [roadmap](../ROADMAP.md) for R1–R7 and [verification](../VERIFICATION.md) for historical test evidence. Existing reports are preserved in the runbook rather than duplicated.

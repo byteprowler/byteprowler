@@ -20,7 +20,9 @@ concurrency:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main'
+    if: >
+      (inputs.operation != 'owner-preflight' || (github.event.sender.id == github.event.repository.owner.id && github.run_attempt == '1')) &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main'
     permissions:
       actions: read
       contents: read
@@ -34,7 +36,7 @@ jobs:
         with:
           node-version: 26
           package-manager-cache: false
-      - name: Check the open promotion PR without publishing
+      - name: Check the merged V3 release without publishing
         if: inputs.operation == 'owner-preflight'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,6 +46,12 @@ jobs:
           BP_V3_APPROVED_SHA: ${{ vars.BP_V3_APPROVED_SHA }}
           BP_LAUNCH_PR: ${{ vars.BP_LAUNCH_PR }}
           BP_LAUNCH_PR_HEAD_SHA: ${{ vars.BP_LAUNCH_PR_HEAD_SHA }}
+          BP_LAUNCH_MERGE_SHA: ${{ vars.BP_LAUNCH_MERGE_SHA }}
+          BP_RELEASE_PR: ${{ vars.BP_RELEASE_PR }}
+          BP_RELEASE_PR_HEAD_SHA: ${{ vars.BP_RELEASE_PR_HEAD_SHA }}
+          BP_RELEASE_SHA: ${{ vars.BP_RELEASE_SHA }}
+          BP_RELEASE_WINDOW_START: ${{ vars.BP_RELEASE_WINDOW_START }}
+          BP_RELEASE_WINDOW_END: ${{ vars.BP_RELEASE_WINDOW_END }}
           BP_NETLIFY_V1_GUARD_SHA: ${{ vars.BP_NETLIFY_V1_GUARD_SHA }}
           BP_NETLIFY_SITE_ID: ${{ vars.BP_NETLIFY_SITE_ID }}
           BP_NETLIFY_V1_DEPLOYMENT: ${{ vars.BP_NETLIFY_V1_DEPLOYMENT }}
@@ -56,6 +64,7 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
+          set -euo pipefail
           node scripts/release/owner-launch.mjs preflight
           node scripts/release/vercel-check.mjs baseline
       - name: Dry run

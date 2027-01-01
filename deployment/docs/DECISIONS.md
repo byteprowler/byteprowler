@@ -1,5 +1,9 @@
 # Release decisions
 
+## Historical owner squash and fresh release consent
+
+Tie the V3 application tree to the original squash and enforce a second, infrastructure-only squash directly above it. Require independent review of both V3 pins on the follow-up head before its owner merge. Preserve the exact generation caller blob observed in PR #5. The two-hour ceiling carries forward the original maximum duration. Fresh owner consent binds the final SHA and both UTC bounds. A past merge time cannot authorize publication.
+
 ## Owner-only publication
 
 Replace CI completion with an owner dispatch on current main. CI is evidence for the reviewed application squash. Only explicit launch authority can pass the application gate. Workflows never set authority or write Git. Keep preflight read-only.

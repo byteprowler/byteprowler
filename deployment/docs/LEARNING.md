@@ -1,5 +1,9 @@
 # Infrastructure learning
 
+## Merged PR evidence
+
+GitHub squash results have a different commit identity from a reviewed PR head. Check both the one-parent lineage and tree equality. Use the owner dispatch creation time and a fresh clock after external reads to avoid authorizing stale queued work.
+
 An owner merge alone leaves a second automatic path when a production workflow listens to CI completion. Check both workflow triggers and executable eligibility with an infrastructure-only diff, even under launch authority.
 
 - GitHub trigger discovery depends on the real default branch and pushed workflow definitions. Cached origin/HEAD can be stale. Use registered workflow IDs and pinned SHAs.

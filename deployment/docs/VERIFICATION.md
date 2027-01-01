@@ -1,5 +1,11 @@
 # Infrastructure verification
 
+## Merged V3 gate
+
+Local Windows checks on the main-based fix/v3-owner-window checkout passed the Node 26 release suite, manifest dry run, PowerShell guard fixtures, tracked secret scan, YAML parsing and whitespace review. Tests use temporary Git histories and simulated GitHub Actions, PR, review, CI and Netlify responses. They cover both paused merged-PR preflight and explicit owner verification, expiry during readback, approval and SHA drift, false authority, post-merge application changes and lost V1 lock.
+
+Read-only inspection confirmed PR #5 was owner-merged with the approved V3 tree, single main parent and a single extra central path, the pinned generation caller. Push CI succeeded for the application head, reviewed main and #5 squash. No review was recorded on #5. Follow-up approval, squash, successful CI, production checkpoints, credentials, provider health, window and dispatch remain unverified. No live preflight or hosting operation ran.
+
 ## Local dispatch revision · draft #2 base d33f7a4
 
 25 release tests, manifest validation and parsing of five workflow definitions passed locally. Offline production-gate fixtures rejected push, schedule, workflow completion and another user's dispatch. Owner dispatch for the infrastructure delta from origin/main to the draft HEAD returned deploy=false under both paused and launch modes. Local workflow edits were inspected separately. Hosted checks, provider configuration, live approvals and publication were outside this exercise.
