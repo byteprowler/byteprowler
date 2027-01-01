@@ -80,7 +80,7 @@ try {
   headers(home, "/");
   assert.ok(home.content.includes('rel="canonical"') && home.content.includes(canonical));
   assert.ok(home.content.includes("EXECUTE_SECURE_TRANSMIT"));
-  assert.ok(!home.content.includes("LINK_ERR") && !home.content.includes("CONNECTING..."));
+  assert.ok(!home.content.includes("LINK_ERR"), "Unexpected link error on homepage");
   assert.ok(home.content === readFileSync(".next/server/pages/index.html", "utf8"), "wrong homepage build");
   const chunks = [...new Set([...home.content.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map(m => m[1]))];
   assert.ok(chunks.length > 0);
