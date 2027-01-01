@@ -1,5 +1,9 @@
 # Architectural decisions
 
+## PR #5 integration
+
+Keep the owner dispatch workflow and release controller from main. V3 retains its read-only generation CI caller. The listening API prefers an explicit ListenBrainz username, then the enabled V3 profile, with Last.fm available when ListenBrainz is unconfigured. Both UI clients retain relative listening notes. Preserve recording IDs and timestamps for deduplication so different recordings with the same title stay distinct. An upstream failure returns 503 with Retry-After so the shelf can distinguish an outage from empty history.
+
 ## Counter deferred in the proposed V3 source
 
 Use a shared, unconditional off switch for the homepage and API. The date, consent and inherited credentials cannot enable counting. Preserve the daily counter code and migration for independent review. The dormant source requires another reviewed change before activation.

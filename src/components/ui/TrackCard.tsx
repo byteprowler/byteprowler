@@ -1,10 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
-import React from "react";
+import React, { useState } from "react";
 import { ExternalLink, Radio } from "lucide-react";
 import type { LastFmTrack } from "../../lib/lastfm";
+import type { ListeningTrack, MusicActivity } from "../../lib/music";
 
 interface TrackCardProps {
-  track: LastFmTrack;
+  track: LastFmTrack | ListeningTrack;
+  provider?: MusicActivity["provider"];
+  profileUrl?: string;
 }
 
 function formatPlayedAt(playedAt?: string) {
@@ -23,38 +26,47 @@ function formatPlayedAt(playedAt?: string) {
   }
 }
 
-export default function TrackCard({ track }: TrackCardProps) {
-  const trackUrl = track.url || "https://www.last.fm/";
+export default function TrackCard({ track, provider = "lastfm", profileUrl }: TrackCardProps) {
+  const isListenBrainz = provider === "listenbrainz";
+  const nowPlaying = "isPlaying" in track ? track.isPlaying : track.nowPlaying;
+  const trackUrl = ("trackUrl" in track ? track.trackUrl : undefined)
+    || ("url" in track ? track.url : undefined)
+    || profileUrl
+    || (isListenBrainz ? "https://listenbrainz.org/" : "https://www.last.fm/");
+  const image = "image" in track ? track.image : undefined;
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   const albumLabel = track.album || "Unknown Album";
+  const serviceName = isListenBrainz ? "ListenBrainz" : "Last.fm";
 
   return (
     <a
       href={trackUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Open ${track.title} by ${track.artist} on Last.fm`}
+      aria-label={`Open ${track.title} by ${track.artist} on ${serviceName}`}
       className="group flex min-w-0 gap-3 rounded-sm border border-white/10 bg-black/55 p-3 transition hover:border-neon-blue/40 hover:bg-neon-blue/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-blue focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
     >
       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-sm border border-neon-lime/15 bg-[#08090d]">
-        {track.image ? (
+        {image && failedImage !== image ? (
           <img
-            src={track.image}
+            src={image}
             alt={`Album artwork for ${albumLabel}`}
             loading="lazy"
+            onError={() => setFailedImage(image)}
             className="h-full w-full object-cover opacity-90 transition group-hover:opacity-100"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center font-mono text-[10px] font-black text-neon-lime/70">
-            FM
+            {isListenBrainz ? "LB" : "FM"}
           </div>
         )}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-gray-300">
-          <Radio className={`h-3 w-3 shrink-0 ${track.nowPlaying ? "text-neon-green" : "text-neon-blue"}`} aria-hidden="true" />
-          <span className={track.nowPlaying ? "font-black text-neon-green" : "font-bold text-neon-blue"}>
-            {track.nowPlaying ? "NOW_PLAYING" : "RECENT_TRACK"}
+          <Radio className={`h-3 w-3 shrink-0 ${nowPlaying ? "text-neon-green" : "text-neon-blue"}`} aria-hidden="true" />
+          <span className={nowPlaying ? "font-black text-neon-green" : "font-bold text-neon-blue"}>
+            {nowPlaying ? "NOW_PLAYING" : "RECENT_TRACK"}
           </span>
           <span className="min-w-0 truncate text-gray-500">{formatPlayedAt(track.playedAt)}</span>
         </div>

@@ -1,5 +1,13 @@
 # Verification record
 
+## PR #5 local integration
+
+- Merged main at 732f201 into v3 at 2cba2aa locally. Compared the index with main across the manifest paths. Only the pre-existing read-only V3 generation caller differs. Deployment requires first-attempt owner dispatch on current main, explicit launch authority and the reviewed promotion checks. Hosted authority and provider settings were outside this local check.
+- Windows, Node 26.15.1 and pnpm 12.14.0. Regenerated the lockfile after reviewing the merged manifest, then passed frozen install, production audit at high severity, tracked credential scan, TypeScript, ESLint and production build (26 pages). The disabled music response now carries provider and profile metadata.
+- Stopped unfiltered Vitest after it collected archived dependency tests. Excluding .v3-review and .next passed 166 tests across 24 files. A second run scoped to src confirmed all 166. Release tests passed 25/25, CLI validation passed in dry run, and PowerShell Preview guard fixtures passed.
+- Playwright against the local build passed 94/96 initially. The two Firefox viewport timeouts (320×568 and 375×667) passed with --last-failed --workers=1 at the original timeout. Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 covered responsive routes, navigation, keyboard and touch disclosures, reduced motion, WebGL fallback and no-script navigation. Native Safari, Edge, iOS and physical iPhone 7 remain unverified.
+- Merge delta passed whitespace checks against V3. Comparing the full branch with main also reports pre-existing trailing blank lines in PersonalShelf.tsx, portfolio.tsx and identity.module.css.
+
 ## Local counter-disabled review · 31 December 2026
 
 - v3 base 46983a6 with working corrections, including the poster guard. Offline frozen install in an isolated candidate with the tracked V3 migration omitted, no local environment file, and pnpm build passed. Node 24.11.1 was below the recommended engine range of several development packages. Hosted CI on the new SHA remains outstanding.

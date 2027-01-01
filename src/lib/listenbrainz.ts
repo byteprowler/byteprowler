@@ -1,6 +1,8 @@
 import { setTimeout as delay } from "node:timers/promises";
 import type { ListeningTrack, MusicActivity, MusicSettings } from "./music";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" ? value as Record<string, unknown> : {};
 }
@@ -13,6 +15,14 @@ function trackUrl(value: unknown) {
   const url = URL.parse(string(value) ?? "");
   if (!url || url.protocol !== "https:" || url.username || url.password || url.pathname === "/") return undefined;
   return url.href;
+}
+
+function coverArtUrl(mapping: Record<string, unknown>): string | undefined {
+  const caaId = mapping.caa_id;
+  const releaseMbid = string(mapping.caa_release_mbid);
+  if (typeof caaId !== "number" || !Number.isSafeInteger(caaId) || caaId <= 0) return undefined;
+  if (!releaseMbid || !UUID_RE.test(releaseMbid)) return undefined;
+  return `https://coverartarchive.org/release/${releaseMbid}/${caaId}-250.jpg`;
 }
 
 export function normalizeListens(value: unknown, playing = false): ListeningTrack[] {
@@ -38,7 +48,8 @@ export function normalizeListens(value: unknown, playing = false): ListeningTrac
     for (const key of dedupKeys) if (key) seen.add(key);
     return [{
       id: `${playing ? "playing" : playedAt ?? "recent"}:${index}`,
-      title, artist, playedAt, album: string(metadata.release_name),
+      title, artist, playedAt, album: string(metadata.release_name) ?? string(mapping.release_name),
+      image: coverArtUrl(mapping),
       trackUrl: trackUrl(info.origin_url), isPlaying: playing,
     }];
   });
@@ -83,16 +94,17 @@ export function createMusicService(settings: MusicSettings, request: typeof fetc
         signal.throwIfAborted();
       }
     }
-    const data = { configured: true, tracks: [...nowPlaying, ...recent] };
+    const data: MusicActivity = { configured: true, provider: settings.provider, profileUrl: settings.profileUrl, tracks: [...nowPlaying, ...recent] };
     cached = { data, expires: Date.now() + (playingAvailable ? 60_000 : 30_000) };
     return data;
   }
 
-  return async function getActivity(signal: AbortSignal): Promise<MusicActivity> {
+  return async function getActivity(signal: AbortSignal, forceRefresh = false): Promise<MusicActivity> {
     signal.throwIfAborted();
     if (!settings.enabled || settings.provider !== "listenbrainz" || !settings.username.trim()) {
-      return { configured: false, tracks: [] };
+      return { configured: false, provider: settings.provider, profileUrl: settings.profileUrl, tracks: [] };
     }
+    if (forceRefresh) cached = undefined;
     if (cached && Date.now() < cached.expires) return cached.data;
     if (!pending || pending.controller.signal.aborted) {
       const controller = new AbortController();

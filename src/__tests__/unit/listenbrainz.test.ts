@@ -76,7 +76,9 @@ describe("public listening activity", () => {
   it("does not make requests for disabled or legacy configurations", async () => {
     const request = vi.fn<typeof fetch>();
     for (const config of [{ ...settings, provider: "lastfm" as const }, { ...settings, enabled: false }, { ...settings, username: "" }]) {
-      await expect(createMusicService(config, request)(new AbortController().signal)).resolves.toEqual({ configured: false, tracks: [] });
+      await expect(createMusicService(config, request)(new AbortController().signal)).resolves.toEqual({
+        configured: false, provider: config.provider, profileUrl: config.profileUrl, tracks: [],
+      });
     }
     expect(request).not.toHaveBeenCalled();
   });

@@ -3,6 +3,7 @@ export interface ListeningTrack {
   title: string;
   artist: string;
   album?: string;
+  image?: string;
   playedAt?: string;
   trackUrl?: string;
   isPlaying: boolean;
@@ -10,7 +11,10 @@ export interface ListeningTrack {
 
 export interface MusicActivity {
   configured: boolean;
+  provider: "listenbrainz" | "lastfm";
+  profileUrl: string;
   tracks: ListeningTrack[];
+  message?: "METHOD_NOT_ALLOWED" | "MUSIC_CONFIG_MISSING" | "MUSIC_SIGNAL_OFFLINE";
 }
 
 export interface MusicSettings {
@@ -22,8 +26,12 @@ export interface MusicSettings {
   showNowPlaying: boolean;
 }
 
-export async function fetchMusicActivity(signal: AbortSignal): Promise<MusicActivity> {
-  const response = await fetch("/api/music/recent", { signal });
+export async function fetchMusicActivity(signal: AbortSignal, refreshNonce = 0): Promise<MusicActivity> {
+  const query = refreshNonce ? `?refresh=${refreshNonce}` : "";
+  const response = await fetch(`/api/music/recent${query}`, {
+    signal,
+    cache: refreshNonce ? "no-store" : "default",
+  });
   if (!response.ok) throw new Error("Music activity unavailable");
   return response.json();
 }

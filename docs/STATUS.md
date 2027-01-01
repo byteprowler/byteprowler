@@ -1,5 +1,11 @@
 # Current development handoff
 
+## PR #5 local integration
+
+On v3, the local merge of origin/main (732f201, PR #2) into 2cba2aa supersedes earlier draft-infrastructure notes. Both the index and working tree started clean. The seven conflicts are resolved and [local checks](VERIFICATION.md#pr-5-local-integration) passed with the recorded test discovery exclusions and Firefox retries. The merge is local pending owner authorization to push v3. Check the branch tips again before a normal push, then verify GitHub mergeability and fresh V3 and PR checks.
+
+Production remains on hold. V3 needs its generation caller for branch CI. The release verifier requires a separate main-based promotion head with all manifest infrastructure from reviewed main, which excludes that caller. Review the exact promotion tree, independent approval, owner preflight, provider gates and valid launch window separately. Hosted state is unverified.
+
 ## Owner hold · 31 December 2026
 
 v3 at 46983a6388b446597f8747c1b8688c26519dc20c. Five existing staged files retain additional working edits. The local corrections include poster test narrowing, disabled homepage counting, privacy copy, tests and handoff. Revised migration and untracked SQL fixture stay separate. The [candidate inventory](milestones/v3-candidate.json) describes an uncommitted tree. Local production build and 37 focused tests passed. The previous hosted failure still needs fresh CI on the corrected commit. Keep draft #2 and production on hold. Next review the separate infrastructure-only delta, legacy publisher isolation and V1 lock. [Owner exception pending](milestones/v3-owner-launch.md).

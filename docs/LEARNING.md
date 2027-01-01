@@ -1,5 +1,9 @@
 # Engineering learning and handoff notes
 
+## PR #5 test discovery
+
+Local review folders under `.v3-review` contain archived dependency test suites. Use `pnpm test --dir src` to run all tracked application tests in this checkout. Run the standalone release tests separately as specified in CI. The manifest includes the V3 generation caller among centrally managed paths, so check the promotion tree against main before owner review.
+
 A release with a deferred migration needs a server guard as well as a hidden widget. Exercise GET and POST with eligible production inputs and verify the database mock receives no calls. Use the complete working tree for review when staged and unstaged changes overlap.
 
 A single increment can conceal a retry bug. In the original database fixture, 80 identical submissions produced the correct count but exhausted the shared network budget. Assert the replies, quota and subsequent unrelated visit too. For Playwright, an img selector resolves at runtime. Check instanceof HTMLImageElement inside the browser callback before using image-specific methods or dimensions.

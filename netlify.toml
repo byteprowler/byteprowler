@@ -1,0 +1,4 @@
+# Preserve the published V1 site if Netlify evaluates this tree for Production.
+[context.production]
+  ignore = "exit 0"
+  command = "echo 'Netlify production is disabled for this source tree' >&2; exit 1"

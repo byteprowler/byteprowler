@@ -1,5 +1,7 @@
 # Milestone archive index
 
+[PR #5 local integration](../VERIFICATION.md#pr-5-local-integration) · V3 conflict resolutions and release guard checks after PR #2.
+
 [Counter-disabled candidate and pending owner exception](v3-owner-launch.md) · supersedes the earlier launch manifest and automatic publication instructions.
 
 [V3 homepage visits and document scrolling](v3-homepage-visits.md) · Legacy audit, counting policy, isolated preview, browser exclusion and owner launch steps.

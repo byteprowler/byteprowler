@@ -151,9 +151,11 @@ function AniListActivityPanel() {
 }
 
 function MusicLogPanel() {
-  const { data, isLoading, isFetching, error, refetch, dataUpdatedAt } = useQuery({
-    queryKey: ["musicActivity"],
-    queryFn: ({ signal }) => fetchMusicActivity(signal),
+  const [refreshNonce, setRefreshNonce] = useState(0);
+  const { data, isLoading, isFetching, error, dataUpdatedAt } = useQuery({
+    queryKey: ["musicActivity", refreshNonce],
+    queryFn: ({ signal }) => fetchMusicActivity(signal, refreshNonce),
+    refetchInterval: 300_000,
     staleTime: 60_000,
     retry: false,
   });
@@ -161,7 +163,7 @@ function MusicLogPanel() {
 
   return <div className="flex flex-col gap-4">
     <SignalPanelHeader signal="MUSIC_LOG" lastSyncedAt={dataUpdatedAt} isFetching={isFetching}
-      onRefresh={() => void refetch()} ariaLabel="Refresh public listening activity" />
+      onRefresh={() => setRefreshNonce(value => value + 1)} ariaLabel="Refresh public listening activity" />
     {isLoading && <SignalSkeleton label="SYNCING_MUSIC_ACTIVITY" />}
     {(error || data?.configured === false) && <SignalState tone="red" label="MUSIC_UNAVAILABLE" copy="Public listening activity is temporarily unavailable." />}
     {data?.configured && !error && (tracks.length ? <ul className="divide-y divide-white/10">
