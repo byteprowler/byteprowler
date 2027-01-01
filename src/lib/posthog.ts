@@ -36,6 +36,7 @@ let loading: Promise<PostHog | null> | undefined;
 let lastPage: string | undefined;
 
 export function analyticsEnabled() {
+  if (process.env.NEXT_PUBLIC_V2_TRIAL === "1") return false;
   return typeof window !== "undefined" && process.env.NODE_ENV === "production" &&
     window.location.hostname === PRODUCTION_HOST &&
     process.env.NEXT_PUBLIC_VERCEL_ENV !== "preview" &&

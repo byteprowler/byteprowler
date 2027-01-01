@@ -3,6 +3,7 @@ import {
   ContactValidationError,
   DuplicateSubmissionError,
   processContactSubmission,
+  validateContactPayload,
 } from "../../lib/contactEmail";
 import { emitPostHogLog, flushPostHogLogs, SeverityNumber } from "../../instrumentation";
 
@@ -29,6 +30,10 @@ export default async function handler(
   }
 
   try {
+    if (process.env.NEXT_PUBLIC_V2_CONTACT_ENABLED === "0") {
+      validateContactPayload(req.body);
+      return res.status(503).json({ success: false, message: "Email delivery unavailable." });
+    }
     const result = await processContactSubmission(req.body);
     emitPostHogLog("contact_submission_completed", SeverityNumber.INFO, {
       route: "/api/contact",
@@ -51,11 +56,9 @@ export default async function handler(
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
 
-    emitPostHogLog("contact_submission_failed", SeverityNumber.ERROR, {
-      route: "/api/contact",
-      reason: "delivery_failed",
-    });
-    await flushPostHogLogs().catch(() => {});
+    if (error instanceof Error && error.message === "CONTACT_DELIVERY_UNCONFIGURED") {
+      return res.status(503).json({ success: false, message: "Email delivery unavailable." });
+    }
     console.error("[CONTACT_API_ERROR]");
     return res.status(500).json({
       success: false,

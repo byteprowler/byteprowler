@@ -1,5 +1,6 @@
 import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+// OpenNext drops the legacy static renderer; workerd supports React's Web Stream entry.
+import { renderToReadableStream } from "react-dom/server.edge";
 import nodemailer from "nodemailer";
 import ContactAcknowledgement from "../../emails/ContactAcknowledgement";
 import ContactOwnerNotification from "../../emails/ContactOwnerNotification";
@@ -117,9 +118,9 @@ export function resetDuplicateSubmissionCacheForTests() {
   duplicateSubmissionCache.clear();
 }
 
-export function buildOwnerNotificationEmail(payload: CleanContactPayload, from: string, to: string): MailEnvelope {
+export async function buildOwnerNotificationEmail(payload: CleanContactPayload, from: string, to: string): Promise<MailEnvelope> {
   const submittedAt = new Date(payload.submittedAt).toUTCString();
-  const html = renderEmail(
+  const html = await renderEmail(
     <ContactOwnerNotification
       message={payload.message}
       subject={payload.subject}
@@ -153,9 +154,9 @@ This form submission was securely processed by your Byteprowler portfolio API.
   };
 }
 
-export function buildAcknowledgementEmail(payload: CleanContactPayload, from: string, portfolioUrl?: string): MailEnvelope {
+export async function buildAcknowledgementEmail(payload: CleanContactPayload, from: string, portfolioUrl?: string): Promise<MailEnvelope> {
   const submittedAt = new Date(payload.submittedAt).toUTCString();
-  const html = renderEmail(
+  const html = await renderEmail(
     <ContactAcknowledgement
       portfolioUrl={portfolioUrl}
       subject={payload.subject}
@@ -190,8 +191,10 @@ SUBMITTED: ${submittedAt}
   };
 }
 
-export function renderEmail(element: React.ReactElement) {
-  return `<!doctype html>${renderToStaticMarkup(element)}`;
+async function renderEmail(element: React.ReactElement) {
+  const stream = await renderToReadableStream(element);
+  await stream.allReady;
+  return `<!doctype html>${await new Response(stream).text()}`;
 }
 
 export function createConfiguredMailTransport(): MailTransport | null {
@@ -271,25 +274,25 @@ export async function processContactSubmission(
   } = {}
 ): Promise<ContactProcessResult> {
   const payload = validateContactPayload(rawPayload);
-  assertNotDuplicateSubmission(payload, options.now);
 
   const mailTransport = options.mailTransport ?? createConfiguredMailTransport();
   const senderEmail = options.senderEmail || process.env.RESEND_FROM_EMAIL || process.env.SMTP_USER || "";
   const ownerEmail = options.ownerEmail || process.env.CONTACT_TO_EMAIL || process.env.RESEND_TO_EMAIL || process.env.SMTP_TO || process.env.SMTP_USER || "";
-  const portfolioUrl = options.portfolioUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://byteprowler.vercel.app";
+  const portfolioUrl = options.portfolioUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://byteprowler-v2.byteprowler.workers.dev";
 
   if (!mailTransport || !senderEmail || !ownerEmail) {
     throw new Error("CONTACT_DELIVERY_UNCONFIGURED");
   }
 
-  const ownerMail = buildOwnerNotificationEmail(payload, senderEmail, ownerEmail);
+  assertNotDuplicateSubmission(payload, options.now);
+  const ownerMail = await buildOwnerNotificationEmail(payload, senderEmail, ownerEmail);
   await mailTransport.send(ownerMail);
 
   let acknowledgementSent = false;
   let acknowledgementFailed = false;
 
   try {
-    const acknowledgementMail = buildAcknowledgementEmail(payload, senderEmail, portfolioUrl);
+    const acknowledgementMail = await buildAcknowledgementEmail(payload, senderEmail, portfolioUrl);
     await mailTransport.send(acknowledgementMail);
     acknowledgementSent = true;
   } catch {

@@ -1,3 +1,4 @@
+import { PHASE_PRODUCTION_BUILD } from "next/constants.js";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -37,4 +38,9 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase) {
+  if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_CONTACT_API_URL?.trim()) {
+    throw new Error("Set NEXT_PUBLIC_CONTACT_API_URL to the external V2 email API base URL before building.");
+  }
+  return nextConfig;
+}

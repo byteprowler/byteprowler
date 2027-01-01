@@ -31,6 +31,12 @@ describe("AnimeFeed Component", () => {
     expect(
       screen.getByRole("heading", { name: "Attack on Titan Final Season" })
     ).toBeInTheDocument();
+    const covers = screen.getAllByRole("img");
+    expect(covers).toHaveLength(4);
+    for (const image of covers) {
+      expect(image.getAttribute("src")).toMatch(/^https:\/\/s4\.anilist\.co\//);
+      expect(image).not.toHaveAttribute("srcset");
+    }
     expect(screen.getAllByText("COMPLETED", { exact: true })).toHaveLength(4);
     expect(screen.getAllByRole("link", { name: "ANILIST_LOG" })).toHaveLength(4);
   });

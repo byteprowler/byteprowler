@@ -2,6 +2,12 @@
 
 # dependencies
 /node_modules
+/.open-next/
+/.wrangler/
+/.local-dry-run/
+/.dev.vars*
+/.wrangler-logs/
+/*.tsbuildinfo
 /.pnp
 .pnp.*
 .yarn/*
@@ -9,6 +15,7 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+.v3-review
 
 .v3-review
 

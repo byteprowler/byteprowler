@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, MessageCircle, Radio, RefreshCw, ShieldAlert, Signal, Tv } from "lucide-react";
-import { fetchAniListActivity, type AniListActivityItem } from "../../lib/anilist";
+import { aniListCoverUrl, fetchAniListActivity, type AniListActivityItem } from "../../lib/anilist";
 import { fetchMusicActivity } from "../../lib/music";
 import { siteSettings } from "../../lib/content/siteSettings";
 import TrackCard from "../ui/TrackCard";
@@ -47,6 +47,7 @@ function formatActivityAction(activity: AniListActivityItem) {
 }
 
 function AniListActivityCard({ activity }: { activity: AniListActivityItem }) {
+  const cover = aniListCoverUrl(activity.coverImage);
   return (
     <a
       href={activity.url || "https://anilist.co/"}
@@ -56,9 +57,10 @@ function AniListActivityCard({ activity }: { activity: AniListActivityItem }) {
       className="group flex min-w-0 gap-3 rounded-sm border border-white/10 bg-black/55 p-3 transition hover:border-neon-purple/40 hover:bg-neon-purple/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-purple focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
     >
       <div className="relative h-20 w-14 shrink-0 overflow-hidden rounded-sm border border-neon-purple/20 bg-[#08090d]">
-        {activity.coverImage ? (
+        {cover ? (
           <Image
-            src={activity.coverImage}
+            src={cover}
+            unoptimized
             alt={`Cover art for ${activity.title}`}
             fill
             sizes="56px"

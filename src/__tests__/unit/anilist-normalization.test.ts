@@ -1,5 +1,33 @@
 import { describe, it, expect } from "vitest";
-import { normalizeActivity, determineActivityKind, type AniListActivityNode } from "../../lib/anilist";
+import { aniListCoverUrl, fallbackAnimeList, fallbackActivityList, normalizeActivity, determineActivityKind, type AniListActivityNode } from "../../lib/anilist";
+
+describe("AniList cover URLs", () => {
+  const cover = "https://s4.anilist.co/file/anilistcdn/media/manga/cover/small/bx105778-euxXZEIfDY2u.png";
+
+  it("accepts the CDN cover paths used by favorites and activity", () => {
+    const sources = [
+      cover,
+      ...fallbackAnimeList.map(anime => anime.coverImage.large),
+      ...fallbackActivityList.map(activity => activity.coverImage),
+    ];
+    for (const source of sources) {
+      expect(aniListCoverUrl(source)).toBeTruthy();
+    }
+  });
+
+  it.each([
+    cover.replace("https:", "http:"),
+    cover.replace("s4.anilist.co", "s4.anilist.co.example.com"),
+    cover.replace("s4.anilist.co", "s4.anilist.co@evil.invalid"),
+    cover.replace("s4.anilist.co", "s4.anilist.co:8080"),
+    cover.replace("/cover/", "/banner/"),
+    cover.replace("/small/", "/../"),
+    cover.replace(".png", ".svg"),
+    cover + "?redirect=https://evil.invalid",
+  ])("rejects unapproved direct image URL %s", source => {
+    expect(aniListCoverUrl(source)).toBeUndefined();
+  });
+});
 
 describe("AniList API Normalization", () => {
   it("maps valid activity node to AniListActivityItem correctly", () => {

@@ -16,7 +16,7 @@ export default function Custom404() {
         <section className="w-full max-w-2xl border border-neon-lime/20 bg-black/75 rounded-sm p-6 font-mono shadow-glow-lime/5">
           <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-6">
             <span className="text-[11px] font-black uppercase tracking-widest text-neon-lime">
-              [ ROUTE_SCAN_FAILED ]
+              [ ROUTE_SCAN_FAIL3D ]
             </span>
             <AlertTriangle className="h-5 w-5 text-neon-lime" aria-hidden="true" />
           </div>
