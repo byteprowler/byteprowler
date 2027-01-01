@@ -69,6 +69,49 @@ export function verifyLaunchMerge(cwd, manifest, candidate, approved, baseline) 
   requireGitDeploymentDisabled(cwd, candidate);
 }
 
+// PR #5 was a direct owner squash. Its only addition to central infrastructure
+// was the read-only V3 caller. The follow-up PR may change the gate and runbook.
+export function verifyMergedRelease(cwd, { reviewed, approved, merge, releaseHead, current }) {
+  const pins = [reviewed, approved, merge, releaseHead, current];
+  if (!pins.every(id => sha.test(id ?? '')) || new Set(pins).size !== pins.length) {
+    throw new Error('Expected distinct, full release pins');
+  }
+  if (git(cwd, 'rev-parse', 'refs/remotes/origin/v3').trim() !== approved) {
+    throw new Error('Approved V3 head moved');
+  }
+  for (const [result, parent] of [[merge, reviewed], [current, merge]]) {
+    const lineage = git(cwd, 'rev-list', '--parents', '-n', '1', result).trim();
+    if (lineage !== result + ' ' + parent) throw new Error('Unexpected release parent');
+  }
+  const tree = id => git(cwd, 'rev-parse', id + '^{tree}').trim();
+  if (tree(merge) !== tree(approved) || tree(current) !== tree(releaseHead)) {
+    throw new Error('Squash tree differs from pinned PR head');
+  }
+  git(cwd, 'merge-base', '--is-ancestor', reviewed, approved);
+  git(cwd, 'merge-base', '--is-ancestor', merge, releaseHead);
+  const changes = (before, after) => git(cwd, 'diff', '--name-only', '--no-renames', '-z', before, after, '--')
+    .split('\0').filter(Boolean);
+  const caller = '.github/workflows/generation-caller.yml';
+  const callerBlob = '499bb78029900b711762651b1e71f3af5277641b';
+  if (git(cwd, 'rev-parse', merge + ':' + caller).trim() !== callerBlob) {
+    throw new Error('Unexpected generation caller');
+  }
+  for (const path of changes(reviewed, merge)) {
+    if (path !== caller && (path.startsWith('.github/workflows/') || path.startsWith('scripts/release/') ||
+        path.startsWith('deployment/') || path === 'netlify.toml')) {
+      throw new Error('Unexpected V3 infrastructure difference');
+    }
+  }
+  const allowed = ['.github/workflows/deploy.yml', '.github/workflows/release-control.yml', 'deployment/README.md'];
+  const delta = changes(merge, current);
+  if (!delta.length || delta.some(path => !allowed.includes(path) &&
+      !path.startsWith('scripts/release/') && !path.startsWith('deployment/docs/'))) {
+    throw new Error('Release PR must change only release tooling and its documentation');
+  }
+  requireGitDeploymentDisabled(cwd, merge);
+  requireGitDeploymentDisabled(cwd, current);
+}
+
 export function verifyVercelArtifact(deployment, expected) {
   if (!deploymentId.test(deployment?.id) || deployment.projectId !== expected.projectId ||
       deployment.readyState !== 'READY' || deployment.target !== 'production' ||

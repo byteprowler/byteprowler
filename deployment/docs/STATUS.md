@@ -1,5 +1,11 @@
 # Infrastructure handoff
 
+## Merged V3 gate on fix/v3-owner-window
+
+This branch starts directly from PR #5 at 47d2f720f41ae94ed37a717606c48ef34e2c6955. The original checkout was clean. The owner authorized a branch push and draft PR for review. Pin the final reviewed head from GitHub and keep the branch accessible. [Owner procedure](milestones/merged-v3.md) and [verification](VERIFICATION.md#merged-v3-gate) supersede the earlier draft #2 hold.
+
+PR #5 had no submitted approvals at inspection. Review the original application and these release changes together. Check all hosted results on this exact head. The reviewer must submit the specified approval after the draft becomes ready. Owner integration, provider readback, guard attestation, release timing and production authority require separate decisions.
+
 ## Hold · local owner dispatch only
 
 Draft #2 still lacks the 20-path revision. Its hosted head and the live main publisher remain unsafe to rely on. The local index is empty. Production now requires a separate owner dispatch following the protected application squash and verified push CI. See [exact scope and merge checks](milestones/owner-launch.md). Verify the existing publisher is isolated and V1 is protected before any landing.

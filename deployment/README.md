@@ -1,10 +1,8 @@
 # ByteProwler release engineering
 
-## Local checkpoint
+## Merged V3 release
 
-Local infrastructure HEAD d33f7a438f429656b44a7318d7b8e72b48516e6d. Live main 1eac563eb5121e7807a984c473af5f27c1737b82. [Current evidence and owner blockers](docs/milestones/owner-launch.md) · [Owner cutover](#new-year-release-cutover). Earlier planning sections are historical.
-
-The hosted main workflow is still the old Vercel publisher. The following local owner-merge procedure supersedes earlier landing notes. Only reviewed changes installed on default main can replace the hosted workflow. Do not infer production authority from this file.
+Use the [owner window and configuration](docs/milestones/merged-v3.md) for PR #5. Production requires separate manual authorization. Prior landing plans and dated launch instructions below are historical.
 
 | Generation | Commits unique to main / generation | Observed build | Candidate |
 |---|---:|---|---|
@@ -139,49 +137,9 @@ Follow the New Year owner gates below. Rehearse final Preview and rollback, revi
 
 
 
-## New Year release cutover
+## Owner release checks after PR #5
 
-### Owner-initiated V3 cutover · local proposal, paused
-
-This section supersedes every scheduled publication or legacy production example in this archive. Hosted PR #2 is still draft. These local changes do not govern main until separately reviewed and landed. The owner initiates the **protected squash merge of a separate promotion PR** at 2026-12-31 23:00 UTC (2027-01-01 00:00 Africa/Lagos). This is the merge target. Build, queue, CI and provider latency delay the public cutover. The merge and pre-promotion gates close at 2027-01-01 01:00 UTC exclusive. A hosted deadline at midnight requires a different, explicitly approved and rehearsed plan. No scheduler, release writer, privilege exception, bypass, automatic PR merge, launch tag, new credential or repository write scope is needed to merge. GitHub records the human decision.
-
-**Before either main update**
-
-1. Inspect both dashboards. Retain the known-good production V2 deployment and Git baseline, verify rollback rights, reconcile Git and the public alias, and rule out all parallel dashboard, hook, native Git and old workflow publishers. The current main deploy file does not honor the proposed pause secret. Do not rerun an old CI, approve an outstanding job or land any PR until it is safe. Keep authority explicitly paused, including throughout infrastructure integration. If that cannot be verified, stop.
-2. Protect the existing Netlify publication *before* the infrastructure PR. Verify site identity, production branch, repository, base, root config path and overrides. Independently verify the publish lock or stopped builds, guard handling, hooks/manual access, a clear production queue and V1 health. Keep previews and branch builds disabled. Failed production builds do not pin a site. A simple Git rollback must retain netlify.toml. Never probe protection by deploying.
-3. Keep infrastructure separate. Owner reviews all local changes including new files, then separately authorizes an update of draft PR #2. Verify the new head, CI, security results, independent approval, resolved threads, provider pause and rollback before any owner-approved infrastructure landing. That PR alone must preserve the main application. Its successful main CI should classify infrastructure only and skip the provider job. Read back V2 and V1. Record the resulting main commit as M. The deployed V2 checkpoint D may differ from M only by infrastructure.
-4. Independently authorize the local V3 manifest and source caller. The unstaged candidate has no source commit yet. Verify the pinned reusable workflow and caller before enrollment. Require registered generation-caller.yml push success at exact approved V3 head S, registered ci.yml push success at M, the final frozen Preview rehearsal, hosted service and device checks, live rollback rehearsal, exact production project and CLI, quota and the owner launch decision. A branch name, green check on a different SHA or a provisional build cannot satisfy this gate.
-
-**Owner preparation while paused**
-
-- Record full SHA values, not abbreviations, in the approved record. S is the reviewed V3 head. M is the current protected main after the infrastructure checkpoint. In a separately approved clean preparation branch based on M, use the single-parent tree returned by the local launch-plan dry run. Central files in deployment/manifest.json come from M; all other paths, including deletions, modes and binaries, come from S. Do not merge the divergent V3 history directly. The planner constructs a temporary tree only, never updates a ref and does not produce a merge. The source caller is generation-owned and is excluded from promotion when absent on main.
-- Prepare a single-commit promotion PR with that tree, sole parent M, same repository, and head H. Retain the head for verification. The PR must be open, ready, clean, manually reviewed and approved at H by an eligible independent human. Reviews of earlier revisions do not count. Confirm CI and all checks on the exact revision separately. No bypass, auto-merge, admin override, history rewrite, queue rewriting, rebase or two-parent merge. Baseline drift invalidates the plan. Rebuild and reapprove if any pin changes.
-- Only after a separate account review, verify the following settings by name and owner-approved evidence. No values should go into logs or PRs. No value is created or set by this runbook.
-
-| Storage | Name | Required value or purpose |
-| --- | --- | --- |
-| Repository secret | BP_PRODUCTION_AUTHORITY | paused until separately approved launch; launch for the bounded window only |
-| Repository secret | BP_PRODUCTION_BASELINE_SHA | current verified V2 deployed source SHA |
-| Repository secret | BP_PRODUCTION_BASELINE_DEPLOYMENT | current verified V2 deployment ID |
-| Repository secrets | VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID | existing authorized Vercel production access |
-| Repository secret | BP_NETLIFY_READ_TOKEN | authorized Netlify API credential for GET-only readback; provider token may have broader scope, so approve its minimum available access and expiry separately |
-| Repository variable | BP_PRODUCTION_VERCEL_PROJECT | verified byteprowler project ID prj_fZjnSUQemzADvjna7oG44zEJR6wn |
-| Repository variable | BP_VERCEL_CLI_VERSION | reviewed Node 26-compatible exact version; local Preview rehearsal verified 65.8.0 |
-| Repository variable | BP_V3_APPROVED_SHA | final, fully tested V3 head; provisional candidate is not approval |
-| Repository variable | BP_LAUNCH_MAIN_SHA | exact reviewed main head after infrastructure integration, separate from deployed V2 SHA |
-| Repository variable | BP_LAUNCH_PR | exact promotion PR number, never PR #2 |
-| Repository variable | BP_LAUNCH_PR_HEAD_SHA | exact reviewed single-commit head H of that PR |
-| Repository variable | BP_NETLIFY_V1_GUARD_SHA | same reviewed main SHA after owner reconfirms root config, effective production build overrides, and no conflicting queue |
-| Repository variable | BP_NETLIFY_SITE_ID | independently verified existing Netlify V1 project UUID |
-| Repository variable | BP_NETLIFY_V1_DEPLOYMENT | currently verified published V1 deploy ID |
-| Repository variable | BP_NETLIFY_V1_SHA | current verified V1 published source SHA |
-
-**Read-only review and owner action**
-
-- BP_LAUNCH_PR and BP_LAUNCH_PR_HEAD_SHA identify only the reviewed promotion PR and its exact head H. Pin M in BP_LAUNCH_MAIN_SHA, S in BP_V3_APPROVED_SHA and re-attest Netlify root handling for M in BP_NETLIFY_V1_GUARD_SHA. Keep site ID, publish ID and source tied to the deployed V1 bytes. Confirm lock or builds stopped through a supported readback. Hidden or missing metadata blocks. The Netlify credential is used only for GET, never for publishing. Missing read access is a stop, not permission to create a credential.
-- Release control on main → owner-preflight is a read-only rehearsal with explicit paused authority. It checks the open PR and review state, protected rules, exact branch heads, first parent, tree split, registered main and v3 CI, root guard, full Netlify Production queue and published identity, Vercel version and V2 checkpoint. Rerun fresh just before the decision. It has no write path. A green plan alone does not approve a release. Confirm branch-review protection, required approvals, resolved threads, signed-in owner, frozen main, clean queue and the V1 lock in the UI too. GitHub's protection alone does not prevent a premature merge, so keep the PR in draft until this independent window review.
-- Only after all gates and **separate explicit approval** may the owner proceed with the protected merge while paused. Reserve temporary launch authority for the subsequent owner dispatch after green CI. At or after the target the repository owner personally selects **Squash and merge** for that promotion PR through normal GitHub review. If blocked, miss the slot and reconcile. There is no scheduled Git operation. The squash result C must have exactly one parent M and the identical tree of H. Both H and C must match S outside the infrastructure list and M inside it. A release PR made from raw V3 would overwrite orchestration. After merging, keep main, V3 and the promotion head frozen until readback is complete.
-- Main push CI must complete successfully. After verifying the registered main push, the owner must separately dispatch Deploy to Vercel on main. A merge or successful CI cannot start publication. The checked-out orchestration SHA, upstream SHA, current main and merged PR result must be C. Only attempt 1 for CI and deploy is accepted. An application change requires explicit launch authority, a personal owner merge, exact independent review, the verified rules and pins, and a merge time in the approved window. Authority paused, missing evidence, legacy mode, a later main commit or expiry blocks V3. The launch gate is repeated before production build, upload and promotion. Do not confuse disabled controller manifest targets with the separate deploy workflow's authority gate.
+See the [merged V3 procedure](docs/milestones/merged-v3.md) for the required protected follow-up, independent review, dispatch input, all variables and secrets, and UTC bounds. Read the checks below against the final reviewed main commit C. Keep the existing production checkpoint available for rollback.
 
 **Vercel identity and failure handling**
 
