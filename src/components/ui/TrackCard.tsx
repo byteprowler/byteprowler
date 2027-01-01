@@ -74,7 +74,7 @@ export default function TrackCard({ track, provider = "lastfm", profileUrl }: Tr
         <h4 className="min-w-0 truncate text-sm font-black uppercase text-white">
           {track.title}
         </h4>
-        <p className="min-w-0 truncate font-mono text-xs font-bold uppercase text-neon-lime">
+        <p className="min-w-0 truncate font-mono text-xs  font-bold uppercase text-neon-lime">
           {track.artist}
         </p>
         <p className="min-w-0 truncate font-mono text-[11px] uppercase text-gray-400">
