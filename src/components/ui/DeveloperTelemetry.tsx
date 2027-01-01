@@ -44,6 +44,18 @@ export default function DeveloperTelemetry() {
     queryKey: ["githubDeveloperTelemetry"],
     queryFn: fetchGithubDeveloperTelemetry,
     staleTime: 1000 * 60 * 30,
+    refetchInterval: (query) => {
+      const response = query.state.data;
+      if (response?.configured === false || response?.message === "GITHUB_USER_NOT_FOUND") {
+        return false;
+      }
+      if (response?.ok) return 1000 * 60 * 30;
+      if (response?.message === "GITHUB_RATE_LIMITED") {
+        return Math.max(60, response.retryAfterSeconds ?? 60) * 1000;
+      }
+      return 1000 * 60;
+    },
+    refetchIntervalInBackground: false,
   });
 
   const telemetry = data?.telemetry;
@@ -51,9 +63,17 @@ export default function DeveloperTelemetry() {
     ? "SYNCING_DEVELOPER_SIGNAL"
     : data?.configured === false
       ? "GITHUB_CONFIG_MISSING"
-      : error || !data?.ok
+      : error
         ? "GITHUB_SIGNAL_OFFLINE"
-        : "DEVELOPER_SIGNAL_ONLINE";
+        : data?.message === "GITHUB_USER_NOT_FOUND"
+          ? "GITHUB_USERNAME_NOT_FOUND"
+          : data?.message === "GITHUB_RATE_LIMITED"
+            ? "GITHUB_RATE_LIMITED"
+            : data?.ok
+              ? "DEVELOPER_SIGNAL_ONLINE"
+              : data?.telemetry
+                ? "GITHUB_SIGNAL_PARTIAL"
+                : "GITHUB_SIGNAL_OFFLINE";
 
   return (
     <section

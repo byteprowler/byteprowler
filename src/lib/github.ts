@@ -16,11 +16,11 @@ export interface GithubRepoMetadataResponse {
 }
 
 export interface GithubDeveloperTelemetry {
-  publicRepos: number;
-  starsReceived: number;
-  forksReceived: number;
-  followers: number;
-  primaryLanguages: string[];
+  publicRepos?: number;
+  starsReceived?: number;
+  forksReceived?: number;
+  followers?: number;
+  primaryLanguages?: string[];
   recentlyUpdatedRepo?: {
     name: string;
     url: string;
@@ -33,7 +33,14 @@ export interface GithubDeveloperTelemetryResponse {
   configured: boolean;
   ok: boolean;
   telemetry?: GithubDeveloperTelemetry;
-  message?: "GITHUB_CONFIG_MISSING" | "GITHUB_SIGNAL_OFFLINE" | "METHOD_NOT_ALLOWED";
+  retryAfterSeconds?: number;
+  message?:
+    | "GITHUB_CONFIG_MISSING"
+    | "GITHUB_USER_NOT_FOUND"
+    | "GITHUB_RATE_LIMITED"
+    | "GITHUB_SIGNAL_PARTIAL"
+    | "GITHUB_SIGNAL_OFFLINE"
+    | "METHOD_NOT_ALLOWED";
 }
 
 export async function fetchGithubRepoMetadata(

@@ -21,7 +21,19 @@ Secret: SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, LASTFM_API_KEY, SMTP_PASS if 
 
 Config: SUPABASE_URL, BYTEPROWLER_VIEW_KEY, GITHUB_USERNAME, LASTFM_USERNAME, LISTENBRAINZ_USERNAME, RESEND_FROM_EMAIL, RESEND_TO_EMAIL or CONTACT_TO_EMAIL. Music activity prefers ListenBrainz when LISTENBRAINZ_USERNAME is set; otherwise, it uses Last.fm when both Last.fm variables are configured. SMTP host/port/user/recipient settings are used only for the optional SMTP transport. A username that embeds credentials must be treated as secret.
 
-Do not recreate GITHUB_TOKEN or a PAT. Public GitHub metadata is unauthenticated. No Sentry code is installed in this portfolio; its variables have no effect here. A separate project using Sentry must follow that project's expected names.
+### GitHub telemetry
+
+Set `GITHUB_USERNAME` to the public GitHub account name. This is a server-side **runtime** variable, not a `NEXT_PUBLIC_` or build-time variable:
+
+- **Vercel:** add it under the project's Environment Variables for each required Production, Preview, and Development scope. Redeploy after changing it.
+- **Cloudflare Workers** (for `hosting/v2-cloudflare`): add it as a plain-text Worker variable in the Worker's runtime settings (or the `vars` section of that deployment's Wrangler configuration). It does not need to be a secret or be present during the Next.js build.
+- **Local:** set it in `.env.local` and restart the development server.
+
+No GitHub token is required or used; the telemetry reads public profile and repository data anonymously. Do not create or expose a PAT for this feature. If GitHub's unauthenticated API limit is reached, the endpoint now keeps any available profile/repository metrics, reports a rate-limit status, and waits for GitHub's retry window before polling again.
+
+The `NEXT_PUBLIC_*` values above are different: they are embedded in browser assets at **build time**, so changing them requires a new build and deployment. Do not move `GITHUB_USERNAME` into that public group.
+
+No Sentry code is installed in this portfolio; its variables have no effect here. A separate project using Sentry must follow that project's expected names.
 
 Vercel deployment workflow secrets (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID) belong to the existing GitHub Actions configuration. They do not need NEXT_PUBLIC_ names or browser access.
 
