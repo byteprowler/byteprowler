@@ -10,6 +10,18 @@ Use `pnpm run build:trial` on Linux. It still sets `NEXT_PUBLIC_V2_TRIAL=1` to h
 
 In Cloudflare Workers Builds, open byteprowler-v2 → Settings → Build → Build variables and secrets. Set **NEXT_PUBLIC_CONTACT_API_URL** to the existing V2 Django HTTPS base URL, preserving any base path and omitting /api/contact/send/. For manual builds, export the same variable in the shell before pnpm run build:trial. Next.js requires it at production build time and embeds it in the browser bundle. A runtime-only binding cannot change that bundle. Keep credentials out of this public URL. The form appends /api/contact/send/ and needs no Worker mail credentials.
 
+### Persistent build variables
+
+In the same **Settings → Build → Build variables and secrets** section, save these public values for the production build of byteprowler-v2. Use the existing build command `pnpm run build:trial`. Next.js embeds public values into browser JavaScript during the build. Runtime changes alone cannot refresh them. For manual local builds, store these same public settings in the worktree's ignored `.env.production.local` instead of exporting them for each shell. Cloudflare dashboard build variables apply to Workers Builds, not local Wrangler builds.
+
+| Build variable | Value |
+| --- | --- |
+| NEXT_PUBLIC_ANILIST_USERNAME | Existing public AniList username, without @ or the profile URL. Both favorites and activity use it. |
+| NEXT_PUBLIC_SITE_URL | https://byteprowler-v2.byteprowler.workers.dev |
+| NEXT_PUBLIC_CONTACT_API_URL | Existing V2 Django base URL as above. |
+
+The hosted Worker accepted the AniList image URL but its upstream fetch returned 403 before transformation. The same current cover loaded directly. Only validated HTTPS anime and manga cover files on s4.anilist.co load directly from the browser. Local images still go through OpenNext. To check a new build, inspect the browser network panel for direct cover requests and the public username in the AniList GraphQL variables. No additional image binding or provider setting is required.
+
 **Backend CORS.** If needed, add https://byteprowler-v2.byteprowler.workers.dev (no trailing slash) to Django's CORS_ALLOWED_ORIGINS. At /api/contact/send/ answer the OPTIONS preflight without redirects or authentication. Allow POST and Content-Type for the JSON request. Return Access-Control-Allow-Origin matching that origin on preflight, success and error responses. The form sends no cross-origin cookies. Check with OPTIONS only before any live submission. The hosted allowlist has not been verified.
 
 Cloudflare dashboard → Workers & Pages → **byteprowler-v2** → Settings → Variables and Secrets. Check existing names without revealing their values. Preserve unrelated bindings. The Node-compatible Worker exposes runtime bindings to the server via process.env. The image header wrapper and the analytics/preview settings require no changes.
@@ -29,6 +41,7 @@ Start in a clean Linux copy without provider settings, .env or .dev.vars. The lo
 
 ```sh
 export NEXT_PUBLIC_SITE_URL='https://byteprowler-v2.byteprowler.workers.dev'
+export NEXT_PUBLIC_ANILIST_USERNAME='V2CoverBuildProbe'  # local mock only
 export NEXT_PUBLIC_CONTACT_API_URL=https://mail.example.invalid/backend/  # offline mock build only
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm exec vitest run src/__tests__/unit/hosting-trial.test.ts src/__tests__/components/ContactAnalytics.test.tsx src/__tests__/unit/view-api.test.ts src/__tests__/components/ViewCounter.test.tsx --maxWorkers=2

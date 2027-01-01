@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { Star, PlayCircle, ExternalLink } from "lucide-react";
-import { AniListAnime } from "../../lib/anilist";
+import { aniListCoverUrl, type AniListAnime } from "../../lib/anilist";
 
 interface AnimeCardProps {
     anime: AniListAnime;
@@ -9,6 +9,7 @@ interface AnimeCardProps {
 
 const AnimeCard: React.FC<AnimeCardProps> = ({ anime }) => {
     const displayTitle = anime.title.english || anime.title.romaji;
+    const cover = aniListCoverUrl(anime.coverImage.large) ?? aniListCoverUrl(anime.coverImage.medium);
     const statusLabels: Record<string, string> = {
         FINISHED: "COMPLETED",
         RELEASING: "AIRING",
@@ -25,7 +26,8 @@ const AnimeCard: React.FC<AnimeCardProps> = ({ anime }) => {
                 {/* Subtle scanline overlay to match the retro screen vibe */}
                 <div className="absolute inset-0 bg-linear-to-t from-black via-black/30 to-transparent z-10"></div>
                 <Image
-                    src={anime.coverImage.large || "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400"}
+                    unoptimized={Boolean(cover)}
+                    src={cover || "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400"}
                     alt={displayTitle}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"

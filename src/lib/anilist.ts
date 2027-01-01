@@ -33,11 +33,18 @@ export interface AniListActivityItem {
   replies: number;
 }
 
+// Unoptimized next/image skips remotePatterns. Only let the browser load AniList cover files.
+const coverPattern = /^https:\/\/s4\.anilist\.co\/file\/anilistcdn\/media\/(?:anime|manga)\/cover\/(?:small|medium|large)\/[\w-]+\.(?:jpe?g|png|webp)$/;
+
+export function aniListCoverUrl(source?: string): string | undefined {
+  return source && coverPattern.test(source) ? source : undefined;
+}
+
 export const fallbackAnimeList: AniListAnime[] = [
   {
     id: 110277,
     title: { romaji: "Shingeki no Kyojin: The Final Season", english: "Attack on Titan Final Season" },
-    coverImage: { large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx110277-O7vJXDg77r7q.png" },
+    coverImage: { large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx110277-sKUNXAsWMNFw.jpg" },
     bannerImage: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/110277-7O2X8uAdY0Gq.jpg",
     averageScore: 88,
     episodes: 16,
@@ -48,7 +55,7 @@ export const fallbackAnimeList: AniListAnime[] = [
   {
     id: 113415,
     title: { romaji: "Jujutsu Kaisen", english: "JUJUTSU KAISEN" },
-    coverImage: { large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-8t9v7Z7ZdT9j.png" },
+    coverImage: { large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg" },
     bannerImage: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/113415-vHqscb7v6z1x.jpg",
     averageScore: 86,
     episodes: 24,
@@ -57,20 +64,20 @@ export const fallbackAnimeList: AniListAnime[] = [
     siteUrl: "https://anilist.co/anime/113415",
   },
   {
-    id: 21519,
+    id: 97889,
     title: { romaji: "Gintama", english: "Gintama Season 4" },
-    coverImage: { large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21519-7YgVscb7Yg7Z.png" },
+    coverImage: { large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97889-ytqHdmus9wQi.jpg" },
     bannerImage: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21519-7O2X8uAdY0Gq.jpg",
     averageScore: 90,
-    episodes: 51,
+    episodes: 12,
     status: "FINISHED",
     genres: ["Action", "Comedy", "Sci-Fi"],
-    siteUrl: "https://anilist.co/anime/21519",
+    siteUrl: "https://anilist.co/anime/97889",
   },
   {
     id: 11061,
     title: { romaji: "Hunter x Hunter (2011)", english: "Hunter x Hunter (2011)" },
-    coverImage: { large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11061-f9b6Maas9g9g.png" },
+    coverImage: { large: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11061-y5gsT1hoHuHw.png" },
     bannerImage: "https://s4.anilist.co/file/anilistcdn/media/anime/banner/11061-vHqscb7v6z1x.jpg",
     averageScore: 90,
     episodes: 148,
@@ -89,7 +96,7 @@ export const fallbackActivityList: AniListActivityItem[] = [
     title: "Attack on Titan: The Final Season",
     mediaType: "ANIME",
     mediaFormat: "TV",
-    coverImage: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx110277-O7vJXDg77r7q.png",
+    coverImage: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx110277-sKUNXAsWMNFw.jpg",
     url: "https://anilist.co/anime/110277",
     createdAt: Math.floor(Date.now() / 1000) - 3600 * 4,
     likes: 42,
@@ -103,7 +110,7 @@ export const fallbackActivityList: AniListActivityItem[] = [
     title: "Chainsaw Man",
     mediaType: "MANGA",
     mediaFormat: "MANGA",
-    coverImage: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx117589-O7vJXDg77r7q.png",
+    coverImage: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105778-euxXZEIfDY2u.png",
     url: "https://anilist.co/manga/105778",
     createdAt: Math.floor(Date.now() / 1000) - 3600 * 12,
     likes: 19,
@@ -117,8 +124,8 @@ export const fallbackActivityList: AniListActivityItem[] = [
     title: "Jujutsu Kaisen Season 2",
     mediaType: "ANIME",
     mediaFormat: "TV",
-    coverImage: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-8t9v7Z7ZdT9j.png",
-    url: "https://anilist.co/anime/113415",
+    coverImage: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx145064-hSNRJM03pvv1.jpg",
+    url: "https://anilist.co/anime/145064",
     createdAt: Math.floor(Date.now() / 1000) - 3600 * 28,
     likes: 31,
     replies: 4,
@@ -131,7 +138,7 @@ export const fallbackActivityList: AniListActivityItem[] = [
     title: "Solo Leveling",
     mediaType: "MANGA",
     mediaFormat: "MANGA",
-    coverImage: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11061-f9b6Maas9g9g.png",
+    coverImage: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105398-b673Vt5ZSuz3.jpg",
     url: "https://anilist.co/manga/105398",
     createdAt: Math.floor(Date.now() / 1000) - 3600 * 48,
     likes: 15,
