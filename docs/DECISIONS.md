@@ -1,8 +1,8 @@
 # Architectural decisions
 
-## PR #5 integration
+## V3 Vercel pipeline
 
-Keep the owner dispatch workflow and release controller from main. V3 retains its read-only generation CI caller. The listening API prefers an explicit ListenBrainz username, then the enabled V3 profile, with Last.fm available when ListenBrainz is unconfigured. Both UI clients retain relative listening notes. Preserve recording IDs and timestamps for deduplication so different recordings with the same title stay distinct. An upstream failure returns 503 with Retry-After so the shelf can distinguish an outage from empty history.
+Use [GitHub Actions](../.github/workflows/ci.yml) as the single production writer. A protected main change must pass lint, types, tests and build. A manual rebuild on main follows the same job graph. Replace historical rollout controls with live branch and deployment checks. The V1 Netlify guard and Vercel Git opt-out stay in the source tree. V2 stays on its own Workers branch.
 
 ## Counter deferred in the proposed V3 source
 
@@ -63,9 +63,9 @@ The owner should review the names Zero Matter, Gravitonium and Anytium for ident
 
 Revisit when the owner has a first article set, an intended audience and a sustainable publishing cadence. If publication becomes urgent before V4, consider a separately approved post-launch V3 writing milestone with its own checks. Keep stable slugs, publication dates, canonical metadata and a plain reading layout independent of any Studio or CMS decision.
 
-## Unstaged V3 release review
+## Merged V3 source
 
-Record the full source file inventory digest relative to v3 HEAD, including the read-only pinned generation caller and excluding the developer-only origin change. Only a separately reviewed commit can become the approved source. The proposed owner squash carries the infrastructure of reviewed main and validates the application against that source. [Release gates](milestones/v3-owner-launch.md).
+Historical candidate inventories describe the development tree. The current production input is the exact successful main checkout in GitHub Actions.
 
 ## V3 · Register-only snow
 

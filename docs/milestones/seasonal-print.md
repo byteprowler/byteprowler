@@ -25,4 +25,4 @@ If port 3000 is already in use, start a separate production preview with `pnpm e
 
 December 24 through January 3 includes both endpoints in Africa/Lagos. January 1 adds fireworks. Outside loopback, the clock alone determines the treatment. The press refreshes at minute boundaries while the document is visible and on returning to the tab. The falling field pauses out of view. Without JavaScript, the server renders the plain editorial page and native INDEX.
 
-See [decisions](../DECISIONS.md), [verification](../VERIFICATION.md) and [handoff](../STATUS.md). Review the visual treatment and real devices before selecting a new candidate. PR #2 stays draft and production authority stays paused.
+See [decisions](../DECISIONS.md), [verification](../VERIFICATION.md) and [handoff](../STATUS.md). Review the visual treatment and real devices before selecting a new candidate.

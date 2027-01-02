@@ -8,7 +8,7 @@ const signatures = [
 ];
 
 for (const [label, pattern] of signatures) {
-  const result = spawnSync("git", ["grep", "-IlE", "-e", pattern, "--", ".", ":(exclude)pnpm-lock.yaml", ":(exclude)bun.lock"], { encoding: "utf8" });
+  const result = spawnSync("git", ["grep", "-IlE", "-e", pattern, "--", ".", ":(exclude)pnpm-lock.yaml"], { encoding: "utf8" });
   if (result.status === 0) {
     console.error(label + " signature in tracked files:\n" + result.stdout.trim());
     process.exitCode = 1;

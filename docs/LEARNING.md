@@ -1,5 +1,9 @@
 # Engineering learning and handoff notes
 
+## Same-run deployment
+
+A manual run should repeat the complete build gate at its branch SHA. Frozen pnpm installs validate both app dependencies and the pinned package manager. Use application-scoped Vitest discovery and a separate Node test command for release behavior.
+
 ## PR #5 test discovery
 
 Local review folders under `.v3-review` contain archived dependency test suites. Use `pnpm test --dir src` to run all tracked application tests in this checkout. Run the standalone release tests separately as specified in CI. The manifest includes the V3 generation caller among centrally managed paths, so check the promotion tree against main before owner review.

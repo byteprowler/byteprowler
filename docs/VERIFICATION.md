@@ -1,5 +1,10 @@
 # Verification record
 
+## V3 Vercel pipeline
+
+- Local fix/v3-vercel-pipeline from main 5dacaf5. Frozen pnpm installation, production audit, credential scan, lint, Next type generation, TypeScript, release tests, app unit/component tests and production build. Local offline coverage included all nine release fixtures and 166 application tests across 24 files. Node 26 tests passed with provider fixtures. Both the YAML and the deployment secret bindings were parsed locally. [Release evidence](../deployment/docs/VERIFICATION.md).
+- The first checks exposed an outdated calendar fixture, an assertion that misread the credential scanner filename and a mock music timeout under concurrent load. Corrected the fixture and assertion. The full application suite passed with two workers. The pipeline has no live provider or physical device evidence from this work.
+
 ## PR #5 local integration
 
 - Merged main at 732f201 into v3 at 2cba2aa locally. Compared the index with main across the manifest paths. Only the pre-existing read-only V3 generation caller differs. Deployment requires first-attempt owner dispatch on current main, explicit launch authority and the reviewed promotion checks. Hosted authority and provider settings were outside this local check.

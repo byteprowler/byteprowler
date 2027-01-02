@@ -1,16 +1,16 @@
 # ByteProwler V3 release checklist
 
-V3 is a candidate for the planned 2027 release and represents Joshua Ogo's third year as a frontend developer. V2 remains the public portfolio until explicit approval. Treat the local standalone build, an independent hosted preview and the later production promotion as separate checkpoints.
+V3 is the application on main. Netlify V1 and Cloudflare Workers V2 have independent hosting and recovery paths.
 
 ## Release blockers and ownership
 
-**Hold · 31 December 2026.** The counter exception awaits explicit owner approval. Follow the [owner handoff](docs/milestones/v3-owner-launch.md) and [source manifest](docs/milestones/v3-candidate.json). The target is an owner squash of a dedicated protected promotion PR on 31 December 2026 at 23:00 UTC. Keep infrastructure PR #2 draft and authority paused. Confirm V1 publish protection and isolation of the current main publisher first. A prior rehearsal covers an older revision.
+Review the application and required checks before merging to main. Successful protected main CI automatically stages and verifies the build before Vercel promotion. See the [delivery and recovery procedure](deployment/README.md).
 
 1. Confirm the official HTTPS origin, whether V3 will take over the current V2 hostname, and the matching Search Console property. The local canonical fallback is the existing public origin. Configure `NEXT_PUBLIC_SITE_URL` with the approved canonical origin before compiling the release.
 2. Confirm the policy's formal operator identity and privacy contact, hosting region, retention periods, actual processors and jurisdiction-specific wording. Review the public policy against the approved production configuration. The technical consent checks provide no regulatory determination.
 3. Run the manual accessibility and physical-device release gates below. Resolve task-blocking issues and complete a hosted preview smoke check before assigning the public domain.
 4. Verify live contact delivery and each enabled live service in an authorized environment. Keep optional PostHog off through release unless the scoped live verification passes. The current code also restricts analytics to the existing production hostname, which must be revisited if the confirmed hostname differs.
-5. Re-run dependency advisories, provider compatibility checks and the final audit near the 2027 release date. Save the exact V2 deployment identifier and confirm rollback access before promotion.
+5. Re-run dependency advisories, provider compatibility checks and the final audit before releasing. Record the known-good V3 deployment ID.
 
 ## Owner confirmations and optional assets
 
@@ -22,20 +22,19 @@ Confirm the official profile, timeline wording, employment descriptions, project
 | --- | --- |
 | SEO and preview | `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_VERCEL_ENV`. Confirm canonical and paired sitemap entries, preview noindex, production indexing and valid TLS. |
 | PostHog | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`. Confirm project and ingestion origin, project recording configuration, and the boundary test below. |
-| Visit counter | Record the [owner exception](docs/milestones/v3-owner-launch.md#owner-exception-pending) on the reviewed SHA. Verify no badge or request even with consent and null GET/POST. Defer migration, hosted rehearsal and credentials to the [separate rollout](docs/milestones/v3-homepage-visits.md). |
+| Visit counter | Verify no badge or client request and null GET/POST results. Keep database changes and credentials in the [separate counter rollout](docs/milestones/v3-homepage-visits.md). |
 | Contact | `NEXT_PUBLIC_CONTACT_API_URL`, `CONTACT_TO_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_TO_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_TO`. Verify a synthetic delivery to an approved inbox, duplicate handling, unavailable delivery feedback and retention. The browser route has client validation and a submission guard. The local API validates input and returns separate method and unavailable responses. |
 | Signals | `GITHUB_USERNAME`, `NEXT_PUBLIC_DISCORD_USER_ID`, `NEXT_PUBLIC_ANILIST_USERNAME`. Exercise success, rate limits or timeouts, unavailable states and cache behaviour. GitHub profile and repo have five-second server limits and safe fallback responses. Check other integrations on demand through the personal shelf. |
 | Resume and links | Open the public résumé PDF and credential documents, test the role-based fallback, and verify external project links against the intended destinations. Actual external projects and private provider settings require separate verification. |
 
 Keep configuration values in the hosting provider. Use server-side storage for server credentials. The browser receives the existing public configuration contracts only.
 
-## Hosted preview, production promotion and rollback
-
+## Production validation and rollback
 1. Open an independent protected preview from the approved V3 commit after authorization. Keep V2 on its current origin, preview analytics disabled, and verify `X-Robots-Tag` and the page-level noindex directive on the preview itself. A noindex directive and preview access protection serve different purposes. [Vercel response headers](https://vercel.com/docs/headers/response-headers)
 2. Verify the provider can run the Pages Router build, static assets, API routes, revalidation and the generated 404. Use the project workflow's Node version for this hosted check. For a standalone deployment copy `public` and `.next/static` beside the generated server as documented by Next.js. Confirm the build with actual target environment names and provider constraints. The V3 copy of the deploy workflow only accepts successful CI resulting from a push to `main` in this repository. Use an independently authorized preview procedure for V3. [Next.js standalone output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output)
 3. Verify the security headers on the hosted domain, review CSP in report-only mode against the actual media, analytics and API origins, and confirm HSTS at the HTTPS edge. Resolve any confirmed unsafe requests before enforcing a policy. Verify static maps, development endpoints and public configuration exposure using the deployed artifact.
-4. Obtain explicit release approval, retain the exact known-good V2 deployment, and separately authorize V3 production promotion. Check indexing directives, canonical domain, cached assets, Search Console file, Contact, analytics and absence of visit requests immediately after promotion. [Vercel promotion](https://vercel.com/docs/deployments/promoting-a-deployment)
-5. If critical issues appear, use the provider rollback control to reassign the production domain to the confirmed V2 deployment. Then check production routes, indexing and delivery. Preserve the V3 artifact and logs for diagnosis. [Vercel Instant Rollback](https://vercel.com/docs/instant-rollback)
+4. Record the last known-good V3 deployment ID before merging. Check hosted CI, the promoted alias, verification file, contact delivery, analytics consent and disabled counter.
+5. For critical issues, follow the [V3 recovery procedure](deployment/README.md#redeploy-and-recover). Reconcile the alias and restore source through a protected revert PR.
 6. For future archiving, retain exact immutable release commits and a dependency lockfile per generation. With separate approval, keep read-only captures on isolated archive origins and decline indexing for duplicates when appropriate. No archive UI or V4 work is part of this release.
 
 ## Google Search Console
@@ -48,7 +47,7 @@ Use a dedicated test project or another explicitly approved destination and a fr
 
 ## Device and assistive technology gates
 
-Compatibility regression commands, the declared browser baseline, and the physical-device checklist live in `COMPATIBILITY.md`. Physical iPhone 7 (iOS 15.x) compatibility is **UNVERIFIED** until that device is tested. Playwright WebKit is not evidence for Safari 15 or Safari 16.4. The scheduled deployment configuration and `infra/release-engineering` stay isolated from compatibility work until the owner reviews them. Do not change the scheduled deployment date from this checklist.
+Compatibility regression commands, the declared browser baseline, and the physical-device checklist live in `COMPATIBILITY.md`. Physical iPhone 7 (iOS 15.x) compatibility is **UNVERIFIED** until that device is tested. Playwright WebKit is not evidence for Safari 15 or Safari 16.4.
 
 - On actual narrow iPhone and Android devices and a desktop, cover portrait, landscape, notches and browser toolbar changes. Check the Press tap and drag alternatives, Index, archive filters, Atlas dropdown position, Lab touch controls, Contact validation, layout isolation and reduced motion. Check a real Safari instance separately from Playwright WebKit.
 - In NVDA with Firefox or Chromium and VoiceOver with Safari, follow headings and landmarks, open and escape INDEX, read the privacy notice and preference descriptions, verify focus return from dialogs, and test active options in the Atlas dropdown and combobox. Complete Contact with invalid then synthetic valid input, check status announcements and try Resume Protocol. Check 200% zoom, accessible contrast and visible focus under each chapter palette. Use WCAG 2.2 AA as the target. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
