@@ -2,6 +2,7 @@
   "name": "ByteProwler",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.14.0",
   "author": {
     "name": "Joshua Ogo",
     "email": "joshuaexcellency1@gmail.com"
@@ -11,7 +12,9 @@
     "build": "next build",
     "start": "next start -p 3000 -H 127.0.0.1",
     "lint": "eslint .",
-    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:release": "node --test scripts/release/*.node-test.mjs",
+    "test": "vitest run --dir src",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium firefox webkit",

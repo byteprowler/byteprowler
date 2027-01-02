@@ -394,4 +394,4 @@ Thanks for stopping by ⚡
 
 For development handoff start with [AGENTS.md](AGENTS.md) and [current status](docs/STATUS.md). The [product architecture](docs/PRODUCT.md), [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md), [verification](docs/VERIFICATION.md), [engineering learning](docs/LEARNING.md) and [milestone archive](docs/milestones/README.md) are the canonical continuity index. The detailed creative history remains in [DESIGN.md](DESIGN.md), browser policy in [COMPATIBILITY.md](COMPATIBILITY.md), and release checks in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
-Run local development with the frozen pnpm lockfile and pnpm dev. See verification and environment setup for test and configuration contracts. Production release engineering is a separately approved workstream.
+Use Node 26 with pnpm@12.14.0 and run `pnpm install --frozen-lockfile` followed by `pnpm dev`. See the [CI and Vercel runbook](deployment/README.md) for the path from pull request to protected main, manual redeploy and rollback.

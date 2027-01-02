@@ -46,6 +46,6 @@ The [exploration plan and budgets](ROADMAP.md#v4-exploration) govern any future 
 | Integrations | src/pages/api; contact, GitHub, Discord, music, legacy Last.fm and view count; AniList and PostHog clients in src/lib |
 | Data and media | public, emails, supabase/migrations; public assets, two historical count migrations and the [V3 homepage total](milestones/v3-homepage-visits.md) |
 | Toolchain | Next.js 16.4.6, React 19.2.3, TypeScript, pnpm, Tailwind 4, Motion/Framer Motion, Three.js 0.184.0, React Query, Vitest; working tree adds Playwright 1.66.1 |
-| Deployment | next.config.mjs standalone output, vercel.json, .github/workflows; release engineering is separately owned |
+| Deployment | V3 on Vercel via [protected main CI](../deployment/README.md). V1 Netlify and V2 Workers stay separate. |
 
 Consult [environment contracts](../ENVIRONMENT-SETUP.md), [analytics](../POSTHOG-SETUP.md), [security audit](../SECURITY-AUDIT.md), [SEO audit](../SEO-AUDIT.md) and [release checklist](../RELEASE_CHECKLIST.md) for detailed contracts. Never copy credentials into documentation.

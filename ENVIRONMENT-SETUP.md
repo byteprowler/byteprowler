@@ -19,10 +19,10 @@ These values are intended for browsers. Marking them Secret in hosting does not 
 
 Secret: SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, LASTFM_API_KEY, SMTP_PASS if SMTP is used.
 
-Config: SUPABASE_URL, BYTEPROWLER_VIEW_KEY, GITHUB_USERNAME, LASTFM_USERNAME, LISTENBRAINZ_USERNAME, RESEND_FROM_EMAIL, RESEND_TO_EMAIL or CONTACT_TO_EMAIL. Music activity prefers ListenBrainz when LISTENBRAINZ_USERNAME is set; otherwise, it uses Last.fm when both Last.fm variables are configured. SMTP host/port/user/recipient settings are used only for the optional SMTP transport. A username that embeds credentials must be treated as secret.
+Config: SUPABASE_URL, GITHUB_USERNAME, LASTFM_USERNAME, LISTENBRAINZ_USERNAME, RESEND_FROM_EMAIL, RESEND_TO_EMAIL or CONTACT_TO_EMAIL. Music activity prefers ListenBrainz when LISTENBRAINZ_USERNAME is set; otherwise, it uses Last.fm when both Last.fm variables are configured. SMTP host/port/user/recipient settings are used only for the optional SMTP transport. A username that embeds credentials must be treated as secret.
 
 Do not recreate GITHUB_TOKEN or a PAT. Public GitHub metadata is unauthenticated. No Sentry code is installed in this portfolio; its variables have no effect here. A separate project using Sentry must follow that project's expected names.
 
-Vercel deployment workflow secrets (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID) belong to the existing GitHub Actions configuration. They do not need NEXT_PUBLIC_ names or browser access.
+[V3 configuration](deployment/README.md#github-credentials) lists the three GitHub credentials, existing Production settings and runtime-only values. Browser configuration is public.
 
 Restore names in the correct project and environment scope (Production, Preview, Development). Renaming only the variable does not change or rotate its value. Once the restored deployment works, remove unused unprefixed duplicates. Do not remove an unprefixed variable from a different backend project that still uses it.

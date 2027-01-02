@@ -4,7 +4,6 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { isHomepageCountingEnabled, SITE_URL } from "../../lib/site";
 import { getSupabaseAdmin } from "../../lib/supabaseAdmin";
 
-const launch = Date.parse("2026-12-31T23:00:00Z");
 const calendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Lagos" });
 const bots = /bot|crawler|spider|headless|lighthouse|preview|prerender|monitor|curl|wget|python|facebookexternalhit|slurp|pagespeed/i;
 
@@ -43,7 +42,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (process.env.NODE_ENV !== "production" || process.env.VERCEL !== "1" || process.env.VERCEL_ENV !== "production" ||
       (process.env.VERCEL_TARGET_ENV && process.env.VERCEL_TARGET_ENV !== "production") ||
       !origin || origin !== SITE_URL ||
-      req.headers.host !== new URL(SITE_URL).host || now < launch || !secret || secret.length < 32) {
+      req.headers.host !== new URL(SITE_URL).host || !secret || secret.length < 32) {
     return res.status(200).json({ count: null });
   }
 

@@ -1,8 +1,8 @@
 # Milestone archive index
 
-[PR #5 local integration](../VERIFICATION.md#pr-5-local-integration) · V3 conflict resolutions and release guard checks after PR #2.
+[V3 production pipeline](../../deployment/docs/milestones/pipeline.md) · [Application review archive](v3-owner-launch.md)
 
-[Counter-disabled candidate and pending owner exception](v3-owner-launch.md) · supersedes the earlier launch manifest and automatic publication instructions.
+[PR #5 local integration](../VERIFICATION.md#pr-5-local-integration) · V3 conflict resolutions and release guard checks after PR #2.
 
 [V3 homepage visits and document scrolling](v3-homepage-visits.md) · Legacy audit, counting policy, isolated preview, browser exclusion and owner launch steps.
 
@@ -11,8 +11,6 @@
 [V3 editorial motion](editorial-motion.md) · Immediate navigation and one-time heading reveals.
 
 [V3 disclosures](disclosures.md) · Chapter and credential accordions, privacy storage, Index and development specimens.
-
-[V3 owner launch review](v3-owner-launch.md) · [Unstaged manifest](v3-candidate.json)
 
 The existing [DESIGN.md](../../DESIGN.md) is the canonical detailed creative milestone record. Preserve its original sections and evidence. The [release checklist](../../RELEASE_CHECKLIST.md) tracks open release gates; [STATUS](../STATUS.md) identifies the active work.
 

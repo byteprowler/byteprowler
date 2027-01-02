@@ -6,7 +6,7 @@ import handler from "../../pages/api/view";
 import { getSupabaseAdmin } from "../../lib/supabaseAdmin";
 vi.mock("../../lib/supabaseAdmin", () => ({ getSupabaseAdmin: vi.fn() }));
 
-const body = { day: "2027-01-01", token: "a".repeat(32), pagePath: "/", analytics: true };
+const body = { day: "2027-04-12", token: "a".repeat(32), pagePath: "/", analytics: true };
 const headers = {
   host: new URL(SITE_URL).host, referer: SITE_URL + "/", origin: SITE_URL,
   "sec-fetch-site": "same-origin", "content-type": "application/json",
@@ -28,9 +28,9 @@ async function call(method = "GET", payload: unknown = body, overrides = {}, coo
 describe("V3 homepage count", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    // Exercise the retained counter for its later rollout under the original gates.
+    // Exercise the retained counter for its later rollout under production-only guards.
     vi.spyOn(site, "isHomepageCountingEnabled").mockReturnValue(true);
-    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-31T23:00:00Z"));
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2027-04-12T12:00:00Z"));
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE_URL);
     vi.stubEnv("VERCEL_TARGET_ENV", "production");
@@ -63,22 +63,20 @@ describe("V3 homepage count", () => {
     expect(getSupabaseAdmin).not.toHaveBeenCalled();
   });
 
-  it("ignores aliases, local hosts and pre-launch writes", async () => {
+  it("ignores aliases and local hosts", async () => {
     await call("POST", body, { host: "localhost" });
     await call("POST", body, { host: "branch.vercel.app" });
-    vi.mocked(Date.now).mockReturnValue(Date.parse("2026-12-31T22:59:59Z"));
-    await call("POST");
     expect(getSupabaseAdmin).not.toHaveBeenCalled();
   });
 
   it("rolls the day at Lagos midnight and rejects yesterday's receipt", async () => {
-    vi.mocked(Date.now).mockReturnValue(Date.parse("2027-01-01T22:59:59.999Z"));
+    vi.mocked(Date.now).mockReturnValue(Date.parse("2027-04-12T22:59:59.999Z"));
     await call("POST");
     const first = rpc.mock.calls[0][1];
-    vi.mocked(Date.now).mockReturnValue(Date.parse("2027-01-01T23:00:00Z"));
-    expect((await call()).json).toHaveBeenCalledWith({ count: 0, day: "2027-01-02" });
+    vi.mocked(Date.now).mockReturnValue(Date.parse("2027-04-12T23:00:00Z"));
+    expect((await call()).json).toHaveBeenCalledWith({ count: 0, day: "2027-04-13" });
     expect((await call("POST")).status).toHaveBeenCalledWith(400);
-    await call("POST", { ...body, day: "2027-01-02" });
+    await call("POST", { ...body, day: "2027-04-13" });
     const second = rpc.mock.calls[1][1];
     expect(second.browser_hash).not.toBe(first.browser_hash);
     expect(second.source_hash).not.toBe(first.source_hash);
@@ -105,7 +103,7 @@ describe("V3 homepage count", () => {
   });
 
   it.each([{ token: 1 }, { token: "!" }, { analytics: false }, { pagePath: "/projects" },
-    { day: "2026-12-31" }, { view_id: "legacy" }])("rejects malformed or stale writes %o", async change => {
+    { day: "2027-04-11" }, { view_id: "legacy" }])("rejects malformed or stale writes %o", async change => {
     expect((await call("POST", { ...body, ...change })).status).toHaveBeenCalledWith(400);
     expect(rpc).not.toHaveBeenCalled();
   });

@@ -2,11 +2,10 @@ name: CI
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main]
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,43 +14,69 @@ jobs:
   checks:
     name: Lint, Test, and Build
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v5
-        with:
-          version: 12.14.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 26
-          cache: pnpm
-
-      - name: Validate release engineering
-        run: |
-          node --test scripts/release/*.node-test.mjs
-          node scripts/release/cli.mjs validate
-
-      - name: Install dependencies
+          package-manager-cache: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+      - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile
-
       - name: Check tracked files for credentials
         run: node scripts/check-secrets.mjs
-
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
-
-      - name: Run lint
+      - name: Lint
         run: pnpm lint
-
-      - name: Run tests
+      - name: Check TypeScript
+        run: pnpm typecheck
+      - name: Test release safeguards
+        run: pnpm test:release
+      - name: Run application tests
         run: pnpm test
-
-      - name: Build project
+      - name: Build production application
         run: pnpm build
+
+  deploy:
+    name: V3 production (Vercel)
+    needs: checks
+    if: >-
+      needs.checks.result == 'success' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.event.repository.default_branch == 'main' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    environment: Production
+    timeout-minutes: 30
+    concurrency:
+      group: byteprowler-production-control
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+      - name: Install locked application dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install reviewed Vercel CLI
+        run: npm install --global vercel@65.8.0
+      - name: Build, stage, verify and promote the checked main SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RESULT: ${{ needs.checks.result }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: node scripts/release/deploy.mjs
+      - name: Clean up production build inputs
+        if: always()
+        run: rm -f .vercel/.env.production.local

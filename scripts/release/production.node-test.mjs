@@ -1,82 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { authorizeProductionRun, verifyMergedRelease, classifyProductionChange, deploymentAuthority, permitsProductionAuthority,
-  requireProductionCheckpoint, verifyVercelArtifact, vercelProductionReader, reconcileVercelDeployment,
-  planVercelRollback } from './production.mjs';
+import { readFileSync } from 'node:fs';
+import { assertEligible, verifyVercelArtifact, vercelProductionReader, verifyDeployment } from './production.mjs';
+import { publish } from './deploy.mjs';
 
 const commit = 'a'.repeat(40);
-const dispatch = {
-  ref: 'refs/heads/main', sender: { id: 7, type: 'User' },
-  repository: { id: 1, default_branch: 'main', owner: { id: 7, type: 'User' } },
-};
-const env = { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_SHA: commit,
-  GITHUB_REF: dispatch.ref, GITHUB_RUN_ATTEMPT: '1', GITHUB_ACTOR_ID: '7' };
-
-test('only the owner can request production on current main, even with launch authority', () => {
-  assert.equal(authorizeProductionRun(dispatch, env, commit), commit);
-  for (const name of ['push', 'schedule', 'pull_request', 'workflow_run', 'repository_dispatch']) {
-    assert.throws(() => authorizeProductionRun(dispatch, { ...env, GITHUB_EVENT_NAME: name }, commit));
-  }
-  for (const change of [{ GITHUB_ACTOR_ID: '8' }, { GITHUB_RUN_ATTEMPT: '2' }, { GITHUB_REF: 'refs/heads/v3' },
-    { GITHUB_SHA: 'b'.repeat(40) }]) {
-    assert.throws(() => authorizeProductionRun(dispatch, { ...env, ...change }, commit));
-  }
-  for (const change of [{ sender: { id: 8, type: 'User' } }, { sender: { id: 7, type: 'Bot' } },
-    { ref: 'refs/tags/main' }, { repository: { ...dispatch.repository, default_branch: 'v3' } }]) {
-    assert.throws(() => authorizeProductionRun({ ...dispatch, ...change }, env, commit));
-  }
-  assert.throws(() => authorizeProductionRun(dispatch, env, 'b'.repeat(40)));
-});
-
-test('production authority is exclusive and defaults to paused', () => {
-  for (const value of ['', 'legacy', 'controller', 'launch', 'paused']) {
-    const authority = deploymentAuthority(value);
-    assert.ok(['legacy','controller','launch'].filter(mode => permitsProductionAuthority(authority, mode)).length <= 1);
-  }
-  assert.equal(deploymentAuthority(), 'paused');
-  assert.throws(() => deploymentAuthority('legacy,controller'));
-});
-
-test('eligibility compares all changes since production, including mixed pushes and Vercel safety', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'byteprowler-production-'));
-  const manifest = JSON.parse(readFileSync(new URL('../../deployment/manifest.json', import.meta.url)));
-  function git(...args) {
-    return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore','pipe','pipe'] }).trim();
-  }
-  const put = (path, data) => writeFileSync(join(cwd, path), data);
-  function snapshot() {
-    git('add','-A');
-    git('-c','user.name=Synthetic test','-c','user.email=test@example.invalid','commit','-m','snapshot');
-    return git('rev-parse','HEAD');
-  }
-  try {
-    git('init','-b','main');
-    put('vercel.json','{"git":{"deploymentEnabled":false}}');
-    put('app.js','before');
-    const baseline = snapshot();
-    assert.equal(classifyProductionChange(cwd, manifest, baseline, baseline), 'unchanged');
-    mkdirSync(join(cwd,'deployment'));
-    put('deployment/README.md','instructions');
-    const infrastructure = snapshot();
-    assert.equal(classifyProductionChange(cwd, manifest, baseline, infrastructure), 'infrastructure');
-    put('app.js','after');
-    snapshot();
-    put('deployment/README.md','revised');
-    const mixed = snapshot();
-    assert.equal(classifyProductionChange(cwd, manifest, baseline, mixed), 'application');
-    put('vercel.json','{"git":{"deploymentEnabled":true}}');
-    assert.throws(() => classifyProductionChange(cwd, manifest, baseline, snapshot()), /stay disabled/);
-    rmSync(join(cwd,'vercel.json'));
-    assert.throws(() => classifyProductionChange(cwd, manifest, baseline, snapshot()));
-  } finally {
-    rmSync(cwd, { recursive: true, force: true });
-  }
-});
-
 const expected = { projectId: 'prj_portfolio', sourceCommit: commit, digest: 'c'.repeat(64), operation: 'gha-1-1' };
 const deployment = {
   id: 'dpl_approved', projectId: expected.projectId, readyState: 'READY', target: 'production',
@@ -99,67 +27,152 @@ test('staged Vercel identity binds project, environment, commit, artifact and op
   }
 });
 
-test('same-commit manual rebuild and rollback require explicit checkpoint reconciliation', () => {
-  const previous = { id: deployment.id, projectId: deployment.projectId, sourceCommit: commit };
-  assert.doesNotThrow(() => requireProductionCheckpoint({ deploymentId: deployment.id, projectId: expected.projectId }, deployment, previous));
-  const rebuilt = { ...previous, id: 'dpl_manual' };
-  assert.equal(reconcileVercelDeployment(previous, rebuilt), 'same-source-new-deployment');
-  assert.equal(reconcileVercelDeployment(previous, { ...rebuilt, sourceCommit: 'e'.repeat(40) }), 'changed-source');
-  assert.equal(reconcileVercelDeployment(previous, { ...rebuilt, projectId: 'prj_other' }), 'unknown');
-  assert.throws(() => requireProductionCheckpoint({ deploymentId: rebuilt.id, projectId: expected.projectId }, deployment, previous));
-  assert.deepEqual(planVercelRollback(rebuilt, previous), ['vercel','rollback','dpl_approved']);
-  assert.throws(() => planVercelRollback(rebuilt, { ...previous, projectId: 'prj_other' }));
+test('health verification rejects redirects, wrong artifact identity and invalid verification content', async () => {
+  const origin = 'https://portfolio.example.invalid';
+  const asset = '/google1ab91fb4cfeffaae.html';
+  await verifyDeployment(origin, ['/', asset], async url => new Response(
+    url.pathname === asset ? 'google-site-verification: google1ab91fb4cfeffaae.html' : 'site',
+    { headers: { 'x-byteprowler-revision': 'approved' } }), 'approved');
+  await assert.rejects(verifyDeployment(origin,['/'],async () => new Response(null,{status:302})), /health/);
+  await assert.rejects(verifyDeployment(origin,['/'],async () => new Response('site'),'approved'), /revision/);
+  await assert.rejects(verifyDeployment(origin,[asset],async () => new Response('<html/>')), /asset/);
 });
 
-test('direct V3 squash and a separately reviewed release squash preserve application, parents and provider guards', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'merged-v3-'));
-  const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
-    ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-  const put = (name, text) => writeFileSync(join(cwd, name), text);
-  function snapshot(message) {
-    git('add', '-A');
-    git('commit', '-m', message);
-    return git('rev-parse', 'HEAD');
+function context(overrides = {}) {
+  return {
+    GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main', GITHUB_SHA: commit,
+    GITHUB_REF_PROTECTED: 'true', GITHUB_REPOSITORY: 'byteprowler/byteprowler',
+    GITHUB_RUN_ID: '1', GITHUB_RUN_ATTEMPT: '1', CI_RESULT: 'success',
+    VERCEL_TOKEN: 'fixture', VERCEL_PROJECT_ID: expected.projectId,
+    VERCEL_ORG_ID: 'team_example', GH_TOKEN: 'fixture', ...overrides,
+  };
+}
+
+test('only a successful main push or manual main run can reach the production job', () => {
+  for (const event of ['push', 'workflow_dispatch']) {
+    assert.doesNotThrow(() => assertEligible(context({ GITHUB_EVENT_NAME: event })));
+    for (const ref of ['refs/pull/3/merge', 'refs/heads/v3', 'refs/heads/feature',
+      'refs/heads/hosting/v2-cloudflare', 'refs/tags/main', 'refs/heads/Main']) {
+      assert.throws(() => assertEligible(context({ GITHUB_EVENT_NAME: event, GITHUB_REF: ref })));
+    }
   }
-  const squash = (revision, parent) => git('commit-tree', revision + '^{tree}', '-p', parent, '-m', 'fixture');
-  try {
-    git('init', '-b', 'main');
-    git('config', 'core.autocrlf', 'false');
-    put('vercel.json', JSON.stringify({ git: { deploymentEnabled: false } }));
-    put('netlify.toml', 'locked');
-    put('index.html', 'V2');
-    const reviewed = snapshot('reviewed main');
-    put('index.html', 'V3');
-    mkdirSync(join(cwd, '.github/workflows'), { recursive: true });
-    put('.github/workflows/generation-caller.yml', readFileSync(new URL('../../.github/workflows/generation-caller.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
-    const approved = snapshot('V3 head');
-    git('update-ref', 'refs/remotes/origin/v3', approved);
-    const merge = squash(approved, reviewed);
-    git('switch', '--detach', merge);
-    mkdirSync(join(cwd, 'scripts/release'), { recursive: true });
-    put('scripts/release/owner-launch.mjs', 'reviewed release gate');
-    const releaseHead = snapshot('release tooling');
-    const current = squash(releaseHead, merge);
-    const pins = { reviewed, approved, merge, releaseHead, current };
-    const verify = patch => verifyMergedRelease(cwd, { ...pins, ...patch });
-    assert.doesNotThrow(() => verify({}));
-    for (const pin of Object.keys(pins)) {
-      assert.throws(() => verify({ [pin]: current.slice(0, 12) }));
-      assert.throws(() => verify({ [pin]: 'f'.repeat(40) }));
-    }
-    assert.throws(() => verify({ current: squash(approved, merge) }), /tree/);
-    assert.throws(() => verify({ current: squash(releaseHead, reviewed) }), /parent/);
-    const altered = git('commit-tree', releaseHead + '^{tree}', '-p', merge, '-p', approved, '-m', 'extra parent');
-    assert.throws(() => verify({ current: altered }), /parent/);
-    for (const path of ['index.html', 'netlify.toml', '.github/workflows/ci.yml', 'vercel.json']) {
-      put(path, 'unauthorized');
-      const change = snapshot(path);
-      assert.throws(() => verify({ releaseHead: change, current: squash(change, merge) }), /only release/);
-      git('switch', '--detach', releaseHead);
-    }
-    git('update-ref', 'refs/remotes/origin/v3', current);
-    assert.throws(() => verify({}), /moved/);
-  } finally {
-    rmSync(cwd, { recursive: true, force: true });
+  for (const name of ['pull_request', 'pull_request_target', 'workflow_run', 'schedule', 'repository_dispatch']) {
+    assert.throws(() => assertEligible(context({ GITHUB_EVENT_NAME: name })));
+  }
+  for (const result of ['skipped', 'failure', 'cancelled', '']) {
+    assert.throws(() => assertEligible(context({ CI_RESULT: result })));
+  }
+  for (const patch of [{ GITHUB_REPOSITORY: 'fork/repo' }, { GITHUB_REF_PROTECTED: 'false' },
+    { GITHUB_SHA: 'main' }, { VERCEL_PROJECT_ID: '' }, { VERCEL_TOKEN: '' }, { VERCEL_ORG_ID: '' }]) {
+    assert.throws(() => assertEligible(context(patch)));
+  }
+});
+
+function fixture() {
+  const previous = { projectId: expected.projectId, deploymentId: 'dpl_original' };
+  const state = {
+    branch: { protected: true, commit: { sha: commit } },
+    alias: previous, candidate: deployment, calls: [], checked: [], build: () => expected.digest,
+    async main() { return state.branch; },
+    async api(path) {
+      if (path.startsWith('/v4/aliases/')) return state.alias;
+      assert.equal(path, '/v13/deployments/' + deployment.url);
+      return state.candidate;
+    },
+    cli(...args) {
+      state.calls.push(args);
+      if (args[0] === 'deploy') return 'https://' + deployment.url;
+      assert.deepEqual(args, ['promote', deployment.id, '--yes']);
+      state.alias = { ...previous, deploymentId: deployment.id };
+    },
+    async health(url, routes) {
+      state.checked.push(url);
+      assert.deepEqual(routes, ['/', '/projects', '/privacy', '/google1ab91fb4cfeffaae.html']);
+    },
+  };
+  return state;
+}
+
+test('manual and automatic releases stage without moving domains, smoke test and promote the same V3 deployment', async () => {
+  for (const event of ['push', 'workflow_dispatch']) {
+    const state = fixture();
+    await publish(context({ GITHUB_EVENT_NAME: event }), state);
+    const [stage, promote] = state.calls;
+    assert.deepEqual(stage.slice(0, 4), ['deploy', '--prebuilt', '--prod', '--skip-domain']);
+    for (const [key, value] of Object.entries(deployment.meta)) assert.ok(stage.includes(key + '=' + value));
+    assert.deepEqual(promote, ['promote', deployment.id, '--yes']);
+    assert.deepEqual(state.checked, ['https://' + deployment.url, 'https://byteprowler.vercel.app']);
+  }
+});
+
+test('an older run cannot stage or promote when main moves before build, after build or after smoke tests', async () => {
+  for (const point of [1, 2, 3]) {
+    const state = fixture();
+    let reads = 0;
+    state.main = () => ++reads === point ? { protected: true, commit: { sha: 'b'.repeat(40) } } : state.branch;
+    await assert.rejects(publish(context(), state), /main/);
+    assert.equal(reads, point);
+    assert.deepEqual(state.calls.map(call => call[0]), point === 3 ? ['deploy'] : []);
+  }
+});
+
+test('wrong project, lost protection, failed health, provider drift and substituted metadata block promotion', async () => {
+  for (const change of [
+    s => { s.branch.protected = false; },
+    s => { s.alias = { ...s.alias, projectId: 'prj_other' }; },
+    s => { s.build = () => { throw new Error('build failed'); }; },
+    s => { s.candidate = { ...deployment, meta: {} }; },
+    s => { s.cli = () => 'https://unexpected.invalid'; },
+    s => { s.health = async () => { throw new Error('route failure'); }; },
+    s => { s.health = async () => { s.alias = { ...s.alias, deploymentId: 'dpl_replaced' }; }; },
+  ]) {
+    const state = fixture();
+    change(state);
+    await assert.rejects(publish(context(), state));
+    assert.ok(!state.calls.some(call => call[0] === 'promote'));
+  }
+});
+
+test('workflow keeps the production credentials behind successful CI, scoped to protected main', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  const [checks, release] = workflow.split('\n  deploy:\n');
+  assert.match(checks, /pull_request:\n    branches: \[main\]\n  push:\n    branches: \[main\]\n  workflow_dispatch:/);
+  assert.doesNotMatch(checks, /\$\{\{\s*secrets\.|pull_request_target|workflow_run/);
+  for (const command of ['install --frozen-lockfile', 'lint', 'typecheck', 'test:release', 'test', 'build']) {
+    assert.ok(checks.includes('run: pnpm ' + command + '\n'));
+  }
+  assert.match(release, /needs: checks/);
+  assert.match(release, /needs\.checks\.result == 'success'/);
+  assert.match(release, /github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'/);
+  assert.match(release, /github\.ref == 'refs\/heads\/main' && github\.ref_protected/);
+  assert.match(release, /cancel-in-progress: false/);
+  assert.match(release, /ref: \$\{\{ github\.sha \}\}/);
+  assert.match(release, /node scripts\/release\/deploy.mjs/);
+  assert.doesNotMatch(workflow, /cloudflare|wrangler|netlify|contents: write|pull_request_target/i);
+  const settings = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url)));
+  assert.equal(settings.git.deploymentEnabled, false);
+  const guard = readFileSync(new URL('../../netlify.toml', import.meta.url), 'utf8');
+  assert.match(guard, /\[context.production\]/);
+  assert.match(guard, /ignore = "exit 0"/);
+  assert.match(guard, /exit 1"/);
+});
+
+test('a failed live readback is reported without a second promotion', async () => {
+  const provider = fixture();
+  const command = provider.cli;
+  provider.cli = (...args) => {
+    const response = command(...args);
+    if (args[0] === 'promote') provider.alias.deploymentId = 'dpl_other';
+    return response;
+  };
+  await assert.rejects(publish(context(), provider), /promotion/);
+  assert.equal(provider.calls.filter(args => args[0] === 'promote').length, 1);
+  assert.equal(provider.checked.length, 1);
+});
+
+test('a pull request or incomplete CI fails before a provider read or build', async () => {
+  for (const patch of [{ GITHUB_EVENT_NAME: 'pull_request' }, { CI_RESULT: 'failure' },
+    { GITHUB_REF: 'refs/heads/hosting/v2-cloudflare' }]) {
+    await assert.rejects(publish(context(patch), {}), /protected main/);
   }
 });

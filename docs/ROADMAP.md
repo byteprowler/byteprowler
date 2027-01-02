@@ -6,7 +6,7 @@ The chronological creative milestone record is [DESIGN.md](../DESIGN.md). [Miles
 
 Confirm the [V3 counter launch gates](milestones/v3-homepage-visits.md) and native document scrollbar on the owner's devices before promotion. The new count starts independently of V2.
 
-The [owner launch review](milestones/v3-owner-launch.md) is on hold pending source authorization, hosted checks, V1 protection and independent review of the protected promotion.
+[Main delivery and recovery](../deployment/README.md) need owner review of the local pipeline, provider isolation and Production access.
 
 | Work | State |
 |---|---|
@@ -14,9 +14,9 @@ The [owner launch review](milestones/v3-owner-launch.md) is on hold pending sour
 | V3 disclosures | [Career chapters, credentials, privacy note, Index and development examples](milestones/disclosures.md). Local checks complete. Owner review and physical device checks pending. |
 | Project continuity | Current documentation milestone; see [STATUS](STATUS.md). |
 | V3 opening and seasonal motion | [Press-only snow and January 1 preview](milestones/seasonal-print.md) ready for owner review. Verify physical devices and a fresh final candidate SHA. See [status](STATUS.md). |
-| V3 launch | Release candidate remains subject to hosted, owner, accessibility and device gates in [RELEASE_CHECKLIST](../RELEASE_CHECKLIST.md). Intended New Year 2027 launch was recorded by the owner; actual launch status requires fresh hosted verification. |
+| V3 delivery | Main CI and staged verification. Hosted smoke checks and real-device coverage remain pending. |
 | Content infrastructure | I1 audit and I2 local provider foundation precede independent Studio and CMS migration. Provider choice, media migration, publishing/revalidation, historical snapshots and release administration remain separate approval checkpoints. |
-| Release engineering | Separate infra/release-engineering worktree and PR #2; owner approval is mandatory for infrastructure changes. |
+| Release engineering | One GitHub Actions workflow handles main pushes and manual recovery. |
 | V4 · Living material | [Proposed concept](PRODUCT.md#v4-vision). Owner review precedes any prototype. No delivery date or release dependency. |
 
 Do not reopen accepted creative milestones absent a confirmed regression or owner request. Treat current defects, verification gaps and owner decisions as explicit tasks, not as completed roadmap items.
@@ -27,7 +27,7 @@ Do not reopen accepted creative milestones absent a confirmed regression or owne
 
 **Proposed concept only.** The visitor starts with a full-viewport 3D blank canvas. One material gathers into the portfolio, changes shape as the visitor navigates and settles around content while they read. The [product proposal](PRODUCT.md#v4-vision) describes the interaction and rendering options. The [decision record](DECISIONS.md#v4-proposal) covers open choices and the writing recommendation.
 
-These stages describe possible future work. Each requires evidence before expanding scope. V3 retains its separate owner merge target of **31 December 2026, 23:00 UTC** (1 January 2027, 00:00 Africa/Lagos). Neither V4 nor a blog is a V3 launch gate.
+These stages describe possible future work. Each requires evidence before expanding scope.
 
 | Proposed stage | Question to answer | Evidence to proceed |
 |---|---|---|
